@@ -45,12 +45,12 @@ header {
 }
 
 .logo .pi {
-  font-family: 'Cinzel', serif;
-  font-weight: 900;
-  font-size: 4.5rem;
+  font-family: 'STIX Two Text', 'Times New Roman', Georgia, serif;
+  font-weight: 700;
+  font-size: 5.4rem;
   color: var(--accent-soft);
   margin-right: 4px;
-  letter-spacing: -2px;
+  line-height: 0.85;
 }
 
 .logo .rest {
@@ -428,6 +428,6 @@ input[type="text"]:disabled {
 
 @media (max-width: 480px) {
   .answer-row { flex-direction: column; }
-  .logo .pi { font-size: 4rem; }
+  .logo .pi { font-size: 4.6rem; }
   .logo .rest { font-size: 2rem; }
 }
