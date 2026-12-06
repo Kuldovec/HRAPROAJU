@@ -1,4 +1,4 @@
-/* HLAVIČKA APPKY – VZKAZ VŽDY PŘÍMO POD LOGEM */
+/* HLAVIČKA APPKY – MODRÝ GRADIENT, STÍN A ANIMACE π <-> 3,14 */
 .app-header {
   display: flex;
   flex-direction: column;
@@ -7,23 +7,85 @@
 }
 
 .app-header .logo {
-  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
 }
 
+.pi-morph-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  margin-right: 2px;
+}
+
+.pi-symbol,
+.pi-number {
+  font-family: 'STIX Two Text', Georgia, serif;
+  font-weight: 700;
+  background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 48%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.45));
+  transition: opacity 0.65s ease, transform 0.65s ease, filter 0.65s ease;
+}
+
+.pi-symbol {
+  font-size: 1.24em;
+  line-height: 0.9;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.pi-number {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 0.78em;
+  letter-spacing: -0.8px;
+  opacity: 0;
+  transform: scale(0.82) translateY(4px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pi-morph-wrap.is-pi-number .pi-symbol {
+  opacity: 0;
+  transform: scale(0.82) translateY(-4px);
+}
+
+.pi-morph-wrap.is-pi-number .pi-number {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.7));
+}
+
+/* VYLEPŠENÝ PODTITULEK POD NÁZVEM */
 .app-header .subtitle {
-  display: block;
+  display: inline-block;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.65px;
+  color: #7e8ea4;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 5px 14px;
+  border-radius: 999px;
   margin-top: 2px;
+  transition: all 0.2s ease;
 }
 
 .app-header .subtitle.custom-notice {
   color: #fde68a;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
   font-weight: 600;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 /* ADMIN TLAČÍTKO V ROHU */
@@ -84,8 +146,8 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 13, 0.85);
-  backdrop-filter: blur(7px);
+  background: rgba(4, 7, 13, 0.86);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -96,13 +158,13 @@
 .modal-card {
   position: relative;
   width: 100%;
-  max-width: 450px;
+  max-width: 440px;
   max-height: 88vh;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 24px 20px;
+  padding: 26px 22px;
 }
 
 .modal-head {
@@ -127,15 +189,21 @@
   padding: 2px 6px;
 }
 
+/* PŘIHLAŠOVACÍ A REGISTRAČNÍ MODÁL */
 .welcome-logo {
   text-align: center;
   font-family: 'STIX Two Text', serif;
-  font-size: 2.3rem;
+  font-size: 2.35rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-.welcome-logo .pi { color: var(--accent-soft); }
+.welcome-logo .pi {
+  background: linear-gradient(135deg, #7dd3fc, #0284c7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 .welcome-sub {
   text-align: center;
@@ -143,6 +211,34 @@
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0 0 18px 0;
+}
+
+.auth-switch-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.btn-switch-mode {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-soft);
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-family: inherit;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-switch-mode:hover {
+  background: rgba(56, 189, 248, 0.22);
 }
 
 /* KARTA ADMIN (4. ZÁLOŽKA) */
@@ -264,6 +360,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
+  gap: 8px;
 }
 
 .ap-name {
@@ -292,4 +389,17 @@
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.45;
+}
+
+.btn-reset-pw {
+  margin-top: 7px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--accent-soft);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
 }

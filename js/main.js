@@ -2,8 +2,20 @@ async function refreshAllPlayers() {
   allPlayersCache = await loadPlayersFromDB();
   renderProfile();
   renderLeaderboard();
-  updateTodayRankInProfile();
+  if (state.todaySolved) updateWinSummaryStats();
   if (isAdminUnlocked) renderAdminStats();
+}
+
+function startLogoPiAnimation() {
+  const wrap = document.querySelector('.pi-morph-wrap');
+  if (!wrap) return;
+
+  setInterval(() => {
+    wrap.classList.add('is-pi-number');
+    setTimeout(() => {
+      wrap.classList.remove('is-pi-number');
+    }, 3000);
+  }, 10000);
 }
 
 function initNavigationEvents() {
@@ -18,6 +30,9 @@ function initNavigationEvents() {
         refreshAllPlayers();
         renderRiddleArchive();
       }
+      if (btn.dataset.tab === 'tab-admin') {
+        refreshAllPlayers();
+      }
     });
   });
 }
@@ -31,8 +46,10 @@ async function bootstrapApp() {
   initProfileEvents();
   initAdminEvents();
   initNavigationEvents();
+  startLogoPiAnimation();
 
   checkWelcomeAuth();
+  updateAdminTabVisibility();
 
   const cfg = await loadSystemConfig();
   applySystemConfig(cfg);
@@ -43,7 +60,7 @@ async function bootstrapApp() {
   renderGuessHistory();
 
   if (state.todaySolved) {
-    lockGame(`<strong>🎉 Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${riddle.explanation}`);
+    lockGame();
   } else {
     gameEls.answerInput.disabled = false;
     gameEls.submitBtn.disabled = false;

@@ -1,6 +1,6 @@
 const FIREBASE_DB_URL = 'https://pismeno-live-default-rtdb.europe-west1.firebasedatabase.app';
-const ADMIN_PASSWORD = 'AJA1811'; // Zde si nastav své tajné admin heslo
-const STORAGE_KEY = 'pismeno_daily_v8';
+const ADMIN_PASSWORD = 'AJA1811lo'; // Zde si nastav své tajné admin heslo
+const STORAGE_KEY = 'pismeno_daily_v9';
 const DEFAULT_SUBTITLE = 'Hádanky a matematické chytáky';
 
 function getTodayDateKey() {

@@ -3,15 +3,25 @@ let allPlayersCache = [];
 let systemConfig = { maintenance: false, bannerText: '' };
 let isAdminUnlocked = sessionStorage.getItem('pismeno_admin') === '1';
 
-function emailToPlayerId(email) {
-  const clean = email.trim().toLowerCase();
-  return 'usr_' + clean.replace(/[^a-z0-9]/g, '_');
+function nickToPlayerId(nick) {
+  const clean = nick.trim().toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '_');
+  return 'nick_' + clean;
+}
+
+async function hashPassword(password) {
+  const msgUint8 = new TextEncoder().encode('pismeno_salt_' + String(password));
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   playerId: '',
   nickname: '',
-  email: '',
+  passwordHash: '',
   registered: false,
   streak: 0,
   bestStreak: 0,

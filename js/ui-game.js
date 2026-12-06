@@ -7,6 +7,12 @@ const gameEls = {
   answerInput: document.getElementById('answerInput'),
   submitBtn: document.getElementById('submitBtn'),
   feedbackBox: document.getElementById('feedbackBox'),
+  winSummaryBox: document.getElementById('winSummaryBox'),
+  winSummaryAnswer: document.getElementById('winSummaryAnswer'),
+  winMetricAttempt: document.getElementById('winMetricAttempt'),
+  winMetricRank: document.getElementById('winMetricRank'),
+  winMetricTotal: document.getElementById('winMetricTotal'),
+  winSummaryExp: document.getElementById('winSummaryExp'),
   historyWrap: document.getElementById('historyWrap'),
   guessHistory: document.getElementById('guessHistory'),
   countdownBox: document.getElementById('countdownBox'),
@@ -112,6 +118,29 @@ function updateCountdown() {
   gameEls.countdownBox.innerHTML = `Další hádanka za <strong>${h}:${m}:${s}</strong>`;
 }
 
+function updateWinSummaryStats() {
+  if (!state.todaySolved || !currentDailyRiddle) return;
+
+  const mainAnswer = Array.isArray(currentDailyRiddle.answers) && currentDailyRiddle.answers.length > 0
+    ? currentDailyRiddle.answers[0]
+    : '—';
+
+  const solvers = allPlayersCache
+    .filter(p => p.todayDate === todayDateKey && p.todaySolved && p.todayAttempts > 0)
+    .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
+
+  const myIndex = solvers.findIndex(p => p.isMe);
+  const rankText = myIndex !== -1 ? `${myIndex + 1}. místo` : '1. místo';
+  const totalCount = Math.max(1, solvers.length);
+  const totalLabel = totalCount === 1 ? '1 hráč' : (totalCount < 5 ? `${totalCount} hráči` : `${totalCount} hráčů`);
+
+  gameEls.winSummaryAnswer.textContent = mainAnswer;
+  gameEls.winMetricAttempt.textContent = `${state.todayAttempts}. pokus`;
+  gameEls.winMetricRank.textContent = rankText;
+  gameEls.winMetricTotal.textContent = totalLabel;
+  gameEls.winSummaryExp.textContent = currentDailyRiddle.explanation || '';
+}
+
 function openWinPopup(attempts, explanation) {
   let evalText = `Dnešní hádanku jsi pokořil na ${attempts}. pokus.`;
   if (attempts === 1) evalText = 'Neuvěřitelné! Trefa hned na 1. pokus – čistá genialita.';
@@ -123,15 +152,21 @@ function openWinPopup(attempts, explanation) {
   gameEls.winModal.style.display = 'flex';
 }
 
-function lockGame(htmlMessage) {
+let countdownIntervalStarted = false;
+
+function lockGame() {
   gameEls.answerInput.disabled = true;
   gameEls.submitBtn.disabled = true;
-  gameEls.feedbackBox.style.display = 'block';
-  gameEls.feedbackBox.className = 'feedback win';
-  gameEls.feedbackBox.innerHTML = htmlMessage;
+  gameEls.feedbackBox.style.display = 'none';
+  gameEls.winSummaryBox.style.display = 'block';
+  updateWinSummaryStats();
+
   gameEls.countdownBox.style.display = 'block';
   updateCountdown();
-  setInterval(updateCountdown, 1000);
+  if (!countdownIntervalStarted) {
+    countdownIntervalStarted = true;
+    setInterval(updateCountdown, 1000);
+  }
 }
 
 async function submitAnswer() {
@@ -167,7 +202,7 @@ async function submitAnswer() {
     saveState();
 
     renderGuessHistory();
-    lockGame(`<strong>🎉 Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${currentDailyRiddle.explanation}`);
+    lockGame();
     openWinPopup(state.todayAttempts, currentDailyRiddle.explanation);
     renderProfile();
     await syncPlayerToLive();

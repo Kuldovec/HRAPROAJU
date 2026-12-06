@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='44' fill='%2338bdf8'%3E%CF%80%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=STIX+Two+Text:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/header-admin.css">
@@ -26,10 +26,13 @@
     </svg>
   </button>
 
-  <!-- HLAVIČKA -->
+  <!-- HLAVIČKA S ANIMOVANÝM LOGEM π / 3,14 -->
   <header class="app-header">
     <h1 class="logo">
-      <span class="pi">π</span><span class="rest">smeno</span>
+      <span class="pi-morph-wrap" aria-label="pí">
+        <span class="pi-symbol" id="logoPiSymbol">π</span>
+        <span class="pi-number" id="logoPiNumber">3,14</span>
+      </span><span class="rest">smeno</span>
     </h1>
     <div class="subtitle" id="headerSubtitle">Hádanky a matematické chytáky</div>
   </header>
@@ -62,6 +65,29 @@
         </div>
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+
+        <!-- VYLEPŠENÝ VÝHERNÍ PANEL PO UHÁDNUTÍ -->
+        <div class="win-summary-box" id="winSummaryBox" style="display: none;">
+          <div class="win-answer-banner">
+            <span class="win-ans-lbl">Správná odpověď</span>
+            <strong class="win-ans-val" id="winSummaryAnswer">—</strong>
+          </div>
+          <div class="win-metrics-row">
+            <div class="win-metric">
+              <span class="wm-val" id="winMetricAttempt">1.</span>
+              <span class="wm-lbl">Tvůj pokus</span>
+            </div>
+            <div class="win-metric highlight">
+              <span class="wm-val" id="winMetricRank">1.</span>
+              <span class="wm-lbl">Tvé pořadí</span>
+            </div>
+            <div class="win-metric">
+              <span class="wm-val" id="winMetricTotal">1</span>
+              <span class="wm-lbl">Uhádlo dnes</span>
+            </div>
+          </div>
+          <div class="win-summary-exp" id="winSummaryExp"></div>
+        </div>
 
         <div class="history-wrap" id="historyWrap" style="display: none;">
           <div class="history-title">Tvé dnešní tipy</div>
@@ -97,13 +123,10 @@
     <!-- ZÁLOŽKA 3: PROFIL HRÁČE -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
-        <!-- JMÉNO ÚPLNĚ NAHOŘE -->
+        <!-- PŘEZDÍVKA ÚPLNĚ NAHOŘE -->
         <div class="profile-header-box">
-          <div class="profile-name-row">
-            <input type="text" id="editNickInput" maxlength="18" placeholder="Tvoje jméno...">
-            <button class="btn-primary btn-sm" id="saveNickBtn">Uložit</button>
-          </div>
-          <div class="profile-email-sub" id="regStateInfo">E-mail: —</div>
+          <div class="profile-nick-title" id="profileNickDisplay">Hráč</div>
+          <div class="profile-email-sub">Účet chráněný heslem</div>
         </div>
 
         <!-- KOMPAKTNÍ STATISTIKY V JEDNOM ŘÁDKU -->
@@ -142,12 +165,12 @@
 
         <!-- ODHLÁŠENÍ ÚPLNĚ DOLE -->
         <div class="profile-footer-logout">
-          <button class="btn-logout-player" id="logoutPlayerBtn">Odhlásit se / Přepnout účet</button>
+          <button class="btn-logout-player" id="logoutPlayerBtn">Odhlásit se z účtu</button>
         </div>
       </div>
     </section>
 
-    <!-- ZÁLOŽKA 4: ADMIN SEKCE (VIDITELNÁ PO PŘIHLÁŠENÍ ADMINA) -->
+    <!-- ZÁLOŽKA 4: ADMIN SEKCE -->
     <section id="tab-admin" class="tab-panel">
       <div class="card">
         <div class="admin-tab-head">
@@ -155,11 +178,10 @@
           <button class="btn-logout-admin-sm" id="adminLogoutBtn">Odhlásit</button>
         </div>
 
-        <!-- ZAJÍMAVÉ STATISTIKY -->
         <div class="admin-kpi-grid">
           <div class="admin-kpi">
             <span class="kpi-val" id="adminTotalPlayers">0</span>
-            <span class="kpi-lbl">Celkem hráčů</span>
+            <span class="kpi-lbl">Registrovaných</span>
           </div>
           <div class="admin-kpi">
             <span class="kpi-val" id="adminTodayActive">0</span>
@@ -171,7 +193,7 @@
           </div>
           <div class="admin-kpi">
             <span class="kpi-val" id="adminSuccessRate">0 %</span>
-            <span class="kpi-lbl">Dnešní úspěšnost</span>
+            <span class="kpi-lbl">Úspěšnost dnes</span>
           </div>
           <div class="admin-kpi">
             <span class="kpi-val" id="adminGlobalAvg">—</span>
@@ -183,7 +205,6 @@
           </div>
         </div>
 
-        <!-- OVLÁDÁNÍ ODSTÁVKY A HLAVNÍHO TEXTU -->
         <div class="admin-controls-box">
           <label class="toggle-row">
             <input type="checkbox" id="adminMaintToggle">
@@ -198,31 +219,58 @@
           <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo pro všechny hráče ✓</div>
         </div>
 
-        <!-- SEZNAM VŠECH PŘIHLÁŠENÝCH HRÁČŮ -->
         <div class="admin-players-box">
-          <h3 class="sub-heading">Všichni přihlášení hráči</h3>
+          <h3 class="sub-heading">Seznam registrovaných hráčů</h3>
           <div class="admin-player-list" id="adminPlayerList"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- UVÍTACÍ PŘIHLAŠOVACÍ MODÁL PRO NOVÉHO HRÁČE -->
+  <!-- PŘIHLAŠOVACÍ A REGISTRAČNÍ MODÁL (PŘEZDÍVKA + HESLO) -->
   <div class="modal-backdrop" id="welcomeAuthModal" style="display: none;">
     <div class="modal-card">
       <div class="welcome-logo">
         <span class="pi">π</span><span class="rest">smeno</span>
       </div>
-      <p class="welcome-sub">Zadej své jméno a e-mail. Účet se ihned propojí s tvými výsledky i při příštím přihlášení.</p>
 
-      <label class="admin-label" for="welcomeNameInput">Tvoje jméno</label>
-      <input type="text" id="welcomeNameInput" maxlength="18" placeholder="Např. Jakub" style="margin-bottom: 12px;">
+      <!-- KROK 1: PŘIHLÁŠENÍ -->
+      <div id="authLoginView">
+        <p class="welcome-sub">Přihlas se svou přezdívkou a heslem.</p>
 
-      <label class="admin-label" for="welcomeEmailInput">Tvůj e-mail</label>
-      <input type="email" id="welcomeEmailInput" placeholder="jakub@email.cz" autocomplete="email" style="margin-bottom: 14px;">
+        <label class="admin-label" for="loginNickInput">Přezdívka</label>
+        <input type="text" id="loginNickInput" maxlength="18" placeholder="Zadej přezdívku..." autocomplete="username" style="margin-bottom: 12px;">
 
-      <div class="admin-err" id="welcomeAuthErr" style="display: none; margin-bottom: 10px;"></div>
-      <button class="btn-primary btn-full" id="welcomeSubmitBtn">Vstoupit do hry</button>
+        <label class="admin-label" for="loginPassInput">Heslo</label>
+        <input type="password" id="loginPassInput" placeholder="Zadej heslo..." autocomplete="current-password" style="margin-bottom: 14px;">
+
+        <div class="admin-err" id="loginAuthErr" style="display: none; margin-bottom: 10px;"></div>
+        <button class="btn-primary btn-full" id="loginSubmitBtn">Přihlásit se</button>
+
+        <div class="auth-switch-footer">
+          <span>Ještě nemáš účet?</span>
+          <button type="button" class="btn-switch-mode" id="showRegisterViewBtn">Registrace</button>
+        </div>
+      </div>
+
+      <!-- KROK 2: REGISTRACE NOVÉHO HRÁČE -->
+      <div id="authRegisterView" style="display: none;">
+        <p class="welcome-sub">Vytvoř si nový účet – zvol si přezdívku a heslo.</p>
+
+        <label class="admin-label" for="regNickInput">Přezdívka</label>
+        <input type="text" id="regNickInput" maxlength="18" placeholder="Vyber si přezdívku..." autocomplete="username" style="margin-bottom: 12px;">
+
+        <label class="admin-label" for="regPassInput">Heslo (min. 4 znaky)</label>
+        <input type="password" id="regPassInput" placeholder="Zvol si heslo..." autocomplete="new-password" style="margin-bottom: 14px;">
+
+        <div class="admin-err" id="regAuthErr" style="display: none; margin-bottom: 10px;"></div>
+        <button class="btn-primary btn-full" id="regSubmitBtn">Registrace a vstup do hry</button>
+
+        <div class="auth-switch-footer">
+          <span>Už účet máš?</span>
+          <button type="button" class="btn-switch-mode" id="showLoginViewBtn">Zpět na přihlášení</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -280,7 +328,6 @@
       <span class="nav-text">Profil</span>
     </button>
 
-    <!-- ČTVRTÁ KARTA ADMIN (ZOBRAZÍ SE PO PŘIHLÁŠENÍ ADMINA) -->
     <button class="nav-btn" data-tab="tab-admin" id="adminNavBtn" style="display: none;">
       <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>

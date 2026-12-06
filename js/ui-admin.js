@@ -107,7 +107,7 @@ function renderAdminStats() {
   const sorted = [...allPlayersCache].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
   if (sorted.length === 0) {
-    adminEls.adminPlayerList.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Zatím se nikdo nepřihlásil.</div>';
+    adminEls.adminPlayerList.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Zatím se nikdo nezaregistroval.</div>';
     return;
   }
 
@@ -128,17 +128,24 @@ function renderAdminStats() {
         </span>
       </div>
       <div class="ap-meta">
-        ${escapeHtml(p.email)}<br>
         Šňůra: ${p.streak || 0} (max ${p.bestStreak || 0}) · Vyřešeno: ${p.solvedCount || 0}× · Průměr: ${avg} · Odznaky: ${badgesCount} · Aktivita: ${formatLastSeen(p.updatedAt)}
       </div>
+      <button type="button" class="btn-reset-pw">Resetovat heslo</button>
     `;
+
+    row.querySelector('.btn-reset-pw').addEventListener('click', async () => {
+      const newPw = window.prompt(`Zadej nové dočasné heslo pro hráče ${p.name}:`, '1234');
+      if (!newPw || newPw.trim().length < 4) return;
+      await resetPlayerPasswordByAdmin(p.id, newPw.trim());
+      window.alert(`Heslo pro ${p.name} bylo změněno na: ${newPw.trim()}`);
+    });
+
     adminEls.adminPlayerList.appendChild(row);
   });
 }
 
 function openAdminTrigger() {
   if (isAdminUnlocked) {
-    // Přepne rovnou na kartu Admin dole
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     adminEls.adminNavBtn.classList.add('active');

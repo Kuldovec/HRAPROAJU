@@ -1,13 +1,19 @@
 const profileEls = {
   welcomeAuthModal: document.getElementById('welcomeAuthModal'),
-  welcomeNameInput: document.getElementById('welcomeNameInput'),
-  welcomeEmailInput: document.getElementById('welcomeEmailInput'),
-  welcomeAuthErr: document.getElementById('welcomeAuthErr'),
-  welcomeSubmitBtn: document.getElementById('welcomeSubmitBtn'),
-  regStateInfo: document.getElementById('regStateInfo'),
+  authLoginView: document.getElementById('authLoginView'),
+  authRegisterView: document.getElementById('authRegisterView'),
+  showRegisterViewBtn: document.getElementById('showRegisterViewBtn'),
+  showLoginViewBtn: document.getElementById('showLoginViewBtn'),
+  loginNickInput: document.getElementById('loginNickInput'),
+  loginPassInput: document.getElementById('loginPassInput'),
+  loginAuthErr: document.getElementById('loginAuthErr'),
+  loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+  regNickInput: document.getElementById('regNickInput'),
+  regPassInput: document.getElementById('regPassInput'),
+  regAuthErr: document.getElementById('regAuthErr'),
+  regSubmitBtn: document.getElementById('regSubmitBtn'),
+  profileNickDisplay: document.getElementById('profileNickDisplay'),
   logoutPlayerBtn: document.getElementById('logoutPlayerBtn'),
-  editNickInput: document.getElementById('editNickInput'),
-  saveNickBtn: document.getElementById('saveNickBtn'),
   statStreak: document.getElementById('statStreak'),
   statTodayAttempts: document.getElementById('statTodayAttempts'),
   statAvgGuesses: document.getElementById('statAvgGuesses'),
@@ -63,6 +69,8 @@ function formatCzechDate(dateKey) {
 
 function checkWelcomeAuth() {
   if (!state.registered) {
+    profileEls.authLoginView.style.display = 'block';
+    profileEls.authRegisterView.style.display = 'none';
     profileEls.welcomeAuthModal.style.display = 'flex';
   } else {
     profileEls.welcomeAuthModal.style.display = 'none';
@@ -93,8 +101,7 @@ function renderBadges() {
 
 function renderProfile() {
   if (state.registered) {
-    profileEls.editNickInput.value = state.nickname;
-    profileEls.regStateInfo.textContent = `Účet: ${state.email}`;
+    profileEls.profileNickDisplay.textContent = state.nickname;
   }
 
   profileEls.statStreak.textContent = state.streak;
@@ -136,53 +143,96 @@ async function renderRiddleArchive() {
   });
 }
 
+async function finishAuthSuccess() {
+  profileEls.welcomeAuthModal.style.display = 'none';
+  renderProfile();
+  renderGuessHistory();
+  await refreshAllPlayers();
+  await renderRiddleArchive();
+
+  if (state.todaySolved && currentDailyRiddle) {
+    lockGame();
+  } else {
+    gameEls.answerInput.disabled = false;
+    gameEls.submitBtn.disabled = false;
+    if (!systemConfig.maintenance) gameEls.answerInput.focus();
+  }
+}
+
 function initProfileEvents() {
-  profileEls.welcomeSubmitBtn.addEventListener('click', async () => {
-    const name = profileEls.welcomeNameInput.value.trim();
-    const email = profileEls.welcomeEmailInput.value.trim();
+  profileEls.showRegisterViewBtn.addEventListener('click', () => {
+    profileEls.loginAuthErr.style.display = 'none';
+    profileEls.authLoginView.style.display = 'none';
+    profileEls.authRegisterView.style.display = 'block';
+    profileEls.regNickInput.focus();
+  });
 
-    if (!name) {
-      profileEls.welcomeAuthErr.textContent = 'Zadej prosím své jméno.';
-      profileEls.welcomeAuthErr.style.display = 'block';
+  profileEls.showLoginViewBtn.addEventListener('click', () => {
+    profileEls.regAuthErr.style.display = 'none';
+    profileEls.authRegisterView.style.display = 'none';
+    profileEls.authLoginView.style.display = 'block';
+    profileEls.loginNickInput.focus();
+  });
+
+  profileEls.loginSubmitBtn.addEventListener('click', async () => {
+    const nick = profileEls.loginNickInput.value.trim();
+    const pass = profileEls.loginPassInput.value;
+
+    if (!nick || !pass) {
+      profileEls.loginAuthErr.textContent = 'Vyplň prosím přezdívku i heslo.';
+      profileEls.loginAuthErr.style.display = 'block';
       return;
     }
-    if (!email || !email.includes('@')) {
-      profileEls.welcomeAuthErr.textContent = 'Zadej prosím platný e-mail.';
-      profileEls.welcomeAuthErr.style.display = 'block';
+
+    profileEls.loginAuthErr.style.display = 'none';
+    profileEls.loginSubmitBtn.disabled = true;
+    profileEls.loginSubmitBtn.textContent = 'Přihlašuji...';
+
+    try {
+      await loginExistingPlayer(nick, pass);
+      await finishAuthSuccess();
+    } catch (err) {
+      profileEls.loginAuthErr.textContent = err.message;
+      profileEls.loginAuthErr.style.display = 'block';
+    } finally {
+      profileEls.loginSubmitBtn.disabled = false;
+      profileEls.loginSubmitBtn.textContent = 'Přihlásit se';
+    }
+  });
+
+  profileEls.regSubmitBtn.addEventListener('click', async () => {
+    const nick = profileEls.regNickInput.value.trim();
+    const pass = profileEls.regPassInput.value;
+
+    if (!nick) {
+      profileEls.regAuthErr.textContent = 'Zadej prosím přezdívku.';
+      profileEls.regAuthErr.style.display = 'block';
+      return;
+    }
+    if (!pass || pass.length < 4) {
+      profileEls.regAuthErr.textContent = 'Heslo musí mít alespoň 4 znaky.';
+      profileEls.regAuthErr.style.display = 'block';
       return;
     }
 
-    profileEls.welcomeAuthErr.style.display = 'none';
-    profileEls.welcomeSubmitBtn.disabled = true;
-    profileEls.welcomeSubmitBtn.textContent = 'Vstupuji...';
+    profileEls.regAuthErr.style.display = 'none';
+    profileEls.regSubmitBtn.disabled = true;
+    profileEls.regSubmitBtn.textContent = 'Vytvářím účet...';
 
-    await loginOrRegisterPlayer(name, email);
-    profileEls.welcomeAuthModal.style.display = 'none';
-    renderProfile();
-    await refreshAllPlayers();
-    await renderRiddleArchive();
-
-    if (state.todaySolved && currentDailyRiddle) {
-      lockGame(`<strong>🎉 Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${currentDailyRiddle.explanation}`);
+    try {
+      await registerNewPlayer(nick, pass);
+      await finishAuthSuccess();
+    } catch (err) {
+      profileEls.regAuthErr.textContent = err.message;
+      profileEls.regAuthErr.style.display = 'block';
+    } finally {
+      profileEls.regSubmitBtn.disabled = false;
+      profileEls.regSubmitBtn.textContent = 'Registrace a vstup do hry';
     }
-
-    profileEls.welcomeSubmitBtn.disabled = false;
-    profileEls.welcomeSubmitBtn.textContent = 'Vstoupit do hry';
   });
 
   profileEls.logoutPlayerBtn.addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
-  });
-
-  profileEls.saveNickBtn.addEventListener('click', async () => {
-    const val = profileEls.editNickInput.value.trim();
-    if (!val) return;
-    state.nickname = val;
-    saveState();
-    await syncPlayerToLive();
-    await refreshAllPlayers();
-    profileEls.saveNickBtn.textContent = 'Uloženo ✓';
-    setTimeout(() => { profileEls.saveNickBtn.textContent = 'Uložit'; }, 1500);
   });
 }

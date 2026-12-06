@@ -90,65 +90,111 @@ async function loadRiddleArchive() {
   }
 }
 
-async function loginOrRegisterPlayer(name, email) {
-  const cleanEmail = email.trim().toLowerCase();
-  const id = emailToPlayerId(cleanEmail);
-  state.playerId = id;
-  state.email = cleanEmail;
-  state.registered = true;
+async function registerNewPlayer(nick, password) {
+  const cleanNick = nick.trim();
+  const id = nickToPlayerId(cleanNick);
+  if (id === 'nick_') throw new Error('Zadej platnou přezdívku.');
 
-  if (FIREBASE_DB_URL) {
-    const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
-    try {
-      const res = await fetch(`${cleanUrl}/players/${encodeURIComponent(id)}.json`);
-      const existing = await res.json();
-      if (existing && typeof existing === 'object') {
-        state.nickname = name.trim() || existing.name || '';
-        state.streak = Math.max(state.streak, existing.streak || 0);
-        state.bestStreak = Math.max(state.bestStreak, existing.bestStreak || 0);
-        state.solvedCount = Math.max(state.solvedCount, existing.solvedCount || 0);
-        state.totalWinGuesses = Math.max(state.totalWinGuesses, existing.totalWinGuesses || 0);
-        if (Array.isArray(existing.solvedDates)) {
-          state.solvedDates = Array.from(new Set([...state.solvedDates, ...existing.solvedDates]));
-        }
-        if (existing.badges && typeof existing.badges === 'object') {
-          state.badges = { ...existing.badges, ...state.badges };
-        }
-        if (existing.todayDate === todayDateKey && existing.todaySolved) {
-          state.todaySolved = true;
-          state.todayAttempts = existing.todayAttempts || state.todayAttempts;
-          state.todaySolvedAt = existing.todaySolvedAt || state.todaySolvedAt;
-        }
-      } else {
-        state.nickname = name.trim();
-      }
-    } catch (err) {
-      state.nickname = name.trim();
-    }
+  const pwHash = await hashPassword(password);
+  const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+
+  const checkRes = await fetch(`${cleanUrl}/players/${encodeURIComponent(id)}.json`);
+  const existing = await checkRes.json();
+  if (existing && existing.name) {
+    throw new Error('Tahle přezdívka už je obsazená. Zvol jinou nebo se přihlas.');
+  }
+
+  state.playerId = id;
+  state.nickname = cleanNick;
+  state.passwordHash = pwHash;
+  state.registered = true;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.solvedCount = 0;
+  state.totalWinGuesses = 0;
+  state.solvedDates = [];
+  state.badges = {};
+  state.todaySolved = false;
+  state.todayAttempts = 0;
+  state.todayGuesses = [];
+  state.todaySolvedAt = null;
+
+  saveState();
+  await syncPlayerToLive();
+}
+
+async function loginExistingPlayer(nick, password) {
+  const cleanNick = nick.trim();
+  const id = nickToPlayerId(cleanNick);
+  const pwHash = await hashPassword(password);
+  const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+
+  const res = await fetch(`${cleanUrl}/players/${encodeURIComponent(id)}.json`);
+  const existing = await res.json();
+
+  if (!existing || !existing.name) {
+    throw new Error('Účet s touto přezdívkou neexistuje. Klikni dole na Registrace.');
+  }
+
+  if (existing.passwordHash !== pwHash) {
+    throw new Error('Nesprávné heslo.');
+  }
+
+  state.playerId = id;
+  state.nickname = existing.name;
+  state.passwordHash = pwHash;
+  state.registered = true;
+  state.streak = existing.streak || 0;
+  state.bestStreak = existing.bestStreak || 0;
+  state.solvedCount = existing.solvedCount || 0;
+  state.totalWinGuesses = existing.totalWinGuesses || 0;
+  state.solvedDates = Array.isArray(existing.solvedDates) ? existing.solvedDates : [];
+  state.badges = (existing.badges && typeof existing.badges === 'object') ? existing.badges : {};
+  state.lastSolvedDate = existing.lastSolvedDate || null;
+
+  if (existing.todayDate === todayDateKey) {
+    state.todaySolved = Boolean(existing.todaySolved);
+    state.todayAttempts = existing.todayAttempts || 0;
+    state.todayGuesses = Array.isArray(existing.todayGuesses) ? existing.todayGuesses : [];
+    state.todaySolvedAt = existing.todaySolvedAt || null;
   } else {
-    state.nickname = name.trim();
+    state.todaySolved = false;
+    state.todayAttempts = 0;
+    state.todayGuesses = [];
+    state.todaySolvedAt = null;
   }
 
   saveState();
   await syncPlayerToLive();
 }
 
-async function syncPlayerToLive() {
-  if (!state.registered || !FIREBASE_DB_URL) return;
+async function resetPlayerPasswordByAdmin(playerId, newTempPassword) {
+  const pwHash = await hashPassword(newTempPassword);
+  const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+  await fetch(`${cleanUrl}/players/${encodeURIComponent(playerId)}.json`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ passwordHash: pwHash })
+  });
+}
 
-  const displayName = state.nickname.trim() || 'Hráč';
+async function syncPlayerToLive() {
+  if (!state.registered || !FIREBASE_DB_URL || !state.playerId) return;
+
   const payload = {
-    name: displayName,
-    email: state.email,
+    name: state.nickname,
+    passwordHash: state.passwordHash,
     streak: state.streak,
     bestStreak: state.bestStreak,
     solvedCount: state.solvedCount,
     totalWinGuesses: state.totalWinGuesses,
     solvedDates: state.solvedDates,
     badges: state.badges,
+    lastSolvedDate: state.lastSolvedDate,
     todayDate: state.todayDate,
     todaySolved: state.todaySolved,
     todayAttempts: state.todayAttempts,
+    todayGuesses: state.todayGuesses,
     todaySolvedAt: state.todaySolvedAt || 0,
     updatedAt: Date.now()
   };
@@ -166,23 +212,7 @@ async function syncPlayerToLive() {
 }
 
 async function loadPlayersFromDB() {
-  if (!FIREBASE_DB_URL) {
-    if (!state.registered) return [];
-    return [{
-      id: state.playerId,
-      name: state.nickname,
-      email: state.email,
-      streak: state.streak,
-      bestStreak: state.bestStreak,
-      solvedCount: state.solvedCount,
-      todayDate: state.todayDate,
-      todaySolved: state.todaySolved,
-      todayAttempts: state.todayAttempts,
-      todaySolvedAt: state.todaySolvedAt || 0,
-      updatedAt: Date.now(),
-      isMe: true
-    }];
-  }
+  if (!FIREBASE_DB_URL) return [];
 
   try {
     const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
@@ -191,7 +221,7 @@ async function loadPlayersFromDB() {
     if (!data) return [];
 
     return Object.entries(data)
-      .filter(([, info]) => info && info.email)
+      .filter(([, info]) => info && info.name)
       .map(([id, info]) => ({
         id,
         ...info,
