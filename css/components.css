@@ -1,51 +1,114 @@
-/* UKAZATEL OBTÍŽNOSTI */
-.riddle-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.difficulty-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+/* ADMIN TLAČÍTKO V ROHU */
+.admin-trigger {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(15, 22, 35, 0.75);
   border: 1px solid var(--border);
-  background: var(--bg);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 150;
+  transition: all 0.15s ease;
 }
 
-.difficulty-badge .flames {
-  letter-spacing: 1px;
-  font-size: 0.92rem;
+.admin-trigger:hover {
+  color: var(--accent-soft);
+  border-color: var(--accent-soft);
 }
 
-.difficulty-badge.easy {
-  background: rgba(56, 189, 248, 0.1);
-  border-color: rgba(56, 189, 248, 0.3);
-  color: #7dd3fc;
-}
-
-.difficulty-badge.medium {
+.subtitle.custom-notice {
+  color: #fde68a;
   background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.38);
-  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  margin-top: 10px;
 }
 
-.difficulty-badge.hard {
-  background: rgba(249, 115, 22, 0.14);
-  border-color: rgba(249, 115, 22, 0.42);
-  color: #fdba74;
+/* OBRAZOVKA ÚDRŽBY */
+.maintenance-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 42px 24px;
+  text-align: center;
 }
 
-.difficulty-badge.extreme {
-  background: rgba(239, 68, 68, 0.14);
-  border-color: rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
+.maint-emoji {
+  font-size: 3.4rem;
+  margin-bottom: 14px;
+  letter-spacing: 4px;
+}
+
+.maint-title {
+  margin: 0 0 10px 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent-soft);
+}
+
+.maint-desc {
+  margin: 0 auto;
+  max-width: 380px;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+/* UKAZATEL OBTÍŽNOSTI (10 ROVNOMĚRNÝCH PLAMÍNKŮ) */
+.difficulty-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.difficulty-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.difficulty-label span {
+  color: var(--accent-soft);
+}
+
+.flames-meter {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 2px;
+}
+
+.flame-item {
+  font-size: 1.15rem;
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.flame-item.off {
+  filter: grayscale(100%) brightness(0.32);
+  opacity: 0.45;
+}
+
+.flame-item.on {
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.55));
+  transform: scale(1.06);
 }
 
 /* KARTA HÁDANKY */
@@ -63,8 +126,10 @@
   gap: 10px;
 }
 
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   flex: 1;
+  width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -76,7 +141,8 @@ input[type="text"] {
   transition: border-color 0.15s ease;
 }
 
-input[type="text"]:focus { border-color: var(--accent-soft); }
+input[type="text"]:focus,
+input[type="password"]:focus { border-color: var(--accent-soft); }
 input[type="text"]:disabled { opacity: 0.5; }
 
 .btn-primary {
@@ -176,20 +242,9 @@ input[type="text"]:disabled { opacity: 0.5; }
   white-space: nowrap;
 }
 
-.history-tag.wrong {
-  background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
-}
-
-.history-tag.close {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fcd34d;
-}
-
-.history-tag.win {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-}
+.history-tag.wrong { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+.history-tag.close { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+.history-tag.win { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 
 .countdown {
   margin-top: 18px;
@@ -365,6 +420,96 @@ input[type="text"]:disabled { opacity: 0.5; }
   line-height: 1.3;
 }
 
+/* ADMIN MODÁLNÍ OKNO */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 300;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.admin-section {
+  margin-bottom: 18px;
+}
+
+.admin-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--accent-soft);
+}
+
+.toggle-row small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.admin-err {
+  color: #fca5a5;
+  font-size: 0.86rem;
+  margin-top: 10px;
+}
+
+.admin-ok {
+  color: #6ee7b7;
+  font-size: 0.88rem;
+  text-align: center;
+  margin-top: 12px;
+}
+
 /* SPODNÍ NAVIGACE */
 .bottom-nav {
   position: fixed;
@@ -411,4 +556,5 @@ input[type="text"]:disabled { opacity: 0.5; }
 
 @media (max-width: 480px) {
   .answer-row { flex-direction: column; }
+  .flame-item { font-size: 1rem; }
 }

@@ -12,19 +12,36 @@
 </head>
 <body>
 
+  <!-- TLAČÍTKO PRO ADMINA V PRAVÉM HORNÍM ROHU -->
+  <button class="admin-trigger" id="adminTriggerBtn" title="Administrace" aria-label="Administrace">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+  </button>
+
   <header>
     <h1 class="logo">
       <span class="pi">π</span><span class="rest">smeno</span>
     </h1>
-    <div class="subtitle">Hádanky a matematické chytáky</div>
+    <div class="subtitle" id="headerSubtitle">Hádanky a matematické chytáky</div>
   </header>
 
   <main class="container">
+    <!-- OBRAZOVKA ODSTÁVKY / ÚDRŽBY -->
+    <section id="maintenanceView" class="maintenance-card" style="display: none;">
+      <div class="maint-emoji">🤖☕</div>
+      <h2 class="maint-title">Probíhá údržba hry</h2>
+      <p class="maint-desc">Naše mozkové závity si dávají krátkou pauzu a ladí nové chytáky. Zkus to prosím za chvilku znovu!</p>
+    </section>
+
     <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
     <section id="tab-game" class="tab-panel active">
       <div class="card game-card">
-        <div class="riddle-meta">
-          <div class="difficulty-badge" id="difficultyBadge" style="display: none;"></div>
+        <!-- OBTÍŽNOST 0-10 S ROVNOMĚRNÝMI PLAMÍNKY -->
+        <div class="difficulty-block" id="difficultyBlock" style="display: none;">
+          <div class="difficulty-label" id="difficultyLabel">Obtížnost</div>
+          <div class="flames-meter" id="flamesMeter" aria-label="Stupnice obtížnosti"></div>
         </div>
 
         <p class="riddle-text" id="riddleText">Načítám dnešní hádanku...</p>
@@ -111,8 +128,48 @@
     </section>
   </main>
 
+  <!-- ADMIN MODÁLNÍ OKNO -->
+  <div class="modal-backdrop" id="adminModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Admin panel</h3>
+        <button class="modal-close" id="closeAdminBtn" aria-label="Zavřít">×</button>
+      </div>
+
+      <!-- PŘIHLÁŠENÍ -->
+      <div id="adminLoginStep">
+        <label class="admin-label" for="adminPassInput">Zadej admin heslo</label>
+        <div class="nick-row">
+          <input type="password" id="adminPassInput" placeholder="Heslo...">
+          <button class="btn-primary" id="adminLoginBtn">Přihlásit</button>
+        </div>
+        <div class="admin-err" id="adminLoginErr" style="display: none;">Nesprávné heslo.</div>
+      </div>
+
+      <!-- OVLÁDÁNÍ HRY PO PŘIHLÁŠENÍ -->
+      <div id="adminControlsStep" style="display: none;">
+        <div class="admin-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="adminMaintToggle">
+            <span><strong>Režim odstávky (údržba hry)</strong><br><small>Hráčům se zobrazí hláška o údržbě místo hádanky</small></span>
+          </label>
+        </div>
+
+        <div class="admin-section">
+          <label class="admin-label" for="adminBannerInput">Vzkaz pod logem (místo „Hádanky a matematické chytáky“)</label>
+          <input type="text" id="adminBannerInput" maxlength="90" placeholder="Nech prázdné pro výchozí text...">
+        </div>
+
+        <div class="admin-actions">
+          <button class="btn-primary" id="adminSaveBtn" style="width: 100%;">Uložit nastavení</button>
+        </div>
+        <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo pro všechny hráče ✓</div>
+      </div>
+    </div>
+  </div>
+
   <!-- SPODNÍ NAVIGACE -->
-  <nav class="bottom-nav" aria-label="Hlavní navigace">
+  <nav class="bottom-nav" id="bottomNav" aria-label="Hlavní navigace">
     <button class="nav-btn active" data-tab="tab-game">
       <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>

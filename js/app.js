@@ -1,8 +1,17 @@
 let currentLbMode = 'guesses';
 let cachedPlayers = [];
+let systemConfig = { maintenance: false, bannerText: '' };
+let isAdminUnlocked = sessionStorage.getItem('pismeno_admin') === '1';
+
+const DEFAULT_SUBTITLE = 'Hádanky a matematické chytáky';
 
 const els = {
-  difficultyBadge: document.getElementById('difficultyBadge'),
+  headerSubtitle: document.getElementById('headerSubtitle'),
+  maintenanceView: document.getElementById('maintenanceView'),
+  bottomNav: document.getElementById('bottomNav'),
+  difficultyBlock: document.getElementById('difficultyBlock'),
+  difficultyLabel: document.getElementById('difficultyLabel'),
+  flamesMeter: document.getElementById('flamesMeter'),
   riddleText: document.getElementById('riddleText'),
   answerInput: document.getElementById('answerInput'),
   submitBtn: document.getElementById('submitBtn'),
@@ -18,7 +27,19 @@ const els = {
   statTodayAttempts: document.getElementById('statTodayAttempts'),
   statAvgGuesses: document.getElementById('statAvgGuesses'),
   statSolved: document.getElementById('statSolved'),
-  leaderboardList: document.getElementById('leaderboardList')
+  leaderboardList: document.getElementById('leaderboardList'),
+  adminTriggerBtn: document.getElementById('adminTriggerBtn'),
+  adminModal: document.getElementById('adminModal'),
+  closeAdminBtn: document.getElementById('closeAdminBtn'),
+  adminLoginStep: document.getElementById('adminLoginStep'),
+  adminControlsStep: document.getElementById('adminControlsStep'),
+  adminPassInput: document.getElementById('adminPassInput'),
+  adminLoginBtn: document.getElementById('adminLoginBtn'),
+  adminLoginErr: document.getElementById('adminLoginErr'),
+  adminMaintToggle: document.getElementById('adminMaintToggle'),
+  adminBannerInput: document.getElementById('adminBannerInput'),
+  adminSaveBtn: document.getElementById('adminSaveBtn'),
+  adminSaveOk: document.getElementById('adminSaveOk')
 };
 
 function escapeHtml(str) {
@@ -29,37 +50,45 @@ function escapeHtml(str) {
     .replace(/"/g, '"');
 }
 
-function renderDifficulty(rawScore) {
-  const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
-  let flames = '❄️';
-  let label = 'Rozcvička';
-  let tierClass = 'easy';
+function applySystemConfig(cfg) {
+  systemConfig = cfg;
 
-  if (score === 0) {
-    flames = '🧊';
-    label = 'Zahřívací';
-    tierClass = 'easy';
-  } else if (score <= 3) {
-    flames = '🔥';
-    label = 'Lehká';
-    tierClass = 'easy';
-  } else if (score <= 6) {
-    flames = '🔥🔥';
-    label = 'Střední';
-    tierClass = 'medium';
-  } else if (score <= 8) {
-    flames = '🔥🔥🔥';
-    label = 'Těžká';
-    tierClass = 'hard';
+  const customText = (cfg.bannerText || '').trim();
+  if (customText) {
+    els.headerSubtitle.textContent = customText;
+    els.headerSubtitle.classList.add('custom-notice');
   } else {
-    flames = '🔥🔥🔥🔥';
-    label = 'Extrémní chyták';
-    tierClass = 'extreme';
+    els.headerSubtitle.textContent = DEFAULT_SUBTITLE;
+    els.headerSubtitle.classList.remove('custom-notice');
   }
 
-  els.difficultyBadge.className = `difficulty-badge ${tierClass}`;
-  els.difficultyBadge.innerHTML = `<span class="flames">${flames}</span> <span>Obtížnost ${score}/10 · ${label}</span>`;
-  els.difficultyBadge.style.display = 'inline-flex';
+  if (cfg.maintenance) {
+    els.maintenanceView.style.display = 'block';
+    els.bottomNav.style.display = 'none';
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  } else {
+    els.maintenanceView.style.display = 'none';
+    els.bottomNav.style.display = 'grid';
+    const anyActive = document.querySelector('.tab-panel.active');
+    if (!anyActive) {
+      const activeNav = document.querySelector('.nav-btn.active');
+      const targetTab = activeNav ? activeNav.dataset.tab : 'tab-game';
+      document.getElementById(targetTab).classList.add('active');
+    }
+  }
+}
+
+function renderDifficulty(rawScore) {
+  const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
+  els.difficultyLabel.innerHTML = `Obtížnost <span>${score}/10</span>`;
+
+  let flamesHtml = '';
+  for (let i = 1; i <= 10; i++) {
+    const stateClass = i <= score ? 'on' : 'off';
+    flamesHtml += `<span class="flame-item ${stateClass}">🔥</span>`;
+  }
+  els.flamesMeter.innerHTML = flamesHtml;
+  els.difficultyBlock.style.display = 'block';
 }
 
 function renderGuessHistory() {
@@ -154,6 +183,9 @@ async function initDailyGame() {
   els.answerInput.disabled = true;
   els.submitBtn.disabled = true;
 
+  const cfg = await loadSystemConfig();
+  applySystemConfig(cfg);
+
   const riddle = await loadTodayRiddle();
   renderDifficulty(riddle.difficulty);
   els.riddleText.textContent = riddle.text;
@@ -164,12 +196,12 @@ async function initDailyGame() {
   } else {
     els.answerInput.disabled = false;
     els.submitBtn.disabled = false;
-    els.answerInput.focus();
+    if (!systemConfig.maintenance) els.answerInput.focus();
   }
 }
 
 async function submitAnswer() {
-  if (state.todaySolved || !currentDailyRiddle) return;
+  if (state.todaySolved || !currentDailyRiddle || systemConfig.maintenance) return;
   const rawVal = els.answerInput.value.trim();
   const normVal = normalizeText(rawVal);
   if (!normVal) return;
@@ -257,6 +289,51 @@ function renderProfile() {
     : '—';
 }
 
+/* ADMIN PANEL LOGIKA */
+function openAdminModal() {
+  els.adminSaveOk.style.display = 'none';
+  els.adminLoginErr.style.display = 'none';
+
+  if (isAdminUnlocked) {
+    els.adminLoginStep.style.display = 'none';
+    els.adminControlsStep.style.display = 'block';
+    els.adminMaintToggle.checked = Boolean(systemConfig.maintenance);
+    els.adminBannerInput.value = systemConfig.bannerText || '';
+  } else {
+    els.adminLoginStep.style.display = 'block';
+    els.adminControlsStep.style.display = 'none';
+    els.adminPassInput.value = '';
+  }
+  els.adminModal.style.display = 'flex';
+}
+
+els.adminTriggerBtn.addEventListener('click', openAdminModal);
+els.closeAdminBtn.addEventListener('click', () => { els.adminModal.style.display = 'none'; });
+els.adminModal.addEventListener('click', (e) => { if (e.target === els.adminModal) els.adminModal.style.display = 'none'; });
+
+function tryAdminLogin() {
+  if (els.adminPassInput.value === ADMIN_PASSWORD) {
+    isAdminUnlocked = true;
+    sessionStorage.setItem('pismeno_admin', '1');
+    openAdminModal();
+  } else {
+    els.adminLoginErr.style.display = 'block';
+  }
+}
+
+els.adminLoginBtn.addEventListener('click', tryAdminLogin);
+els.adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryAdminLogin(); });
+
+els.adminSaveBtn.addEventListener('click', async () => {
+  const newCfg = {
+    maintenance: els.adminMaintToggle.checked,
+    bannerText: els.adminBannerInput.value.trim()
+  };
+  await saveSystemConfig(newCfg);
+  applySystemConfig(newCfg);
+  els.adminSaveOk.style.display = 'block';
+});
+
 els.saveNickBtn.addEventListener('click', async () => {
   const val = els.nickInput.value.trim();
   if (!val) return;
@@ -293,4 +370,8 @@ els.answerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') subm
 initDailyGame();
 renderProfile();
 syncPlayerToLive().then(fetchPlayers);
-setInterval(fetchPlayers, 10000);
+setInterval(async () => {
+  fetchPlayers();
+  const latestCfg = await loadSystemConfig();
+  applySystemConfig(latestCfg);
+}, 10000);
