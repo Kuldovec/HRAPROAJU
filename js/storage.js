@@ -1,5 +1,5 @@
-const FIREBASE_DB_URL = 'https://pismeno-live-default-rtdb.europe-west1.firebasedatabase.app/'; // Sem vlož URL své Firebase Realtime Database
-const ADMIN_PASSWORD = 'AJA1811'; // Zde si můžeš změnit své admin heslo
+const FIREBASE_DB_URL = 'https://pismeno-live-default-rtdb.europe-west1.firebasedatabase.app';
+const ADMIN_PASSWORD = 'AJA1811'; // Zde si nastav své tajné admin heslo
 const STORAGE_KEY = 'pismeno_daily_v6';
 
 function getTodayDateKey() {
@@ -66,15 +66,10 @@ function saveState() {
 }
 
 function getFallbackUniqueRiddle() {
-  const available = RIDDLES.filter(r => !state.usedLocalIds.includes(r.id));
-  const pool = available.length > 0 ? available : RIDDLES;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-  if (!state.usedLocalIds.includes(chosen.id)) {
-    state.usedLocalIds.push(chosen.id);
-    saveState();
-  }
-  return chosen;
+  // Pojistka: vybere hádanku pevně podle dnešního data, takže je stejná pro všechny i při výpadku serveru
+  const numericDate = Number(todayDateKey.replace(/-/g, '')) || 1;
+  const index = numericDate % RIDDLES.length;
+  return RIDDLES[index];
 }
 
 async function loadSystemConfig() {
