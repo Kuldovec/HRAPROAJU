@@ -24,12 +24,14 @@ const gameEls = {
 };
 
 const TEMP_META = {
-  ice:     { badge: '🧊 Ledová',     msg: '🧊 Ledová – tohle je úplně mimo směr.' },
-  water:   { badge: '💧 Samá voda',  msg: '💧 Samá voda – zkus přemýšlet z jiného úhlu.' },
-  warm:    { badge: '🌤️ Vlažné',     msg: '🌤️ Vlažné – už se trochu přibližuješ.' },
-  hot:     { badge: '🔥 Přihořívá',  msg: '🔥 Přihořívá – jsi na správné stopě!' },
-  burning: { badge: '🌋 Hoří!',      msg: '🌋 Hoří! Jsi těsně vedle správné odpovědi!' },
-  win:     { badge: '🎉 Správně',    msg: '🎉 Přesně tak!' }
+  ice:       { badge: '🧊 Led',       msg: '🧊 Led – tohle je úplně mimo směr.' },
+  snowflake: { badge: '❄️ Vločka',    msg: '❄️ Vločka – pořád tuhá zima, zkus jiný úhel.' },
+  water:     { badge: '💧 Voda',      msg: '💧 Samá voda – už nemrzneš, ale cíl je daleko.' },
+  sunlet:    { badge: '🌤️ Sluníčko',  msg: '🌤️ Sluníčko – už se trochu přibližuješ.' },
+  sun:       { badge: '☀️ Slunce',    msg: '☀️ Slunce – horká stopa, jsi ve správném okruhu!' },
+  fire:      { badge: '🔥 Oheň',      msg: '🔥 Oheň – přihořívá, jsi těsně u cíle!' },
+  volcano:   { badge: '🌋 Sopka',     msg: '🌋 Sopka – doslova o vlásek od správné odpovědi!' },
+  win:       { badge: '🎉 Správně',   msg: '🎉 Přesně tak!' }
 };
 
 function renderDifficulty(rawScore) {
@@ -142,11 +144,20 @@ function updateWinSummaryStats() {
 }
 
 function openWinPopup(attempts, explanation) {
-  let evalText = `Dnešní hádanku jsi pokořil na ${attempts}. pokus.`;
-  if (attempts === 1) evalText = 'Neuvěřitelné! Trefa hned na 1. pokus – čistá genialita.';
-  else if (attempts <= 3) evalText = `Skvělý postřeh! Uhádnuto na ${attempts}. pokus.`;
+  const specialWinMsg = typeof getSpecialWinComment === 'function'
+    ? getSpecialWinComment(attempts, currentDailyRiddle ? currentDailyRiddle.difficulty : 5)
+    : null;
 
-  gameEls.winModalTitle.textContent = attempts === 1 ? 'Brilantní trefa!' : 'Gratulujeme!';
+  let evalText = `Dnešní hádanku jsi pokořil na ${attempts}. pokus.`;
+  if (specialWinMsg) {
+    evalText = `${specialWinMsg} (${attempts}. pokus)`;
+  } else if (attempts === 1) {
+    evalText = 'Neuvěřitelné! Trefa hned na 1. pokus – čistá genialita.';
+  } else if (attempts <= 3) {
+    evalText = `Skvělý postřeh! Uhádnuto na ${attempts}. pokus.`;
+  }
+
+  gameEls.winModalTitle.textContent = attempts >= 60 ? 'No konečně!' : (attempts === 1 ? 'Brilantní trefa!' : 'Gratulujeme!');
   gameEls.winModalEval.textContent = evalText;
   gameEls.winModalExplanation.textContent = explanation || '';
   gameEls.winModal.style.display = 'flex';
@@ -178,7 +189,7 @@ async function submitAnswer() {
   const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
   if (alreadyTried) {
     gameEls.feedbackBox.style.display = 'block';
-    gameEls.feedbackBox.className = 'feedback warm';
+    gameEls.feedbackBox.className = 'feedback sunlet';
     gameEls.feedbackBox.textContent = '🌤️ Tenhle tip už máš dole v seznamu, zkus jiný!';
     gameEls.answerInput.select();
     return;
@@ -208,13 +219,20 @@ async function submitAnswer() {
     await syncPlayerToLive();
     await refreshAllPlayers();
   } else {
+    const specialComment = typeof getSpecialGuessComment === 'function'
+      ? getSpecialGuessComment(result, rawVal)
+      : null;
+
     saveState();
     renderGuessHistory();
     renderProfile();
+
     const meta = TEMP_META[result] || TEMP_META.ice;
+    const displayMsg = specialComment || meta.msg;
+
     gameEls.feedbackBox.style.display = 'block';
     gameEls.feedbackBox.className = `feedback ${result}`;
-    gameEls.feedbackBox.textContent = `${meta.msg} (pokus č. ${state.todayAttempts})`;
+    gameEls.feedbackBox.textContent = `${displayMsg} (pokus č. ${state.todayAttempts})`;
     gameEls.answerInput.value = '';
     gameEls.answerInput.focus();
   }

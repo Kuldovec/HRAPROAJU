@@ -35,11 +35,15 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   todaySolved: false,
   todayAttempts: 0,
   todayGuesses: [],
-  todaySolvedAt: null
+  todaySolvedAt: null,
+  usedComments: [],
+  lastSpecialAttempt: 0,
+  lastSpecialTone: ''
 };
 
 if (!Array.isArray(state.todayGuesses)) state.todayGuesses = [];
 if (!Array.isArray(state.solvedDates)) state.solvedDates = [];
+if (!Array.isArray(state.usedComments)) state.usedComments = [];
 if (!state.badges || typeof state.badges !== 'object') state.badges = {};
 if (!state.favoriteRiddles || typeof state.favoriteRiddles !== 'object') state.favoriteRiddles = {};
 
@@ -59,6 +63,9 @@ if (state.todayDate !== todayDateKey) {
   state.todayAttempts = 0;
   state.todayGuesses = [];
   state.todaySolvedAt = null;
+  state.usedComments = [];
+  state.lastSpecialAttempt = 0;
+  state.lastSpecialTone = '';
 }
 
 function saveState() {

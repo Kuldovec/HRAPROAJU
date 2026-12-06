@@ -125,13 +125,11 @@
     <!-- ZÁLOŽKA 3: PROFIL HRÁČE -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
-        <!-- PŘEZDÍVKA ÚPLNĚ NAHOŘE -->
         <div class="profile-header-box">
           <div class="profile-nick-title" id="profileNickDisplay">Hráč</div>
           <div class="profile-email-sub">Účet chráněný heslem</div>
         </div>
 
-        <!-- KOMPAKTNÍ STATISTIKY V JEDNOM ŘÁDKU -->
         <div class="compact-stats-row">
           <div class="c-stat">
             <span class="c-val" id="statSolved">0</span>
@@ -151,13 +149,11 @@
           </div>
         </div>
 
-        <!-- ODZNÁČKY / MEDAILE -->
         <div class="badges-section">
           <h3 class="sub-heading">Odznáčky a úspěchy</h3>
           <div class="badges-grid" id="badgesGrid"></div>
         </div>
 
-        <!-- HISTORIE MINULÝCH HÁDANEK S HVĚZDIČKAMI -->
         <div class="archive-wrap">
           <div class="archive-top-bar">
             <h3 class="sub-heading" style="margin:0;">Vzpomínky na minulé hádanky</h3>
@@ -168,7 +164,6 @@
           </div>
         </div>
 
-        <!-- ŠEDIVÝ ODKAZ KE SDÍLENÍ PRO KAMARÁDY -->
         <div class="share-link-box">
           <span class="share-link-lbl">Doporuč hru kamarádům</span>
           <div class="share-link-row">
@@ -177,7 +172,6 @@
           </div>
         </div>
 
-        <!-- ODHLÁŠENÍ ÚPLNĚ DOLE -->
         <div class="profile-footer-logout">
           <button class="btn-logout-player" id="logoutPlayerBtn">Odhlásit se z účtu</button>
         </div>
@@ -241,7 +235,7 @@
     </section>
   </main>
 
-  <!-- PŘIHLAŠOVACÍ A REGISTRAČNÍ MODÁL (PŘEZDÍVKA + HESLO) -->
+  <!-- PŘIHLAŠOVACÍ A REGISTRAČNÍ MODÁL -->
   <div class="modal-backdrop" id="welcomeAuthModal" style="display: none;">
     <div class="modal-card">
       <div class="welcome-logo">
@@ -361,6 +355,7 @@
   <script src="js/matcher.js"></script>
   <script src="js/state.js"></script>
   <script src="js/api-firebase.js"></script>
+  <script src="js/roasts.js"></script>
   <script src="js/ui-game.js"></script>
   <script src="js/ui-leaderboard.js"></script>
   <script src="js/ui-profile.js"></script>
