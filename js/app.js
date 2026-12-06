@@ -1,5 +1,5 @@
 let currentLbMode = 'guesses';
-let cachedPlayers = [];
+let allPlayersCache = [];
 let systemConfig = { maintenance: false, bannerText: '' };
 let isAdminUnlocked = sessionStorage.getItem('pismeno_admin') === '1';
 
@@ -19,7 +19,16 @@ const els = {
   historyWrap: document.getElementById('historyWrap'),
   guessHistory: document.getElementById('guessHistory'),
   countdownBox: document.getElementById('countdownBox'),
+  totalPlayersCount: document.getElementById('totalPlayersCount'),
+  regFormWrap: document.getElementById('regFormWrap'),
+  regStateWrap: document.getElementById('regStateWrap'),
+  regStateInfo: document.getElementById('regStateInfo'),
+  regStatusMsg: document.getElementById('regStatusMsg'),
   nickInput: document.getElementById('nickInput'),
+  emailInput: document.getElementById('emailInput'),
+  registerBtn: document.getElementById('registerBtn'),
+  logoutPlayerBtn: document.getElementById('logoutPlayerBtn'),
+  editNickInput: document.getElementById('editNickInput'),
   saveNickBtn: document.getElementById('saveNickBtn'),
   statStreak: document.getElementById('statStreak'),
   statTodayRank: document.getElementById('statTodayRank'),
@@ -36,6 +45,7 @@ const els = {
   adminPassInput: document.getElementById('adminPassInput'),
   adminLoginBtn: document.getElementById('adminLoginBtn'),
   adminLoginErr: document.getElementById('adminLoginErr'),
+  adminPlayersCountPill: document.getElementById('adminPlayersCountPill'),
   adminMaintToggle: document.getElementById('adminMaintToggle'),
   adminBannerInput: document.getElementById('adminBannerInput'),
   adminSaveBtn: document.getElementById('adminSaveBtn'),
@@ -119,34 +129,39 @@ function renderGuessHistory() {
 }
 
 async function fetchPlayers() {
-  cachedPlayers = await loadPlayersFromDB();
+  allPlayersCache = await loadPlayersFromDB();
+  renderProfile();
   renderLeaderboard();
   updateTodayRankInProfile();
+  if (els.adminPlayersCountPill) {
+    els.adminPlayersCountPill.textContent = `Registrovaných hráčů celkem: ${allPlayersCache.length}`;
+  }
 }
 
 function updateTodayRankInProfile() {
-  const todaySolvers = cachedPlayers
+  const solvers = allPlayersCache
     .filter(p => p.todayDate === todayDateKey && p.todaySolved)
     .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
 
-  if (!state.todaySolved || todaySolvers.length === 0) {
+  if (!state.todaySolved || !state.registered || solvers.length === 0) {
     els.statTodayRank.textContent = '—';
     return;
   }
 
-  const myIndex = todaySolvers.findIndex(p => p.isMe);
-  els.statTodayRank.textContent = myIndex !== -1 ? `${myIndex + 1}. z ${todaySolvers.length}` : '—';
+  const myIndex = solvers.findIndex(p => p.isMe);
+  els.statTodayRank.textContent = myIndex !== -1 ? `${myIndex + 1}. z ${solvers.length}` : '—';
 }
 
 function renderLeaderboard() {
   els.leaderboardList.innerHTML = '';
+  els.totalPlayersCount.textContent = `Registrovaní hráči: ${allPlayersCache.length}`;
 
   const isGuesses = currentLbMode === 'guesses';
   const list = isGuesses
-    ? cachedPlayers
+    ? allPlayersCache
         .filter(p => p.todayDate === todayDateKey && p.todaySolved && p.todayAttempts > 0)
         .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0))
-    : cachedPlayers
+    : allPlayersCache
         .filter(p => (p.bestStreak || 0) > 0)
         .sort((a, b) => (b.bestStreak || 0) - (a.bestStreak || 0) || (b.streak || 0) - (a.streak || 0));
 
@@ -279,7 +294,16 @@ function updateCountdown() {
 }
 
 function renderProfile() {
-  els.nickInput.value = state.nickname;
+  if (state.registered) {
+    els.regFormWrap.style.display = 'none';
+    els.regStateWrap.style.display = 'block';
+    els.editNickInput.value = state.nickname;
+    els.regStateInfo.textContent = `E-mail: ${state.email} · Tvé výsledky se počítají do žebříčku.`;
+  } else {
+    els.regFormWrap.style.display = 'block';
+    els.regStateWrap.style.display = 'none';
+  }
+
   els.statStreak.textContent = state.streak;
   els.statBestStreak.textContent = state.bestStreak;
   els.statTodayAttempts.textContent = state.todayAttempts;
@@ -289,82 +313,48 @@ function renderProfile() {
     : '—';
 }
 
-/* E-MAILOVÉ OVĚŘENÍ BEZ HESLA (MAGIC LINK) */
-async function initEmailAuth() {
-  if (!window.firebase || !firebase.apps.length) return;
-  const auth = firebase.auth();
+/* OKAMŽITÉ PŘIHLÁŠENÍ / REGISTRACE HRÁČE */
+els.registerBtn.addEventListener('click', async () => {
+  const name = els.nickInput.value.trim();
+  const email = els.emailInput.value.trim();
 
-  if (auth.isSignInWithEmailLink(window.location.href)) {
-    let email = localStorage.getItem('pismeno_email_for_signin');
-    if (!email) {
-      email = window.prompt('Potvrď prosím svůj e-mail pro dokončení přihlášení:');
-    }
-    if (email) {
-      try {
-        const cred = await auth.signInWithEmailLink(email, window.location.href);
-        localStorage.removeItem('pismeno_email_for_signin');
-        window.history.replaceState({}, document.title, window.location.pathname);
-        if (cred.user) {
-          state.playerId = cred.user.uid;
-          saveState();
-          await syncPlayerToLive();
-          await fetchPlayers();
-        }
-      } catch (err) {
-        console.warn('Chyba ověření odkazu:', err);
-      }
-    }
+  if (!name) {
+    els.regStatusMsg.textContent = 'Zadej prosím své jméno.';
+    return;
+  }
+  if (!email || !email.includes('@')) {
+    els.regStatusMsg.textContent = 'Zadej prosím platný e-mail.';
+    return;
   }
 
-  auth.onAuthStateChanged(async (user) => {
-    const guestView = document.getElementById('authGuestView');
-    const verifiedView = document.getElementById('authVerifiedView');
-    const verifiedText = document.getElementById('verifiedEmailText');
-    if (!guestView || !verifiedView) return;
+  els.registerBtn.disabled = true;
+  els.registerBtn.textContent = 'Přihlašuji...';
 
-    if (user && user.email) {
-      state.playerId = user.uid;
-      saveState();
-      guestView.style.display = 'none';
-      verifiedView.style.display = 'block';
-      verifiedText.textContent = `✓ ${user.email}`;
-    } else {
-      guestView.style.display = 'block';
-      verifiedView.style.display = 'none';
-    }
-  });
+  await loginOrRegisterPlayer(name, email);
+  renderProfile();
+  await fetchPlayers();
 
-  const sendBtn = document.getElementById('sendMagicLinkBtn');
-  if (sendBtn) {
-    sendBtn.addEventListener('click', async () => {
-      const emailEl = document.getElementById('emailInput');
-      const statusEl = document.getElementById('authStatusMsg');
-      const email = emailEl.value.trim();
-      if (!email || !email.includes('@')) {
-        statusEl.textContent = 'Zadej prosím platný e-mail.';
-        return;
-      }
-      sendBtn.disabled = true;
-      try {
-        await auth.sendSignInLinkToEmail(email, {
-          url: window.location.origin,
-          handleCodeInApp: true
-        });
-        localStorage.setItem('pismeno_email_for_signin', email);
-        statusEl.textContent = `Ověřovací odkaz jsme poslali na ${email}. Klikni na něj ve své schránce!`;
-      } catch (err) {
-        statusEl.textContent = 'Nepodařilo se odeslat e-mail: ' + err.message;
-      } finally {
-        sendBtn.disabled = false;
-      }
-    });
-  }
+  els.registerBtn.disabled = false;
+  els.registerBtn.textContent = 'Přihlásit se do hry';
+});
 
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => auth.signOut());
-  }
-}
+els.logoutPlayerBtn.addEventListener('click', () => {
+  state.registered = false;
+  state.email = '';
+  saveState();
+  renderProfile();
+});
+
+els.saveNickBtn.addEventListener('click', async () => {
+  const val = els.editNickInput.value.trim();
+  if (!val) return;
+  state.nickname = val;
+  saveState();
+  await syncPlayerToLive();
+  await fetchPlayers();
+  els.saveNickBtn.textContent = 'Uloženo ✓';
+  setTimeout(() => { els.saveNickBtn.textContent = 'Uložit jméno'; }, 1500);
+});
 
 /* ADMIN PANEL LOGIKA */
 function openAdminModal() {
@@ -376,6 +366,7 @@ function openAdminModal() {
     els.adminControlsStep.style.display = 'block';
     els.adminMaintToggle.checked = Boolean(systemConfig.maintenance);
     els.adminBannerInput.value = systemConfig.bannerText || '';
+    els.adminPlayersCountPill.textContent = `Registrovaných hráčů celkem: ${allPlayersCache.length}`;
   } else {
     els.adminLoginStep.style.display = 'block';
     els.adminControlsStep.style.display = 'none';
@@ -411,17 +402,6 @@ els.adminSaveBtn.addEventListener('click', async () => {
   els.adminSaveOk.style.display = 'block';
 });
 
-els.saveNickBtn.addEventListener('click', async () => {
-  const val = els.nickInput.value.trim();
-  if (!val) return;
-  state.nickname = val;
-  saveState();
-  await syncPlayerToLive();
-  await fetchPlayers();
-  els.saveNickBtn.textContent = 'Uloženo ✓';
-  setTimeout(() => { els.saveNickBtn.textContent = 'Uložit'; }, 1500);
-});
-
 document.querySelectorAll('.lb-tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.remove('active'));
@@ -445,7 +425,6 @@ els.submitBtn.addEventListener('click', submitAnswer);
 els.answerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(); });
 
 initDailyGame();
-initEmailAuth();
 renderProfile();
 syncPlayerToLive().then(fetchPlayers);
 setInterval(async () => {

@@ -67,7 +67,7 @@
         <div class="lb-header">
           <div>
             <h2 class="section-title">Žebříček hráčů</h2>
-            <span class="lb-sub">Pouze aktivní hráči</span>
+            <span class="lb-sub" id="totalPlayersCount">Registrovaní hráči: 0</span>
           </div>
           <span class="live-badge" id="liveBadge"><span class="live-dot"></span> LIVE</span>
         </div>
@@ -88,33 +88,32 @@
       <div class="card">
         <h2 class="section-title">Profil hráče</h2>
 
-        <div class="nick-box">
-          <label for="nickInput">Tvoje jméno v žebříčku</label>
-          <div class="nick-row">
-            <input type="text" id="nickInput" maxlength="18" placeholder="Zadej jméno...">
-            <button class="btn-primary" id="saveNickBtn">Uložit</button>
+        <!-- JEDNODUCHÁ REGISTRACE (JMÉNO + E-MAIL) -->
+        <div class="reg-box" id="regFormWrap">
+          <label class="reg-label" for="nickInput">Tvoje jméno v žebříčku</label>
+          <input type="text" id="nickInput" maxlength="18" placeholder="Zadej jméno..." style="margin-bottom: 12px;">
+
+          <label class="reg-label" for="emailInput">Tvůj e-mail (slouží i pro obnovení účtu)</label>
+          <input type="email" id="emailInput" placeholder="tvuj@email.cz" autocomplete="email" style="margin-bottom: 14px;">
+
+          <button class="btn-primary" id="registerBtn" style="width: 100%;">Přihlásit se do hry</button>
+          <div class="auth-hint" id="regStatusMsg">Zadej jméno a e-mail. Okamžitě se zařadíš do žebříčku a počítáš se mezi hráče.</div>
+        </div>
+
+        <!-- PŘIHLÁŠENÝ PROFIL -->
+        <div class="reg-status-card" id="regStateWrap" style="display: none;">
+          <div class="reg-top-row">
+            <span class="reg-badge approved">✓ Přihlášený hráč</span>
+            <button class="btn-link" id="logoutPlayerBtn">Odhlásit</button>
+          </div>
+          <div class="reg-info" id="regStateInfo"></div>
+          <div class="nick-row" style="margin-top: 12px;">
+            <input type="text" id="editNickInput" maxlength="18" placeholder="Změnit jméno...">
+            <button class="btn-primary" id="saveNickBtn">Uložit jméno</button>
           </div>
         </div>
 
-        <!-- OVĚŘENÍ E-MAILEM BEZ HESLA -->
-        <div class="auth-box" id="authBox">
-          <label for="emailInput">Záloha účtu přes e-mail (bez hesla)</label>
-          <div id="authGuestView">
-            <div class="nick-row">
-              <input type="email" id="emailInput" placeholder="tvuj@email.cz" autocomplete="email">
-              <button class="btn-primary" id="sendMagicLinkBtn">Ověřit</button>
-            </div>
-            <div class="auth-hint" id="authStatusMsg">Pošleme ti ověřovací odkaz, který navždy uloží tvou šňůru i na jiném zařízení.</div>
-          </div>
-          <div id="authVerifiedView" style="display: none;">
-            <div class="verified-pill">
-              <span id="verifiedEmailText">Ověřeno</span>
-              <button class="btn-link" id="logoutBtn">Odhlásit</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="stats-grid">
+        <div class="stats-grid" style="margin-top: 22px;">
           <div class="stat-box highlight">
             <span class="stat-value" id="statStreak">0</span>
             <span class="stat-name">Uhádnuto dnů za sebou</span>
@@ -162,6 +161,8 @@
       </div>
 
       <div id="adminControlsStep" style="display: none;">
+        <div class="admin-stat-pill" id="adminPlayersCountPill">Registrovaných hráčů celkem: 0</div>
+
         <div class="admin-section">
           <label class="toggle-row">
             <input type="checkbox" id="adminMaintToggle">
@@ -177,7 +178,7 @@
         <div class="admin-actions">
           <button class="btn-primary" id="adminSaveBtn" style="width: 100%;">Uložit nastavení</button>
         </div>
-        <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo pro všechny hráče ✓</div>
+        <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo ✓</div>
       </div>
     </div>
   </div>
@@ -209,10 +210,6 @@
       <span class="nav-text">Profil</span>
     </button>
   </nav>
-
-  <!-- Firebase App + Auth (compat SDK) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
   <script src="js/riddles.js"></script>
   <script src="js/matcher.js"></script>
