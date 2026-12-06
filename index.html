@@ -20,7 +20,7 @@
     </svg>
   </button>
 
-  <header>
+  <header class="app-header">
     <h1 class="logo">
       <span class="pi">π</span><span class="rest">smeno</span>
     </h1>
@@ -38,7 +38,6 @@
     <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
     <section id="tab-game" class="tab-panel active">
       <div class="card game-card">
-        <!-- OBTÍŽNOST 0-10 S ROVNOMĚRNÝMI PLAMÍNKY -->
         <div class="difficulty-block" id="difficultyBlock" style="display: none;">
           <div class="difficulty-label" id="difficultyLabel">Obtížnost</div>
           <div class="flames-meter" id="flamesMeter" aria-label="Stupnice obtížnosti"></div>
@@ -53,7 +52,6 @@
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
 
-        <!-- HISTORIE DNEŠNÍCH TIPŮ -->
         <div class="history-wrap" id="historyWrap" style="display: none;">
           <div class="history-title">Tvé dnešní tipy</div>
           <div class="history-list" id="guessHistory"></div>
@@ -91,10 +89,28 @@
         <h2 class="section-title">Profil hráče</h2>
 
         <div class="nick-box">
-          <label for="nickInput">Tvoje přezdívka v žebříčku</label>
+          <label for="nickInput">Tvoje jméno v žebříčku</label>
           <div class="nick-row">
-            <input type="text" id="nickInput" maxlength="18" placeholder="Zadej přezdívku...">
+            <input type="text" id="nickInput" maxlength="18" placeholder="Zadej jméno...">
             <button class="btn-primary" id="saveNickBtn">Uložit</button>
+          </div>
+        </div>
+
+        <!-- OVĚŘENÍ E-MAILEM BEZ HESLA -->
+        <div class="auth-box" id="authBox">
+          <label for="emailInput">Záloha účtu přes e-mail (bez hesla)</label>
+          <div id="authGuestView">
+            <div class="nick-row">
+              <input type="email" id="emailInput" placeholder="tvuj@email.cz" autocomplete="email">
+              <button class="btn-primary" id="sendMagicLinkBtn">Ověřit</button>
+            </div>
+            <div class="auth-hint" id="authStatusMsg">Pošleme ti ověřovací odkaz, který navždy uloží tvou šňůru i na jiném zařízení.</div>
+          </div>
+          <div id="authVerifiedView" style="display: none;">
+            <div class="verified-pill">
+              <span id="verifiedEmailText">Ověřeno</span>
+              <button class="btn-link" id="logoutBtn">Odhlásit</button>
+            </div>
           </div>
         </div>
 
@@ -136,7 +152,6 @@
         <button class="modal-close" id="closeAdminBtn" aria-label="Zavřít">×</button>
       </div>
 
-      <!-- PŘIHLÁŠENÍ -->
       <div id="adminLoginStep">
         <label class="admin-label" for="adminPassInput">Zadej admin heslo</label>
         <div class="nick-row">
@@ -146,7 +161,6 @@
         <div class="admin-err" id="adminLoginErr" style="display: none;">Nesprávné heslo.</div>
       </div>
 
-      <!-- OVLÁDÁNÍ HRY PO PŘIHLÁŠENÍ -->
       <div id="adminControlsStep" style="display: none;">
         <div class="admin-section">
           <label class="toggle-row">
@@ -156,7 +170,7 @@
         </div>
 
         <div class="admin-section">
-          <label class="admin-label" for="adminBannerInput">Vzkaz pod logem (místo „Hádanky a matematické chytáky“)</label>
+          <label class="admin-label" for="adminBannerInput">Vzkaz přímo pod názvem πsmeno</label>
           <input type="text" id="adminBannerInput" maxlength="90" placeholder="Nech prázdné pro výchozí text...">
         </div>
 
@@ -195,6 +209,10 @@
       <span class="nav-text">Profil</span>
     </button>
   </nav>
+
+  <!-- Firebase App + Auth (compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
   <script src="js/riddles.js"></script>
   <script src="js/matcher.js"></script>

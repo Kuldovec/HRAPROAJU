@@ -289,6 +289,83 @@ function renderProfile() {
     : '—';
 }
 
+/* E-MAILOVÉ OVĚŘENÍ BEZ HESLA (MAGIC LINK) */
+async function initEmailAuth() {
+  if (!window.firebase || !firebase.apps.length) return;
+  const auth = firebase.auth();
+
+  if (auth.isSignInWithEmailLink(window.location.href)) {
+    let email = localStorage.getItem('pismeno_email_for_signin');
+    if (!email) {
+      email = window.prompt('Potvrď prosím svůj e-mail pro dokončení přihlášení:');
+    }
+    if (email) {
+      try {
+        const cred = await auth.signInWithEmailLink(email, window.location.href);
+        localStorage.removeItem('pismeno_email_for_signin');
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (cred.user) {
+          state.playerId = cred.user.uid;
+          saveState();
+          await syncPlayerToLive();
+          await fetchPlayers();
+        }
+      } catch (err) {
+        console.warn('Chyba ověření odkazu:', err);
+      }
+    }
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    const guestView = document.getElementById('authGuestView');
+    const verifiedView = document.getElementById('authVerifiedView');
+    const verifiedText = document.getElementById('verifiedEmailText');
+    if (!guestView || !verifiedView) return;
+
+    if (user && user.email) {
+      state.playerId = user.uid;
+      saveState();
+      guestView.style.display = 'none';
+      verifiedView.style.display = 'block';
+      verifiedText.textContent = `✓ ${user.email}`;
+    } else {
+      guestView.style.display = 'block';
+      verifiedView.style.display = 'none';
+    }
+  });
+
+  const sendBtn = document.getElementById('sendMagicLinkBtn');
+  if (sendBtn) {
+    sendBtn.addEventListener('click', async () => {
+      const emailEl = document.getElementById('emailInput');
+      const statusEl = document.getElementById('authStatusMsg');
+      const email = emailEl.value.trim();
+      if (!email || !email.includes('@')) {
+        statusEl.textContent = 'Zadej prosím platný e-mail.';
+        return;
+      }
+      sendBtn.disabled = true;
+      try {
+        await auth.sendSignInLinkToEmail(email, {
+          url: window.location.origin,
+          handleCodeInApp: true
+        });
+        localStorage.setItem('pismeno_email_for_signin', email);
+        statusEl.textContent = `Ověřovací odkaz jsme poslali na ${email}. Klikni na něj ve své schránce!`;
+      } catch (err) {
+        statusEl.textContent = 'Nepodařilo se odeslat e-mail: ' + err.message;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  }
+
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => auth.signOut());
+  }
+}
+
 /* ADMIN PANEL LOGIKA */
 function openAdminModal() {
   els.adminSaveOk.style.display = 'none';
@@ -368,6 +445,7 @@ els.submitBtn.addEventListener('click', submitAnswer);
 els.answerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(); });
 
 initDailyGame();
+initEmailAuth();
 renderProfile();
 syncPlayerToLive().then(fetchPlayers);
 setInterval(async () => {

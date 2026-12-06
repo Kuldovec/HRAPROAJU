@@ -2,6 +2,17 @@ const FIREBASE_DB_URL = 'https://pismeno-live-default-rtdb.europe-west1.firebase
 const ADMIN_PASSWORD = 'AJA1811'; // Zde si nastav své tajné admin heslo
 const STORAGE_KEY = 'pismeno_daily_v6';
 
+const FIREBASE_CONFIG = {
+  apiKey: 'SEM_VLOZ_WEB_API_KEY_Z_FIREBASE',
+  authDomain: 'pismeno-live.firebaseapp.com',
+  databaseURL: FIREBASE_DB_URL,
+  projectId: 'pismeno-live'
+};
+
+if (window.firebase && FIREBASE_CONFIG.apiKey !== 'SEM_VLOZ_WEB_API_KEY_Z_FIREBASE') {
+  firebase.initializeApp(FIREBASE_CONFIG);
+}
+
 function getTodayDateKey() {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Prague',
@@ -66,7 +77,6 @@ function saveState() {
 }
 
 function getFallbackUniqueRiddle() {
-  // Pojistka: vybere hádanku pevně podle dnešního data, takže je stejná pro všechny i při výpadku serveru
   const numericDate = Number(todayDateKey.replace(/-/g, '')) || 1;
   const index = numericDate % RIDDLES.length;
   return RIDDLES[index];
