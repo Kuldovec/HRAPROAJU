@@ -8,7 +8,6 @@ function normalizeText(str) {
     .trim();
 }
 
-// Jednoduchá vzdálenost slov (toleruje 1 překlep u delších slov)
 function levenshtein(a, b) {
   if (a === b) return 0;
   if (!a.length) return b.length;
@@ -33,15 +32,11 @@ function evaluateGuess(rawInput, riddle) {
 
   const inputWords = normInput.split(' ');
 
-  // 1. Kontrola správné odpovědi (přesná shoda, obsažená fráze v delší větě, nebo 1 překlep)
   const isWin = riddle.answers.some(ans => {
     const normAns = normalizeText(ans);
     if (normInput === normAns) return true;
-
-    // Pokud hráč napsal celou větu obsahující správnou odpověď (např. "žádný kouř z něj nejde")
     if (normAns.length >= 3 && (` ${normInput} `).includes(` ${normAns} `)) return true;
 
-    // Kontrola po jednotlivých slovech (včetně tolerance 1 překlepu u slov >= 5 znaků)
     const ansWords = normAns.split(' ');
     return ansWords.every(aw =>
       inputWords.some(iw =>
@@ -54,7 +49,6 @@ function evaluateGuess(rawInput, riddle) {
 
   if (isWin) return 'win';
 
-  // 2. Kontrola, zda je hráč "blízko"
   const hints = riddle.closeHints || [];
   const isClose = hints.some(hint => {
     const normHint = normalizeText(hint);

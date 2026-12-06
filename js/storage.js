@@ -1,23 +1,22 @@
-const FIREBASE_DB_URL = '';
-const STORAGE_KEY = 'pismeno_daily_v4';
+const FIREBASE_DB_URL = 'https://pismeno-live-default-rtdb.europe-west1.firebasedatabase.app/'; // Sem vlož URL své Firebase Realtime Database
+const STORAGE_KEY = 'pismeno_daily_v6';
 
-// Sjednocený UTC den -> všichni hráči na světě mají v daný den stejnou hádanku
-function getTodayInfo() {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(now.getUTCDate()).padStart(2, '0');
-  const dateKey = `${year}-${month}-${day}`;
+function getTodayDateKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
 
-  const epochUtc = Date.UTC(2026, 0, 1);
-  const todayUtc = Date.UTC(year, now.getUTCMonth(), now.getUTCDate());
-  const diffDays = Math.floor((todayUtc - epochUtc) / 86400000);
-  const index = Math.abs(diffDays) % RIDDLES.length;
-
-  return { dateKey, riddle: RIDDLES[index] };
+  const y = parts.find(p => p.type === 'year').value;
+  const m = parts.find(p => p.type === 'month').value;
+  const d = parts.find(p => p.type === 'day').value;
+  return `${y}-${m}-${d}`;
 }
 
-const today = getTodayInfo();
+const todayDateKey = getTodayDateKey();
+let currentDailyRiddle = null;
 
 function generatePlayerId() {
   return 'plr_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
@@ -30,8 +29,9 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   bestStreak: 0,
   solvedCount: 0,
   totalWinGuesses: 0,
+  usedLocalIds: [],
   lastSolvedDate: null,
-  todayDate: today.dateKey,
+  todayDate: todayDateKey,
   todaySolved: false,
   todayAttempts: 0,
   todayGuesses: [],
@@ -40,13 +40,20 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
 
 if (!state.playerId) state.playerId = generatePlayerId();
 if (!Array.isArray(state.todayGuesses)) state.todayGuesses = [];
+if (!Array.isArray(state.usedLocalIds)) state.usedLocalIds = [];
 
-if (state.todayDate !== today.dateKey) {
+if (state.todayDate !== todayDateKey) {
   const yDate = new Date(Date.now() - 86400000);
-  const yKey = `${yDate.getUTCFullYear()}-${String(yDate.getUTCMonth() + 1).padStart(2, '0')}-${String(yDate.getUTCDate()).padStart(2, '0')}`;
+  const yParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(yDate);
+  const yKey = `${yParts.find(p => p.type === 'year').value}-${yParts.find(p => p.type === 'month').value}-${yParts.find(p => p.type === 'day').value}`;
 
   if (state.lastSolvedDate !== yKey) state.streak = 0;
-  state.todayDate = today.dateKey;
+  state.todayDate = todayDateKey;
   state.todaySolved = false;
   state.todayAttempts = 0;
   state.todayGuesses = [];
@@ -55,6 +62,46 @@ if (state.todayDate !== today.dateKey) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getFallbackUniqueRiddle() {
+  const available = RIDDLES.filter(r => !state.usedLocalIds.includes(r.id));
+  const pool = available.length > 0 ? available : RIDDLES;
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+  if (!state.usedLocalIds.includes(chosen.id)) {
+    state.usedLocalIds.push(chosen.id);
+    saveState();
+  }
+  return chosen;
+}
+
+async function loadTodayRiddle() {
+  if (FIREBASE_DB_URL) {
+    const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+    try {
+      const res = await fetch(`${cleanUrl}/daily_riddles/${todayDateKey}.json`);
+      const data = await res.json();
+      if (data && data.text) {
+        currentDailyRiddle = data;
+        return data;
+      }
+
+      const triggerRes = await fetch('/api/generate-daily');
+      if (triggerRes.ok) {
+        const triggered = await triggerRes.json();
+        if (triggered.riddle && triggered.riddle.text) {
+          currentDailyRiddle = triggered.riddle;
+          return triggered.riddle;
+        }
+      }
+    } catch (err) {
+      console.warn('Chyba načítání serverové hádanky:', err);
+    }
+  }
+
+  currentDailyRiddle = getFallbackUniqueRiddle();
+  return currentDailyRiddle;
 }
 
 async function syncPlayerToLive() {

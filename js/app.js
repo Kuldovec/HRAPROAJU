@@ -63,7 +63,7 @@ async function fetchPlayers() {
 
 function updateTodayRankInProfile() {
   const todaySolvers = cachedPlayers
-    .filter(p => p.todayDate === today.dateKey && p.todaySolved)
+    .filter(p => p.todayDate === todayDateKey && p.todaySolved)
     .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
 
   if (!state.todaySolved || todaySolvers.length === 0) {
@@ -81,7 +81,7 @@ function renderLeaderboard() {
   const isGuesses = currentLbMode === 'guesses';
   const list = isGuesses
     ? cachedPlayers
-        .filter(p => p.todayDate === today.dateKey && p.todaySolved && p.todayAttempts > 0)
+        .filter(p => p.todayDate === todayDateKey && p.todaySolved && p.todayAttempts > 0)
         .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0))
     : cachedPlayers
         .filter(p => (p.bestStreak || 0) > 0)
@@ -116,22 +116,29 @@ function renderLeaderboard() {
   });
 }
 
-function initDailyGame() {
-  els.riddleText.textContent = today.riddle.text;
+async function initDailyGame() {
+  els.answerInput.disabled = true;
+  els.submitBtn.disabled = true;
+
+  const riddle = await loadTodayRiddle();
+  els.riddleText.textContent = riddle.text;
   renderGuessHistory();
 
   if (state.todaySolved) {
-    lockGame(`<strong>Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${today.riddle.explanation}`);
+    lockGame(`<strong>Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${riddle.explanation}`);
+  } else {
+    els.answerInput.disabled = false;
+    els.submitBtn.disabled = false;
+    els.answerInput.focus();
   }
 }
 
 async function submitAnswer() {
-  if (state.todaySolved) return;
+  if (state.todaySolved || !currentDailyRiddle) return;
   const rawVal = els.answerInput.value.trim();
   const normVal = normalizeText(rawVal);
   if (!normVal) return;
 
-  // Pokud hráč zadal stejný tip jako už předtím, nepočítáme nový pokus
   const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
   if (alreadyTried) {
     els.feedbackBox.style.display = 'block';
@@ -141,7 +148,7 @@ async function submitAnswer() {
     return;
   }
 
-  const result = evaluateGuess(rawVal, today.riddle);
+  const result = evaluateGuess(rawVal, currentDailyRiddle);
   state.todayAttempts++;
   state.todayGuesses.push({ text: rawVal, status: result });
 
@@ -150,13 +157,13 @@ async function submitAnswer() {
     state.solvedCount += 1;
     state.totalWinGuesses += state.todayAttempts;
     if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-    state.lastSolvedDate = today.dateKey;
+    state.lastSolvedDate = todayDateKey;
     state.todaySolved = true;
     state.todaySolvedAt = Date.now();
     saveState();
 
     renderGuessHistory();
-    lockGame(`<strong>Přesně tak! Uhádnuto na ${state.todayAttempts}. pokus.</strong><br>${today.riddle.explanation}`);
+    lockGame(`<strong>Přesně tak! Uhádnuto na ${state.todayAttempts}. pokus.</strong><br>${currentDailyRiddle.explanation}`);
     renderProfile();
     await syncPlayerToLive();
     await fetchPlayers();
@@ -194,8 +201,10 @@ function lockGame(htmlMessage) {
 
 function updateCountdown() {
   const now = new Date();
-  const tomorrowUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  const diff = tomorrowUtc - now.getTime();
+  const pragueNow = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Prague' }));
+  const tomorrowPrague = new Date(pragueNow.getFullYear(), pragueNow.getMonth(), pragueNow.getDate() + 1);
+  const diff = tomorrowPrague - pragueNow;
+
   const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
   const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
   const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
