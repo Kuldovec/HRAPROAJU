@@ -1,15 +1,17 @@
 const FIREBASE_DB_URL = '';
-const STORAGE_KEY = 'pismeno_daily_v3';
+const STORAGE_KEY = 'pismeno_daily_v4';
 
+// Sjednocený UTC den -> všichni hráči na světě mají v daný den stejnou hádanku
 function getTodayInfo() {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+  const year = now.getUTCFullYear();
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(now.getUTCDate()).padStart(2, '0');
   const dateKey = `${year}-${month}-${day}`;
 
-  const epoch = new Date(2026, 0, 1);
-  const diffDays = Math.floor((new Date(year, now.getMonth(), now.getDate()) - epoch) / 86400000);
+  const epochUtc = Date.UTC(2026, 0, 1);
+  const todayUtc = Date.UTC(year, now.getUTCMonth(), now.getUTCDate());
+  const diffDays = Math.floor((todayUtc - epochUtc) / 86400000);
   const index = Math.abs(diffDays) % RIDDLES.length;
 
   return { dateKey, riddle: RIDDLES[index] };
@@ -32,20 +34,22 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   todayDate: today.dateKey,
   todaySolved: false,
   todayAttempts: 0,
+  todayGuesses: [],
   todaySolvedAt: null
 };
 
 if (!state.playerId) state.playerId = generatePlayerId();
+if (!Array.isArray(state.todayGuesses)) state.todayGuesses = [];
 
 if (state.todayDate !== today.dateKey) {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+  const yDate = new Date(Date.now() - 86400000);
+  const yKey = `${yDate.getUTCFullYear()}-${String(yDate.getUTCMonth() + 1).padStart(2, '0')}-${String(yDate.getUTCDate()).padStart(2, '0')}`;
 
   if (state.lastSolvedDate !== yKey) state.streak = 0;
   state.todayDate = today.dateKey;
   state.todaySolved = false;
   state.todayAttempts = 0;
+  state.todayGuesses = [];
   state.todaySolvedAt = null;
 }
 

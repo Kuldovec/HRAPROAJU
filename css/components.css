@@ -53,8 +53,8 @@ input[type="text"]:disabled { opacity: 0.5; }
 }
 
 .feedback {
-  margin-top: 20px;
-  padding: 16px;
+  margin-top: 18px;
+  padding: 15px 16px;
   border-radius: 14px;
   font-size: 0.95rem;
   line-height: 1.55;
@@ -67,10 +67,78 @@ input[type="text"]:disabled { opacity: 0.5; }
   color: #a7f3d0;
 }
 
+.feedback.close {
+  background: rgba(245, 158, 11, 0.13);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
 .feedback.wrong {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fecaca;
+}
+
+/* HISTORIE DNEŠNÍCH TIPŮ */
+.history-wrap {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.history-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.9rem;
+  gap: 10px;
+}
+
+.history-text {
+  color: var(--text);
+  word-break: break-word;
+}
+
+.history-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.history-tag.wrong {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+.history-tag.close {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.history-tag.win {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
 }
 
 .countdown {

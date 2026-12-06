@@ -6,6 +6,8 @@ const els = {
   answerInput: document.getElementById('answerInput'),
   submitBtn: document.getElementById('submitBtn'),
   feedbackBox: document.getElementById('feedbackBox'),
+  historyWrap: document.getElementById('historyWrap'),
+  guessHistory: document.getElementById('guessHistory'),
   countdownBox: document.getElementById('countdownBox'),
   nickInput: document.getElementById('nickInput'),
   saveNickBtn: document.getElementById('saveNickBtn'),
@@ -18,21 +20,39 @@ const els = {
   leaderboardList: document.getElementById('leaderboardList')
 };
 
-function normalize(str) {
-  return str
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .trim();
-}
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&')
     .replace(/</g, '<')
     .replace(/>/g, '>')
     .replace(/"/g, '"');
+}
+
+function renderGuessHistory() {
+  if (!state.todayGuesses || state.todayGuesses.length === 0) {
+    els.historyWrap.style.display = 'none';
+    return;
+  }
+
+  els.historyWrap.style.display = 'block';
+  els.guessHistory.innerHTML = '';
+
+  const labels = {
+    win: 'Správně',
+    close: 'Jsi blízko',
+    wrong: 'Vedle'
+  };
+
+  [...state.todayGuesses].reverse().forEach((item, idx) => {
+    const num = state.todayGuesses.length - idx;
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.innerHTML = `
+      <span class="history-text">${num}. ${escapeHtml(item.text)}</span>
+      <span class="history-tag ${item.status}">${labels[item.status] || 'Vedle'}</span>
+    `;
+    els.guessHistory.appendChild(row);
+  });
 }
 
 async function fetchPlayers() {
@@ -98,6 +118,8 @@ function renderLeaderboard() {
 
 function initDailyGame() {
   els.riddleText.textContent = today.riddle.text;
+  renderGuessHistory();
+
   if (state.todaySolved) {
     lockGame(`<strong>Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${today.riddle.explanation}`);
   }
@@ -105,17 +127,25 @@ function initDailyGame() {
 
 async function submitAnswer() {
   if (state.todaySolved) return;
-  const userVal = normalize(els.answerInput.value);
-  if (!userVal) return;
+  const rawVal = els.answerInput.value.trim();
+  const normVal = normalizeText(rawVal);
+  if (!normVal) return;
 
+  // Pokud hráč zadal stejný tip jako už předtím, nepočítáme nový pokus
+  const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
+  if (alreadyTried) {
+    els.feedbackBox.style.display = 'block';
+    els.feedbackBox.className = 'feedback close';
+    els.feedbackBox.textContent = 'Tenhle tip už máš v seznamu dole, zkus jiný!';
+    els.answerInput.select();
+    return;
+  }
+
+  const result = evaluateGuess(rawVal, today.riddle);
   state.todayAttempts++;
-  const r = today.riddle;
-  const isCorrect = r.answers.some(ans => {
-    const normAns = normalize(ans);
-    return userVal === normAns || (userVal.length >= 4 && normAns.includes(userVal));
-  });
+  state.todayGuesses.push({ text: rawVal, status: result });
 
-  if (isCorrect) {
+  if (result === 'win') {
     state.streak += 1;
     state.solvedCount += 1;
     state.totalWinGuesses += state.todayAttempts;
@@ -125,17 +155,29 @@ async function submitAnswer() {
     state.todaySolvedAt = Date.now();
     saveState();
 
-    lockGame(`<strong>Přesně tak! Uhádnuto na ${state.todayAttempts}. pokus.</strong><br>${r.explanation}`);
+    renderGuessHistory();
+    lockGame(`<strong>Přesně tak! Uhádnuto na ${state.todayAttempts}. pokus.</strong><br>${today.riddle.explanation}`);
     renderProfile();
     await syncPlayerToLive();
     await fetchPlayers();
+  } else if (result === 'close') {
+    saveState();
+    renderGuessHistory();
+    renderProfile();
+    els.feedbackBox.style.display = 'block';
+    els.feedbackBox.className = 'feedback close';
+    els.feedbackBox.textContent = `Jsi fakt blízko! (pokus č. ${state.todayAttempts}) – zkus to ještě upřesnit.`;
+    els.answerInput.value = '';
+    els.answerInput.focus();
   } else {
     saveState();
+    renderGuessHistory();
     renderProfile();
     els.feedbackBox.style.display = 'block';
     els.feedbackBox.className = 'feedback wrong';
     els.feedbackBox.textContent = `To není ono (pokus č. ${state.todayAttempts}), zkus to znovu.`;
-    els.answerInput.select();
+    els.answerInput.value = '';
+    els.answerInput.focus();
   }
 }
 
@@ -152,8 +194,8 @@ function lockGame(htmlMessage) {
 
 function updateCountdown() {
   const now = new Date();
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const diff = tomorrow - now;
+  const tomorrowUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const diff = tomorrowUtc - now.getTime();
   const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
   const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
   const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
