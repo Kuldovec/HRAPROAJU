@@ -1,0 +1,210 @@
+let currentLbMode = 'guesses';
+let cachedPlayers = [];
+
+const els = {
+  riddleText: document.getElementById('riddleText'),
+  answerInput: document.getElementById('answerInput'),
+  submitBtn: document.getElementById('submitBtn'),
+  feedbackBox: document.getElementById('feedbackBox'),
+  countdownBox: document.getElementById('countdownBox'),
+  nickInput: document.getElementById('nickInput'),
+  saveNickBtn: document.getElementById('saveNickBtn'),
+  statStreak: document.getElementById('statStreak'),
+  statTodayRank: document.getElementById('statTodayRank'),
+  statBestStreak: document.getElementById('statBestStreak'),
+  statTodayAttempts: document.getElementById('statTodayAttempts'),
+  statAvgGuesses: document.getElementById('statAvgGuesses'),
+  statSolved: document.getElementById('statSolved'),
+  leaderboardList: document.getElementById('leaderboardList')
+};
+
+function normalize(str) {
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, '')
+    .trim();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
+}
+
+async function fetchPlayers() {
+  cachedPlayers = await loadPlayersFromDB();
+  renderLeaderboard();
+  updateTodayRankInProfile();
+}
+
+function updateTodayRankInProfile() {
+  const todaySolvers = cachedPlayers
+    .filter(p => p.todayDate === today.dateKey && p.todaySolved)
+    .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
+
+  if (!state.todaySolved || todaySolvers.length === 0) {
+    els.statTodayRank.textContent = '—';
+    return;
+  }
+
+  const myIndex = todaySolvers.findIndex(p => p.isMe);
+  els.statTodayRank.textContent = myIndex !== -1 ? `${myIndex + 1}. z ${todaySolvers.length}` : '—';
+}
+
+function renderLeaderboard() {
+  els.leaderboardList.innerHTML = '';
+
+  const isGuesses = currentLbMode === 'guesses';
+  const list = isGuesses
+    ? cachedPlayers
+        .filter(p => p.todayDate === today.dateKey && p.todaySolved && p.todayAttempts > 0)
+        .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0))
+    : cachedPlayers
+        .filter(p => (p.bestStreak || 0) > 0)
+        .sort((a, b) => (b.bestStreak || 0) - (a.bestStreak || 0) || (b.streak || 0) - (a.streak || 0));
+
+  if (list.length === 0) {
+    els.leaderboardList.innerHTML = `<div class="empty-lb">${
+      isGuesses
+        ? 'Dnes ještě nikdo neuhádl. Buď první a zapiš svůj výsledek!'
+        : 'Zatím tu není žádná vítězná šňůra. Vyřeš dnešní hádanku!'
+    }</div>`;
+    return;
+  }
+
+  list.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className = `lb-row ${p.isMe ? 'me' : ''} ${idx === 0 ? 'top-1' : ''}`;
+
+    const val = isGuesses ? p.todayAttempts : (p.bestStreak || 0);
+    const label = isGuesses
+      ? (val === 1 ? '1 tip' : (val < 5 ? `${val} tipy` : `${val} tipů`))
+      : (val === 1 ? '1 den' : (val < 5 ? `${val} dny` : `${val} dnů`));
+
+    row.innerHTML = `
+      <div class="lb-left">
+        <span class="lb-rank">${idx + 1}.</span>
+        <span class="lb-name">${escapeHtml(p.name)}${p.isMe ? ' (Ty)' : ''}</span>
+      </div>
+      <div class="lb-value"><strong>${label}</strong></div>
+    `;
+    els.leaderboardList.appendChild(row);
+  });
+}
+
+function initDailyGame() {
+  els.riddleText.textContent = today.riddle.text;
+  if (state.todaySolved) {
+    lockGame(`<strong>Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${today.riddle.explanation}`);
+  }
+}
+
+async function submitAnswer() {
+  if (state.todaySolved) return;
+  const userVal = normalize(els.answerInput.value);
+  if (!userVal) return;
+
+  state.todayAttempts++;
+  const r = today.riddle;
+  const isCorrect = r.answers.some(ans => {
+    const normAns = normalize(ans);
+    return userVal === normAns || (userVal.length >= 4 && normAns.includes(userVal));
+  });
+
+  if (isCorrect) {
+    state.streak += 1;
+    state.solvedCount += 1;
+    state.totalWinGuesses += state.todayAttempts;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    state.lastSolvedDate = today.dateKey;
+    state.todaySolved = true;
+    state.todaySolvedAt = Date.now();
+    saveState();
+
+    lockGame(`<strong>Přesně tak! Uhádnuto na ${state.todayAttempts}. pokus.</strong><br>${r.explanation}`);
+    renderProfile();
+    await syncPlayerToLive();
+    await fetchPlayers();
+  } else {
+    saveState();
+    renderProfile();
+    els.feedbackBox.style.display = 'block';
+    els.feedbackBox.className = 'feedback wrong';
+    els.feedbackBox.textContent = `To není ono (pokus č. ${state.todayAttempts}), zkus to znovu.`;
+    els.answerInput.select();
+  }
+}
+
+function lockGame(htmlMessage) {
+  els.answerInput.disabled = true;
+  els.submitBtn.disabled = true;
+  els.feedbackBox.style.display = 'block';
+  els.feedbackBox.className = 'feedback win';
+  els.feedbackBox.innerHTML = htmlMessage;
+  els.countdownBox.style.display = 'block';
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const diff = tomorrow - now;
+  const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  els.countdownBox.innerHTML = `Další hádanka za <strong>${h}:${m}:${s}</strong>`;
+}
+
+function renderProfile() {
+  els.nickInput.value = state.nickname;
+  els.statStreak.textContent = state.streak;
+  els.statBestStreak.textContent = state.bestStreak;
+  els.statTodayAttempts.textContent = state.todayAttempts;
+  els.statSolved.textContent = state.solvedCount;
+  els.statAvgGuesses.textContent = (state.solvedCount > 0 && state.totalWinGuesses > 0)
+    ? (state.totalWinGuesses / state.solvedCount).toFixed(1).replace('.', ',')
+    : '—';
+}
+
+els.saveNickBtn.addEventListener('click', async () => {
+  const val = els.nickInput.value.trim();
+  if (!val) return;
+  state.nickname = val;
+  saveState();
+  await syncPlayerToLive();
+  await fetchPlayers();
+  els.saveNickBtn.textContent = 'Uloženo ✓';
+  setTimeout(() => { els.saveNickBtn.textContent = 'Uložit'; }, 1500);
+});
+
+document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLbMode = btn.dataset.mode;
+    renderLeaderboard();
+  });
+});
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'tab-leaderboard' || btn.dataset.tab === 'tab-profile') fetchPlayers();
+  });
+});
+
+els.submitBtn.addEventListener('click', submitAnswer);
+els.answerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAnswer(); });
+
+initDailyGame();
+renderProfile();
+syncPlayerToLive().then(fetchPlayers);
+setInterval(fetchPlayers, 10000);
