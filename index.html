@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>πsmeno – Denní hádanka</title>
-  <!-- MODRÁ IKONA π DO ZÁLOŽKY PROHLÍŽEČE -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='44' fill='%2338bdf8'%3E%CF%80%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +18,7 @@
 </head>
 <body>
 
-  <!-- ADMIN TLAČÍTKO -->
+  <!-- ADMIN TLAČÍTKO V ROHU -->
   <button class="admin-trigger" id="adminTriggerBtn" title="Administrace" aria-label="Administrace">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -46,9 +45,13 @@
     <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
     <section id="tab-game" class="tab-panel active">
       <div class="card game-card">
-        <div class="difficulty-block" id="difficultyBlock" style="display: none;">
-          <div class="difficulty-label" id="difficultyLabel">Obtížnost</div>
-          <div class="flames-meter" id="flamesMeter" aria-label="Stupnice obtížnosti"></div>
+        <div class="difficulty-showcase" id="difficultyBlock" style="display: none;">
+          <div class="diff-top-row">
+            <span class="diff-title">Obtížnost dnešní výzvy</span>
+            <span class="diff-pill" id="difficultyPill">5 / 10</span>
+          </div>
+          <div class="flames-track" id="flamesMeter" aria-label="Stupnice obtížnosti"></div>
+          <div class="diff-tier-name" id="difficultyTierName">Střední výzva</div>
         </div>
 
         <p class="riddle-text" id="riddleText">Načítám dnešní hádanku...</p>
@@ -94,53 +97,111 @@
     <!-- ZÁLOŽKA 3: PROFIL HRÁČE -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
-        <h2 class="section-title">Profil hráče</h2>
-
-        <div class="reg-status-card" id="regStateWrap">
-          <div class="reg-top-row">
-            <span class="reg-badge approved">✓ Aktivní účet</span>
-            <button class="btn-link" id="logoutPlayerBtn">Odhlásit / Přepnout účet</button>
+        <!-- JMÉNO ÚPLNĚ NAHOŘE -->
+        <div class="profile-header-box">
+          <div class="profile-name-row">
+            <input type="text" id="editNickInput" maxlength="18" placeholder="Tvoje jméno...">
+            <button class="btn-primary btn-sm" id="saveNickBtn">Uložit</button>
           </div>
-          <div class="reg-info" id="regStateInfo"></div>
-          <div class="nick-row">
-            <input type="text" id="editNickInput" maxlength="18" placeholder="Změnit jméno...">
-            <button class="btn-primary" id="saveNickBtn">Uložit jméno</button>
+          <div class="profile-email-sub" id="regStateInfo">E-mail: —</div>
+        </div>
+
+        <!-- KOMPAKTNÍ STATISTIKY V JEDNOM ŘÁDKU -->
+        <div class="compact-stats-row">
+          <div class="c-stat">
+            <span class="c-val" id="statSolved">0</span>
+            <span class="c-lbl">Vyřešeno</span>
+          </div>
+          <div class="c-stat">
+            <span class="c-val" id="statTodayAttempts">0</span>
+            <span class="c-lbl">Dnes tipů</span>
+          </div>
+          <div class="c-stat">
+            <span class="c-val" id="statAvgGuesses">—</span>
+            <span class="c-lbl">Průměr</span>
+          </div>
+          <div class="c-stat highlight">
+            <span class="c-val" id="statStreak">0</span>
+            <span class="c-lbl">Šňůra</span>
           </div>
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-box highlight">
-            <span class="stat-value" id="statStreak">0</span>
-            <span class="stat-name">Uhádnuto dnů za sebou</span>
-          </div>
-          <div class="stat-box highlight">
-            <span class="stat-value" id="statTodayRank">—</span>
-            <span class="stat-name">Dnešní pořadí ze všech</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value" id="statBestStreak">0</span>
-            <span class="stat-name">Nejdelší vítězná šňůra</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value" id="statTodayAttempts">0</span>
-            <span class="stat-name">Dnešní počet tipů</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value" id="statAvgGuesses">—</span>
-            <span class="stat-name">Průměr tipů na výhru</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value" id="statSolved">0</span>
-            <span class="stat-name">Celkem vyřešeno dnů</span>
-          </div>
+        <!-- ODZNÁČKY / MEDAILE -->
+        <div class="badges-section">
+          <h3 class="sub-heading">Odznáčky a úspěchy</h3>
+          <div class="badges-grid" id="badgesGrid"></div>
         </div>
 
         <!-- HISTORIE MINULÝCH HÁDANEK -->
         <div class="archive-wrap">
-          <h3 class="archive-title">Vzpomínky na minulé hádanky</h3>
+          <h3 class="sub-heading">Vzpomínky na minulé hádanky</h3>
           <div class="archive-list" id="riddleArchiveList">
             <div class="empty-lb">Načítám historii hádanek...</div>
           </div>
+        </div>
+
+        <!-- ODHLÁŠENÍ ÚPLNĚ DOLE -->
+        <div class="profile-footer-logout">
+          <button class="btn-logout-player" id="logoutPlayerBtn">Odhlásit se / Přepnout účet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZÁLOŽKA 4: ADMIN SEKCE (VIDITELNÁ PO PŘIHLÁŠENÍ ADMINA) -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="card">
+        <div class="admin-tab-head">
+          <h2 class="section-title">Administrace hry</h2>
+          <button class="btn-logout-admin-sm" id="adminLogoutBtn">Odhlásit</button>
+        </div>
+
+        <!-- ZAJÍMAVÉ STATISTIKY -->
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTotalPlayers">0</span>
+            <span class="kpi-lbl">Celkem hráčů</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTodayActive">0</span>
+            <span class="kpi-lbl">Dnes hrálo</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTodaySolved">0</span>
+            <span class="kpi-lbl">Dnes uhádlo</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminSuccessRate">0 %</span>
+            <span class="kpi-lbl">Dnešní úspěšnost</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminGlobalAvg">—</span>
+            <span class="kpi-lbl">Průměr tipů dnes</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTopStreak">0</span>
+            <span class="kpi-lbl">Rekordní šňůra</span>
+          </div>
+        </div>
+
+        <!-- OVLÁDÁNÍ ODSTÁVKY A HLAVNÍHO TEXTU -->
+        <div class="admin-controls-box">
+          <label class="toggle-row">
+            <input type="checkbox" id="adminMaintToggle">
+            <span><strong>Režim odstávky (údržba hry)</strong><br><small>Hráčům se zobrazí hláška o údržbě místo hádanky</small></span>
+          </label>
+
+          <label class="admin-label" for="adminBannerInput" style="margin-top: 14px;">Vzkaz přímo pod názvem πsmeno</label>
+          <div class="nick-row">
+            <input type="text" id="adminBannerInput" maxlength="90" placeholder="Nech prázdné pro výchozí text...">
+            <button class="btn-primary" id="adminSaveBtn">Uložit</button>
+          </div>
+          <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo pro všechny hráče ✓</div>
+        </div>
+
+        <!-- SEZNAM VŠECH PŘIHLÁŠENÝCH HRÁČŮ -->
+        <div class="admin-players-box">
+          <h3 class="sub-heading">Všichni přihlášení hráči</h3>
+          <div class="admin-player-list" id="adminPlayerList"></div>
         </div>
       </div>
     </section>
@@ -176,65 +237,19 @@
     </div>
   </div>
 
-  <!-- ADMIN MODÁL -->
-  <div class="modal-backdrop" id="adminModal" style="display: none;">
+  <!-- MODÁL POUZE PRO ZADÁNÍ HESLA ADMINA -->
+  <div class="modal-backdrop" id="adminLoginModal" style="display: none;">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>Admin panel</h3>
-        <button class="modal-close" id="closeAdminBtn" aria-label="Zavřít">×</button>
+        <h3>Přihlášení správce</h3>
+        <button class="modal-close" id="closeAdminLoginBtn" aria-label="Zavřít">×</button>
       </div>
-
-      <div id="adminLoginStep">
-        <label class="admin-label" for="adminPassInput">Zadej admin heslo</label>
-        <div class="nick-row">
-          <input type="password" id="adminPassInput" placeholder="Heslo...">
-          <button class="btn-primary" id="adminLoginBtn">Přihlásit</button>
-        </div>
-        <div class="admin-err" id="adminLoginErr" style="display: none;">Nesprávné heslo.</div>
+      <label class="admin-label" for="adminPassInput">Zadej admin heslo</label>
+      <div class="nick-row">
+        <input type="password" id="adminPassInput" placeholder="Heslo...">
+        <button class="btn-primary" id="adminLoginBtn">Odemknout</button>
       </div>
-
-      <div id="adminControlsStep" style="display: none;">
-        <!-- PŘEHLED AKTIVITY -->
-        <div class="admin-kpi-grid">
-          <div class="admin-kpi">
-            <span class="kpi-val" id="adminTotalPlayers">0</span>
-            <span class="kpi-lbl">Celkem hráčů</span>
-          </div>
-          <div class="admin-kpi">
-            <span class="kpi-val" id="adminTodayActive">0</span>
-            <span class="kpi-lbl">Dnes hrálo</span>
-          </div>
-          <div class="admin-kpi">
-            <span class="kpi-val" id="adminTodaySolved">0</span>
-            <span class="kpi-lbl">Dnes uhádlo</span>
-          </div>
-        </div>
-
-        <div class="admin-section">
-          <label class="toggle-row">
-            <input type="checkbox" id="adminMaintToggle">
-            <span><strong>Režim odstávky (údržba hry)</strong><br><small>Hráčům se zobrazí hláška o údržbě místo hádanky</small></span>
-          </label>
-        </div>
-
-        <div class="admin-section">
-          <label class="admin-label" for="adminBannerInput">Vzkaz přímo pod názvem πsmeno</label>
-          <input type="text" id="adminBannerInput" maxlength="90" placeholder="Nech prázdné pro výchozí text...">
-        </div>
-
-        <div class="admin-actions">
-          <button class="btn-primary btn-full" id="adminSaveBtn">Uložit nastavení</button>
-        </div>
-        <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo ✓</div>
-
-        <!-- SEZNAM VŠECH PŘIHLÁŠENÝCH HRÁČŮ A JEJICH STATISTIKY -->
-        <div class="admin-section admin-players-box">
-          <div class="admin-label">Přehled hráčů a jejich výkony</div>
-          <div class="admin-player-list" id="adminPlayerList"></div>
-        </div>
-
-        <button class="btn-logout-admin" id="adminLogoutBtn">Odhlásit se z admina</button>
-      </div>
+      <div class="admin-err" id="adminLoginErr" style="display: none;">Nesprávné heslo.</div>
     </div>
   </div>
 
@@ -263,6 +278,14 @@
         <circle cx="12" cy="7" r="4"/>
       </svg>
       <span class="nav-text">Profil</span>
+    </button>
+
+    <!-- ČTVRTÁ KARTA ADMIN (ZOBRAZÍ SE PO PŘIHLÁŠENÍ ADMINA) -->
+    <button class="nav-btn" data-tab="tab-admin" id="adminNavBtn" style="display: none;">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span class="nav-text">Admin</span>
     </button>
   </nav>
 

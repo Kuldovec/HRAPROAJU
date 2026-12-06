@@ -1,6 +1,7 @@
 const gameEls = {
   difficultyBlock: document.getElementById('difficultyBlock'),
-  difficultyLabel: document.getElementById('difficultyLabel'),
+  difficultyPill: document.getElementById('difficultyPill'),
+  difficultyTierName: document.getElementById('difficultyTierName'),
   flamesMeter: document.getElementById('flamesMeter'),
   riddleText: document.getElementById('riddleText'),
   answerInput: document.getElementById('answerInput'),
@@ -27,15 +28,54 @@ const TEMP_META = {
 
 function renderDifficulty(rawScore) {
   const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
-  gameEls.difficultyLabel.innerHTML = `Obtížnost <span>${score}/10</span>`;
+  gameEls.difficultyPill.textContent = `${score} / 10`;
+
+  let tierLabel = 'Střední výzva';
+  if (score <= 2) tierLabel = 'Zahřívací rozcvička';
+  else if (score <= 4) tierLabel = 'Lehčí oříšek';
+  else if (score <= 6) tierLabel = 'Střední výzva';
+  else if (score <= 8) tierLabel = 'Těžký chyták';
+  else tierLabel = 'Mistrovská úroveň';
+
+  gameEls.difficultyTierName.textContent = tierLabel;
 
   let flamesHtml = '';
   for (let i = 1; i <= 10; i++) {
     const stateClass = i <= score ? 'on' : 'off';
-    flamesHtml += `<span class="flame-item ${stateClass}">🔥</span>`;
+    flamesHtml += `<div class="flame-slot ${stateClass}">🔥</div>`;
   }
   gameEls.flamesMeter.innerHTML = flamesHtml;
   gameEls.difficultyBlock.style.display = 'block';
+}
+
+function isMathRiddle(riddle) {
+  const ans = (riddle.answers || []).join(' ');
+  const txt = `${riddle.text || ''} ${ans}`;
+  return /\d/.test(ans) || /(kolik|cislo|cislice|lich|sud|procent|rychlost|rovnice|matemat|soucet|nasob)/i.test(txt);
+}
+
+function evaluateAndUnlockBadges(riddle, attempts) {
+  const todayStr = formatCzechDate(todayDateKey);
+  const unlock = (key) => {
+    if (!state.badges[key]) state.badges[key] = todayStr;
+  };
+
+  if (state.bestStreak >= 7) unlock('streak_7');
+  if (state.bestStreak >= 365) unlock('streak_365');
+  if (attempts === 1) unlock('first_try');
+
+  if (state.solvedCount >= 5 && (state.totalWinGuesses / state.solvedCount) < 2.0) {
+    unlock('speedster');
+  }
+
+  const diff = Number(riddle.difficulty || 5);
+  if (diff >= 9) {
+    if (isMathRiddle(riddle)) {
+      unlock('hard_math');
+    } else {
+      unlock('hard_riddle');
+    }
+  }
 }
 
 function renderGuessHistory() {
@@ -122,6 +162,8 @@ async function submitAnswer() {
     state.todaySolved = true;
     state.todaySolvedAt = Date.now();
     if (!state.solvedDates.includes(todayDateKey)) state.solvedDates.push(todayDateKey);
+
+    evaluateAndUnlockBadges(currentDailyRiddle, state.todayAttempts);
     saveState();
 
     renderGuessHistory();

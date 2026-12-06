@@ -2,22 +2,11 @@ let currentLbMode = 'guesses';
 
 const lbEls = {
   totalPlayersCount: document.getElementById('totalPlayersCount'),
-  leaderboardList: document.getElementById('leaderboardList'),
-  statTodayRank: document.getElementById('statTodayRank')
+  leaderboardList: document.getElementById('leaderboardList')
 };
 
 function updateTodayRankInProfile() {
-  const solvers = allPlayersCache
-    .filter(p => p.todayDate === todayDateKey && p.todaySolved)
-    .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
-
-  if (!state.todaySolved || !state.registered || solvers.length === 0) {
-    lbEls.statTodayRank.textContent = '—';
-    return;
-  }
-
-  const myIndex = solvers.findIndex(p => p.isMe);
-  lbEls.statTodayRank.textContent = myIndex !== -1 ? `${myIndex + 1}. z ${solvers.length}` : '—';
+  // Rezervováno pro budoucí rozšíření pořadí
 }
 
 function renderLeaderboard() {

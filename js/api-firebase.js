@@ -111,6 +111,9 @@ async function loginOrRegisterPlayer(name, email) {
         if (Array.isArray(existing.solvedDates)) {
           state.solvedDates = Array.from(new Set([...state.solvedDates, ...existing.solvedDates]));
         }
+        if (existing.badges && typeof existing.badges === 'object') {
+          state.badges = { ...existing.badges, ...state.badges };
+        }
         if (existing.todayDate === todayDateKey && existing.todaySolved) {
           state.todaySolved = true;
           state.todayAttempts = existing.todayAttempts || state.todayAttempts;
@@ -142,6 +145,7 @@ async function syncPlayerToLive() {
     solvedCount: state.solvedCount,
     totalWinGuesses: state.totalWinGuesses,
     solvedDates: state.solvedDates,
+    badges: state.badges,
     todayDate: state.todayDate,
     todaySolved: state.todaySolved,
     todayAttempts: state.todayAttempts,

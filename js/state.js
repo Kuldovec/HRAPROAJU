@@ -18,6 +18,7 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   solvedCount: 0,
   totalWinGuesses: 0,
   solvedDates: [],
+  badges: {},
   lastSolvedDate: null,
   todayDate: todayDateKey,
   todaySolved: false,
@@ -28,6 +29,7 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
 
 if (!Array.isArray(state.todayGuesses)) state.todayGuesses = [];
 if (!Array.isArray(state.solvedDates)) state.solvedDates = [];
+if (!state.badges || typeof state.badges !== 'object') state.badges = {};
 
 if (state.todayDate !== todayDateKey) {
   const yDate = new Date(Date.now() - 86400000);

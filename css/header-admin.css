@@ -80,7 +80,7 @@
   line-height: 1.6;
 }
 
-/* MODÁLNÍ OKNA (SDÍLENÝ ZÁKLAD) */
+/* MODÁLNÍ OKNA */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -127,11 +127,6 @@
   padding: 2px 6px;
 }
 
-.modal-close:hover {
-  color: var(--text);
-}
-
-/* UVÍTACÍ PŘIHLAŠOVACÍ OKNO */
 .welcome-logo {
   text-align: center;
   font-family: 'STIX Two Text', serif;
@@ -150,36 +145,56 @@
   margin: 0 0 18px 0;
 }
 
-/* ADMIN PANEL STATISTIKY A SEZNAM HRÁČŮ */
+/* KARTA ADMIN (4. ZÁLOŽKA) */
+.admin-tab-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.btn-logout-admin-sm {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .admin-kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .admin-kpi {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 8px;
+  padding: 12px 6px;
   text-align: center;
 }
 
 .kpi-val {
   display: block;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--accent-soft);
 }
 
 .kpi-lbl {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted);
 }
 
-.admin-section {
-  margin-bottom: 16px;
+.admin-controls-box {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .admin-label {
@@ -220,13 +235,12 @@
 
 .admin-ok {
   color: #6ee7b7;
-  font-size: 0.88rem;
-  text-align: center;
+  font-size: 0.86rem;
   margin-top: 10px;
 }
 
 .admin-players-box {
-  margin-top: 18px;
+  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
@@ -235,15 +249,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 220px;
-  overflow-y: auto;
 }
 
 .admin-player-item {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   font-size: 0.84rem;
 }
 
@@ -260,7 +272,7 @@
 }
 
 .ap-status {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -279,18 +291,5 @@
 .ap-meta {
   color: var(--muted);
   font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.btn-logout-admin {
-  width: 100%;
-  margin-top: 8px;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
-  border-radius: 12px;
-  padding: 12px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
+  line-height: 1.45;
 }

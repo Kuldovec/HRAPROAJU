@@ -1,49 +1,96 @@
-/* UKAZATEL OBTÍŽNOSTI (10 ROVNOMĚRNÝCH PLAMÍNKŮ) */
-.difficulty-block {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 14px;
-  margin-bottom: 22px;
-  text-align: center;
+/* PRÉMIOVÝ UKAZATEL OBTÍŽNOSTI S PLAMENY */
+.difficulty-showcase {
+  position: relative;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 46, 0.75));
+  border: 1px solid rgba(251, 146, 60, 0.28);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.difficulty-label {
-  font-size: 0.76rem;
+.diff-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.diff-title {
+  font-size: 0.75rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
-  color: var(--muted);
-  margin-bottom: 8px;
+  letter-spacing: 1.2px;
+  color: #cbd5e1;
 }
 
-.difficulty-label span {
-  color: var(--accent-soft);
+.diff-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.24));
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  color: #fdba74;
 }
 
-.flames-meter {
+.flames-track {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: rgba(8, 12, 20, 0.7);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.flame-slot {
+  display: flex;
   align-items: center;
-  justify-items: center;
-  gap: 2px;
-}
-
-.flame-item {
+  justify-content: center;
+  height: 30px;
+  border-radius: 8px;
   font-size: 1.15rem;
-  line-height: 1;
   user-select: none;
-  transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  transition: all 0.25s ease;
 }
 
-.flame-item.off {
-  filter: grayscale(100%) brightness(0.32);
+.flame-slot.off {
+  background: rgba(15, 23, 42, 0.6);
+  filter: grayscale(100%) brightness(0.28);
   opacity: 0.45;
 }
 
-.flame-item.on {
-  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.55));
-  transform: scale(1.06);
+.flame-slot.on {
+  background: radial-gradient(circle at center, rgba(249, 115, 22, 0.32), rgba(220, 38, 38, 0.12));
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+  transform: translateY(-1px);
+  animation: flamePulse 2.4s infinite ease-in-out;
+}
+
+.flame-slot.on:nth-child(even) {
+  animation-delay: 0.6s;
+}
+
+@keyframes flamePulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.55));
+    transform: translateY(-1px) scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.85));
+    transform: translateY(-2px) scale(1.07);
+  }
+}
+
+.diff-tier-name {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fb923c;
+  letter-spacing: 0.3px;
 }
 
 /* KARTA HÁDANKY A FORMULÁŘE */
@@ -114,7 +161,7 @@ input[type="text"]:disabled {
   width: 100%;
 }
 
-/* TEPLOTNÍ BAREVNÁ ŠKÁLA NÁPOVĚD (OD TMAVĚ MODRÉ DO ČERVENÉ) */
+/* TEPLOTNÍ BAREVNÁ ŠKÁLA NÁPOVĚD */
 .feedback {
   margin-top: 18px;
   padding: 15px 16px;
@@ -125,42 +172,36 @@ input[type="text"]:disabled {
   display: none;
 }
 
-/* 1. LEDOVÁ (TMAVĚ MODRÁ) */
 .feedback.ice {
   background: rgba(30, 58, 138, 0.35);
   border: 1px solid rgba(59, 130, 246, 0.45);
   color: #93c5fd;
 }
 
-/* 2. SAMÁ VODA (MODRÁ) */
 .feedback.water {
   background: rgba(2, 132, 199, 0.22);
   border: 1px solid rgba(56, 189, 248, 0.45);
   color: #7dd3fc;
 }
 
-/* 3. VLAŽNÉ (ŽLUTÁ) */
 .feedback.warm {
   background: rgba(234, 179, 8, 0.18);
   border: 1px solid rgba(250, 204, 21, 0.48);
   color: #fef08a;
 }
 
-/* 4. PŘIHOŘÍVÁ (ORANŽOVÁ) */
 .feedback.hot {
   background: rgba(249, 115, 22, 0.2);
   border: 1px solid rgba(251, 146, 60, 0.52);
   color: #fed7aa;
 }
 
-/* 5. HOŘÍ (ČERVENÁ) */
 .feedback.burning {
   background: rgba(220, 38, 38, 0.24);
   border: 1px solid rgba(248, 113, 113, 0.55);
   color: #fecaca;
 }
 
-/* 6. VÝHRA (ZELENÁ) */
 .feedback.win {
   background: rgba(16, 185, 129, 0.14);
   border: 1px solid rgba(16, 185, 129, 0.4);

@@ -2,17 +2,19 @@ const adminEls = {
   headerSubtitle: document.getElementById('headerSubtitle'),
   maintenanceView: document.getElementById('maintenanceView'),
   bottomNav: document.getElementById('bottomNav'),
+  adminNavBtn: document.getElementById('adminNavBtn'),
   adminTriggerBtn: document.getElementById('adminTriggerBtn'),
-  adminModal: document.getElementById('adminModal'),
-  closeAdminBtn: document.getElementById('closeAdminBtn'),
-  adminLoginStep: document.getElementById('adminLoginStep'),
-  adminControlsStep: document.getElementById('adminControlsStep'),
+  adminLoginModal: document.getElementById('adminLoginModal'),
+  closeAdminLoginBtn: document.getElementById('closeAdminLoginBtn'),
   adminPassInput: document.getElementById('adminPassInput'),
   adminLoginBtn: document.getElementById('adminLoginBtn'),
   adminLoginErr: document.getElementById('adminLoginErr'),
   adminTotalPlayers: document.getElementById('adminTotalPlayers'),
   adminTodayActive: document.getElementById('adminTodayActive'),
   adminTodaySolved: document.getElementById('adminTodaySolved'),
+  adminSuccessRate: document.getElementById('adminSuccessRate'),
+  adminGlobalAvg: document.getElementById('adminGlobalAvg'),
+  adminTopStreak: document.getElementById('adminTopStreak'),
   adminPlayerList: document.getElementById('adminPlayerList'),
   adminMaintToggle: document.getElementById('adminMaintToggle'),
   adminBannerInput: document.getElementById('adminBannerInput'),
@@ -32,6 +34,26 @@ function formatLastSeen(ts) {
   });
 }
 
+function updateAdminTabVisibility() {
+  if (isAdminUnlocked) {
+    adminEls.adminNavBtn.style.display = 'flex';
+    adminEls.bottomNav.classList.add('has-admin');
+    adminEls.adminMaintToggle.checked = Boolean(systemConfig.maintenance);
+    adminEls.adminBannerInput.value = systemConfig.bannerText || '';
+    renderAdminStats();
+  } else {
+    adminEls.adminNavBtn.style.display = 'none';
+    adminEls.bottomNav.classList.remove('has-admin');
+    const adminTab = document.getElementById('tab-admin');
+    if (adminTab.classList.contains('active')) {
+      adminTab.classList.remove('active');
+      document.getElementById('tab-game').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.nav-btn[data-tab="tab-game"]').classList.add('active');
+    }
+  }
+}
+
 function applySystemConfig(cfg) {
   systemConfig = cfg;
 
@@ -44,7 +66,7 @@ function applySystemConfig(cfg) {
     adminEls.headerSubtitle.classList.remove('custom-notice');
   }
 
-  if (cfg.maintenance) {
+  if (cfg.maintenance && !isAdminUnlocked) {
     adminEls.maintenanceView.style.display = 'block';
     adminEls.bottomNav.style.display = 'none';
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -64,9 +86,22 @@ function renderAdminStats() {
   const todayPlayed = allPlayersCache.filter(p => p.todayDate === todayDateKey && ((p.todayAttempts || 0) > 0 || p.todaySolved));
   const todaySolvers = allPlayersCache.filter(p => p.todayDate === todayDateKey && p.todaySolved);
 
+  const successRate = todayPlayed.length > 0
+    ? `${Math.round((todaySolvers.length / todayPlayed.length) * 100)} %`
+    : '0 %';
+
+  const todayAvg = todaySolvers.length > 0
+    ? (todaySolvers.reduce((acc, p) => acc + (p.todayAttempts || 0), 0) / todaySolvers.length).toFixed(1).replace('.', ',')
+    : '—';
+
+  const topStreak = allPlayersCache.reduce((max, p) => Math.max(max, p.bestStreak || 0), 0);
+
   adminEls.adminTotalPlayers.textContent = allPlayersCache.length;
   adminEls.adminTodayActive.textContent = todayPlayed.length;
   adminEls.adminTodaySolved.textContent = todaySolvers.length;
+  adminEls.adminSuccessRate.textContent = successRate;
+  adminEls.adminGlobalAvg.textContent = todayAvg;
+  adminEls.adminTopStreak.textContent = topStreak;
 
   adminEls.adminPlayerList.innerHTML = '';
   const sorted = [...allPlayersCache].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -81,6 +116,7 @@ function renderAdminStats() {
     const avg = (p.solvedCount > 0 && p.totalWinGuesses > 0)
       ? (p.totalWinGuesses / p.solvedCount).toFixed(1).replace('.', ',')
       : '—';
+    const badgesCount = p.badges ? Object.keys(p.badges).length : 0;
 
     const row = document.createElement('div');
     row.className = 'admin-player-item';
@@ -93,46 +129,46 @@ function renderAdminStats() {
       </div>
       <div class="ap-meta">
         ${escapeHtml(p.email)}<br>
-        Šňůra: ${p.streak || 0} (rekord ${p.bestStreak || 0}) · Vyřešeno: ${p.solvedCount || 0}× · Průměr: ${avg} · Aktivita: ${formatLastSeen(p.updatedAt)}
+        Šňůra: ${p.streak || 0} (max ${p.bestStreak || 0}) · Vyřešeno: ${p.solvedCount || 0}× · Průměr: ${avg} · Odznaky: ${badgesCount} · Aktivita: ${formatLastSeen(p.updatedAt)}
       </div>
     `;
     adminEls.adminPlayerList.appendChild(row);
   });
 }
 
-function openAdminModal() {
-  adminEls.adminSaveOk.style.display = 'none';
-  adminEls.adminLoginErr.style.display = 'none';
-
+function openAdminTrigger() {
   if (isAdminUnlocked) {
-    adminEls.adminLoginStep.style.display = 'none';
-    adminEls.adminControlsStep.style.display = 'block';
-    adminEls.adminMaintToggle.checked = Boolean(systemConfig.maintenance);
-    adminEls.adminBannerInput.value = systemConfig.bannerText || '';
+    // Přepne rovnou na kartu Admin dole
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    adminEls.adminNavBtn.classList.add('active');
+    document.getElementById('tab-admin').classList.add('active');
     renderAdminStats();
   } else {
-    adminEls.adminLoginStep.style.display = 'block';
-    adminEls.adminControlsStep.style.display = 'none';
+    adminEls.adminLoginErr.style.display = 'none';
     adminEls.adminPassInput.value = '';
+    adminEls.adminLoginModal.style.display = 'flex';
   }
-  adminEls.adminModal.style.display = 'flex';
 }
 
 function tryAdminLogin() {
   if (adminEls.adminPassInput.value === ADMIN_PASSWORD) {
     isAdminUnlocked = true;
     sessionStorage.setItem('pismeno_admin', '1');
-    openAdminModal();
+    adminEls.adminLoginModal.style.display = 'none';
+    updateAdminTabVisibility();
+    applySystemConfig(systemConfig);
+    openAdminTrigger();
   } else {
     adminEls.adminLoginErr.style.display = 'block';
   }
 }
 
 function initAdminEvents() {
-  adminEls.adminTriggerBtn.addEventListener('click', openAdminModal);
-  adminEls.closeAdminBtn.addEventListener('click', () => { adminEls.adminModal.style.display = 'none'; });
-  adminEls.adminModal.addEventListener('click', (e) => {
-    if (e.target === adminEls.adminModal) adminEls.adminModal.style.display = 'none';
+  adminEls.adminTriggerBtn.addEventListener('click', openAdminTrigger);
+  adminEls.closeAdminLoginBtn.addEventListener('click', () => { adminEls.adminLoginModal.style.display = 'none'; });
+  adminEls.adminLoginModal.addEventListener('click', (e) => {
+    if (e.target === adminEls.adminLoginModal) adminEls.adminLoginModal.style.display = 'none';
   });
 
   adminEls.adminLoginBtn.addEventListener('click', tryAdminLogin);
@@ -148,11 +184,13 @@ function initAdminEvents() {
     await saveSystemConfig(newCfg);
     applySystemConfig(newCfg);
     adminEls.adminSaveOk.style.display = 'block';
+    setTimeout(() => { adminEls.adminSaveOk.style.display = 'none'; }, 2500);
   });
 
   adminEls.adminLogoutBtn.addEventListener('click', () => {
     isAdminUnlocked = false;
     sessionStorage.removeItem('pismeno_admin');
-    adminEls.adminModal.style.display = 'none';
+    updateAdminTabVisibility();
+    applySystemConfig(systemConfig);
   });
 }
