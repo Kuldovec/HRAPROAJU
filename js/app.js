@@ -2,6 +2,7 @@ let currentLbMode = 'guesses';
 let cachedPlayers = [];
 
 const els = {
+  difficultyBadge: document.getElementById('difficultyBadge'),
   riddleText: document.getElementById('riddleText'),
   answerInput: document.getElementById('answerInput'),
   submitBtn: document.getElementById('submitBtn'),
@@ -26,6 +27,39 @@ function escapeHtml(str) {
     .replace(/</g, '<')
     .replace(/>/g, '>')
     .replace(/"/g, '"');
+}
+
+function renderDifficulty(rawScore) {
+  const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
+  let flames = '❄️';
+  let label = 'Rozcvička';
+  let tierClass = 'easy';
+
+  if (score === 0) {
+    flames = '🧊';
+    label = 'Zahřívací';
+    tierClass = 'easy';
+  } else if (score <= 3) {
+    flames = '🔥';
+    label = 'Lehká';
+    tierClass = 'easy';
+  } else if (score <= 6) {
+    flames = '🔥🔥';
+    label = 'Střední';
+    tierClass = 'medium';
+  } else if (score <= 8) {
+    flames = '🔥🔥🔥';
+    label = 'Těžká';
+    tierClass = 'hard';
+  } else {
+    flames = '🔥🔥🔥🔥';
+    label = 'Extrémní chyták';
+    tierClass = 'extreme';
+  }
+
+  els.difficultyBadge.className = `difficulty-badge ${tierClass}`;
+  els.difficultyBadge.innerHTML = `<span class="flames">${flames}</span> <span>Obtížnost ${score}/10 · ${label}</span>`;
+  els.difficultyBadge.style.display = 'inline-flex';
 }
 
 function renderGuessHistory() {
@@ -121,6 +155,7 @@ async function initDailyGame() {
   els.submitBtn.disabled = true;
 
   const riddle = await loadTodayRiddle();
+  renderDifficulty(riddle.difficulty);
   els.riddleText.textContent = riddle.text;
   renderGuessHistory();
 

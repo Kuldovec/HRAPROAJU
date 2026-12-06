@@ -33,13 +33,16 @@ export default async function handler(req, res) {
       ? Object.values(historyData).slice(-100).map(item => `${item.text} (${(item.answers || [])[0]})`)
       : [];
 
-    const prompt = `Vymysli 1 originální, chytrou českou hádanku, slovní chyták nebo matematicko-logický hlavolam.
+    const prompt = `Vymysli 1 originální, chytrou českou hádanku, logický chyták nebo matematický hlavolam.
 Pravidla:
+- ŽÁDNÉ jazykolamy ani doplňování slov do říkanek. Pouze logické hádanky, slovní chytáky nebo matematické úlohy.
 - Nesmí se opakovat ani být podobná těmto předchozím hádankám: [${forbidden.join(' | ')}].
 - Odpověď musí být jednoznačná (1 až 3 slova).
+- Ohodnoť reálnou obtížnost celé číslo od 0 do 10 (0 = banální, 5 = střední, 10 = extrémně těžký chyták).
 - Vrať POUZE čistý JSON objekt bez markdownu v tomto formátu:
 {
   "text": "Text samotné hádanky v češtině",
+  "difficulty": 5,
   "answers": ["hlavni odpoved", "synonymum 1", "synonymum 2"],
   "closeHints": ["klicove slovo 1", "klicove slovo 2", "klicove slovo 3"],
   "explanation": "Krátké a jasné vysvětlení, proč je to správně."
@@ -67,9 +70,12 @@ Pravidla:
     }
 
     const parsed = JSON.parse(rawText);
+    const diffScore = Math.min(10, Math.max(0, Number.isFinite(Number(parsed.difficulty)) ? Math.round(Number(parsed.difficulty)) : 5));
+
     const newRiddle = {
       id: `daily_${dateKey}`,
       dateKey,
+      difficulty: diffScore,
       text: parsed.text.trim(),
       answers: parsed.answers,
       closeHints: parsed.closeHints || [],

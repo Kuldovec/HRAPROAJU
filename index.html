@@ -16,13 +16,17 @@
     <h1 class="logo">
       <span class="pi">π</span><span class="rest">smeno</span>
     </h1>
-    <div class="subtitle">Hádanky, jazykolamy a matematické chytáky</div>
+    <div class="subtitle">Hádanky a matematické chytáky</div>
   </header>
 
   <main class="container">
     <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
     <section id="tab-game" class="tab-panel active">
       <div class="card game-card">
+        <div class="riddle-meta">
+          <div class="difficulty-badge" id="difficultyBadge" style="display: none;"></div>
+        </div>
+
         <p class="riddle-text" id="riddleText">Načítám dnešní hádanku...</p>
 
         <div class="answer-row" id="inputArea">
