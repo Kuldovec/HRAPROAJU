@@ -130,7 +130,10 @@ function renderAdminStats() {
       <div class="ap-meta">
         Šňůra: ${p.streak || 0} (max ${p.bestStreak || 0}) · Vyřešeno: ${p.solvedCount || 0}× · Průměr: ${avg} · Odznaky: ${badgesCount} · Aktivita: ${formatLastSeen(p.updatedAt)}
       </div>
-      <button type="button" class="btn-reset-pw">Resetovat heslo</button>
+      <div class="ap-actions-row">
+        <button type="button" class="btn-reset-pw">Resetovat heslo</button>
+        <button type="button" class="btn-delete-player">Odstranit hráče</button>
+      </div>
     `;
 
     row.querySelector('.btn-reset-pw').addEventListener('click', async () => {
@@ -138,6 +141,23 @@ function renderAdminStats() {
       if (!newPw || newPw.trim().length < 4) return;
       await resetPlayerPasswordByAdmin(p.id, newPw.trim());
       window.alert(`Heslo pro ${p.name} bylo změněno na: ${newPw.trim()}`);
+    });
+
+    // ODSTRANĚNÍ HRÁČE S HESLEM 1212
+    row.querySelector('.btn-delete-player').addEventListener('click', async () => {
+      const confirmCode = window.prompt(`Pro trvalé odstranění hráče "${p.name}" zadej bezpečnostní heslo:`);
+      if (confirmCode === null) return;
+      if (confirmCode.trim() !== '1212') {
+        window.alert('Nesprávné heslo pro odstranění hráče.');
+        return;
+      }
+      await deletePlayerByAdmin(p.id);
+      if (p.id === state.playerId) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+        return;
+      }
+      await refreshAllPlayers();
     });
 
     adminEls.adminPlayerList.appendChild(row);

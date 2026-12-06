@@ -14,8 +14,8 @@ function startLogoPiAnimation() {
     wrap.classList.add('is-pi-number');
     setTimeout(() => {
       wrap.classList.remove('is-pi-number');
-    }, 3000);
-  }, 10000);
+    }, 10000);
+  }, 60000);
 }
 
 function initNavigationEvents() {

@@ -19,7 +19,9 @@ const profileEls = {
   statAvgGuesses: document.getElementById('statAvgGuesses'),
   statSolved: document.getElementById('statSolved'),
   badgesGrid: document.getElementById('badgesGrid'),
-  riddleArchiveList: document.getElementById('riddleArchiveList')
+  riddleArchiveList: document.getElementById('riddleArchiveList'),
+  shareGameUrl: document.getElementById('shareGameUrl'),
+  copyShareUrlBtn: document.getElementById('copyShareUrlBtn')
 };
 
 const BADGE_DEFINITIONS = [
@@ -126,19 +128,42 @@ async function renderRiddleArchive() {
   archive.forEach(item => {
     const isSolved = state.solvedDates.includes(item.dateKey) || (item.dateKey === todayDateKey && state.todaySolved);
     const mainAns = Array.isArray(item.answers) && item.answers.length > 0 ? item.answers[0] : '';
+    const currentStars = Number(state.favoriteRiddles[item.dateKey] || 0);
 
     const card = document.createElement('div');
-    card.className = 'archive-item';
+    card.className = `archive-item ${currentStars > 0 ? 'is-starred' : ''}`;
+
+    let starsHtml = '';
+    for (let s = 1; s <= 3; s++) {
+      starsHtml += `<button type="button" class="star-btn ${s <= currentStars ? 'active' : ''}" data-star="${s}" title="${s} ${s === 1 ? 'hvězdička' : 'hvězdičky'}">⭐</button>`;
+    }
+
     card.innerHTML = `
       <div class="archive-head">
-        <span>📅 ${formatCzechDate(item.dateKey)}</span>
-        <span>${isSolved ? '✓ Uhádnuto' : 'Neuhádnuto'}</span>
+        <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)} · ${isSolved ? '✓ Uhádnuto' : 'Neuhádnuto'}</span>
+        <div class="star-rating-group" aria-label="Oblíbenost hádanky">${starsHtml}</div>
       </div>
       <div class="archive-question">${escapeHtml(item.text)}</div>
       <div class="archive-answer ${isSolved ? 'solved' : 'unsolved'}">
         ${isSolved ? `Správná odpověď: ${escapeHtml(mainAns)}` : '🔒 Odpověď je skrytá (tuto hádanku jsi neuhádl)'}
       </div>
     `;
+
+    card.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const clickedStar = Number(btn.dataset.star);
+        const nextRating = (state.favoriteRiddles[item.dateKey] === clickedStar) ? 0 : clickedStar;
+        if (nextRating === 0) {
+          delete state.favoriteRiddles[item.dateKey];
+        } else {
+          state.favoriteRiddles[item.dateKey] = nextRating;
+        }
+        saveState();
+        renderRiddleArchive();
+        await syncPlayerToLive();
+      });
+    });
+
     profileEls.riddleArchiveList.appendChild(card);
   });
 }
@@ -230,6 +255,20 @@ function initProfileEvents() {
       profileEls.regSubmitBtn.textContent = 'Registrace a vstup do hry';
     }
   });
+
+  // KOPÍROVÁNÍ ŠEDIVÉHO ODKAZU DOLE V PROFILU
+  if (profileEls.copyShareUrlBtn) {
+    profileEls.copyShareUrlBtn.addEventListener('click', async () => {
+      const urlText = profileEls.shareGameUrl.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(urlText);
+        profileEls.copyShareUrlBtn.textContent = 'Zkopírováno ✓';
+        setTimeout(() => { profileEls.copyShareUrlBtn.textContent = 'Kopírovat'; }, 2000);
+      } catch (err) {
+        window.prompt('Zkopíruj odkaz na hru:', urlText);
+      }
+    });
+  }
 
   profileEls.logoutPlayerBtn.addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);

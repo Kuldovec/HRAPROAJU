@@ -100,18 +100,20 @@
 
     <!-- ZÁLOŽKA 2: LIVE ŽEBŘÍČEK -->
     <section id="tab-leaderboard" class="tab-panel">
-      <div class="card">
-        <div class="lb-header">
-          <div>
-            <h2 class="section-title">Žebříček hráčů</h2>
-            <span class="lb-sub" id="totalPlayersCount">Registrovaní hráči: 0</span>
+      <div class="card lb-showcase-card">
+        <div class="lb-banner-box">
+          <div class="lb-header">
+            <div>
+              <h2 class="section-title">Žebříček hráčů</h2>
+              <span class="lb-sub" id="totalPlayersCount">Registrovaní hráči: 0</span>
+            </div>
+            <span class="live-badge" id="liveBadge"><span class="live-dot"></span> LIVE</span>
           </div>
-          <span class="live-badge" id="liveBadge"><span class="live-dot"></span> LIVE</span>
-        </div>
 
-        <div class="lb-tabs">
-          <button class="lb-tab-btn active" data-mode="guesses">Nejméně tipů dnes</button>
-          <button class="lb-tab-btn" data-mode="streak">Nejdelší vítězná šňůra</button>
+          <div class="lb-tabs">
+            <button class="lb-tab-btn active" data-mode="guesses">Nejméně tipů dnes</button>
+            <button class="lb-tab-btn" data-mode="streak">Nejdelší vítězná šňůra</button>
+          </div>
         </div>
 
         <div class="leaderboard-list" id="leaderboardList">
@@ -155,11 +157,23 @@
           <div class="badges-grid" id="badgesGrid"></div>
         </div>
 
-        <!-- HISTORIE MINULÝCH HÁDANEK -->
+        <!-- HISTORIE MINULÝCH HÁDANEK S HVĚZDIČKAMI -->
         <div class="archive-wrap">
-          <h3 class="sub-heading">Vzpomínky na minulé hádanky</h3>
+          <div class="archive-top-bar">
+            <h3 class="sub-heading" style="margin:0;">Vzpomínky na minulé hádanky</h3>
+            <span class="archive-hint">Klikni na ⭐ pro oblíbené</span>
+          </div>
           <div class="archive-list" id="riddleArchiveList">
             <div class="empty-lb">Načítám historii hádanek...</div>
+          </div>
+        </div>
+
+        <!-- ŠEDIVÝ ODKAZ KE SDÍLENÍ PRO KAMARÁDY -->
+        <div class="share-link-box">
+          <span class="share-link-lbl">Doporuč hru kamarádům</span>
+          <div class="share-link-row">
+            <span class="share-url-text" id="shareGameUrl">https://pismeno.vercel.app</span>
+            <button type="button" class="btn-copy-link" id="copyShareUrlBtn">Kopírovat</button>
           </div>
         </div>
 
@@ -234,7 +248,6 @@
         <span class="pi">π</span><span class="rest">smeno</span>
       </div>
 
-      <!-- KROK 1: PŘIHLÁŠENÍ -->
       <div id="authLoginView">
         <p class="welcome-sub">Přihlas se svou přezdívkou a heslem.</p>
 
@@ -253,7 +266,6 @@
         </div>
       </div>
 
-      <!-- KROK 2: REGISTRACE NOVÉHO HRÁČE -->
       <div id="authRegisterView" style="display: none;">
         <p class="welcome-sub">Vytvoř si nový účet – zvol si přezdívku a heslo.</p>
 
@@ -301,37 +313,45 @@
     </div>
   </div>
 
-  <!-- SPODNÍ NAVIGACE -->
+  <!-- MODERNÍ PLOVOUCÍ SPODNÍ NAVIGACE -->
   <nav class="bottom-nav" id="bottomNav" aria-label="Hlavní navigace">
     <button class="nav-btn active" data-tab="tab-game">
-      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
+      <span class="nav-icon-wrap">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </span>
       <span class="nav-text">Hádanka</span>
     </button>
 
     <button class="nav-btn" data-tab="tab-leaderboard">
-      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4z"/>
-        <path d="M17 5h2a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4M7 5H5a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/>
-      </svg>
+      <span class="nav-icon-wrap">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4z"/>
+          <path d="M17 5h2a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4M7 5H5a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/>
+        </svg>
+      </span>
       <span class="nav-text">Žebříček</span>
     </button>
 
     <button class="nav-btn" data-tab="tab-profile">
-      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-        <circle cx="12" cy="7" r="4"/>
-      </svg>
+      <span class="nav-icon-wrap">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </span>
       <span class="nav-text">Profil</span>
     </button>
 
     <button class="nav-btn" data-tab="tab-admin" id="adminNavBtn" style="display: none;">
-      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-      </svg>
+      <span class="nav-icon-wrap">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </span>
       <span class="nav-text">Admin</span>
     </button>
   </nav>

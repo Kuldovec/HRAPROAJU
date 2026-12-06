@@ -5,10 +5,6 @@ const lbEls = {
   leaderboardList: document.getElementById('leaderboardList')
 };
 
-function updateTodayRankInProfile() {
-  // Rezervováno pro budoucí rozšíření pořadí
-}
-
 function renderLeaderboard() {
   lbEls.leaderboardList.innerHTML = '';
   lbEls.totalPlayersCount.textContent = `Registrovaní hráči: ${allPlayersCache.length}`;
@@ -48,7 +44,7 @@ function renderLeaderboard() {
         <span class="lb-rank">${rankBadge}</span>
         <span class="lb-name">${escapeHtml(p.name)}</span>
       </div>
-      <div class="lb-value"><strong>${label}</strong></div>
+      <span class="lb-pill-val">${label}</span>
     `;
     lbEls.leaderboardList.appendChild(row);
   });

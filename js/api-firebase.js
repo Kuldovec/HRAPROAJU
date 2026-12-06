@@ -113,6 +113,7 @@ async function registerNewPlayer(nick, password) {
   state.solvedCount = 0;
   state.totalWinGuesses = 0;
   state.solvedDates = [];
+  state.favoriteRiddles = {};
   state.badges = {};
   state.todaySolved = false;
   state.todayAttempts = 0;
@@ -149,6 +150,7 @@ async function loginExistingPlayer(nick, password) {
   state.solvedCount = existing.solvedCount || 0;
   state.totalWinGuesses = existing.totalWinGuesses || 0;
   state.solvedDates = Array.isArray(existing.solvedDates) ? existing.solvedDates : [];
+  state.favoriteRiddles = (existing.favoriteRiddles && typeof existing.favoriteRiddles === 'object') ? existing.favoriteRiddles : {};
   state.badges = (existing.badges && typeof existing.badges === 'object') ? existing.badges : {};
   state.lastSolvedDate = existing.lastSolvedDate || null;
 
@@ -178,6 +180,13 @@ async function resetPlayerPasswordByAdmin(playerId, newTempPassword) {
   });
 }
 
+async function deletePlayerByAdmin(playerId) {
+  const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+  await fetch(`${cleanUrl}/players/${encodeURIComponent(playerId)}.json`, {
+    method: 'DELETE'
+  });
+}
+
 async function syncPlayerToLive() {
   if (!state.registered || !FIREBASE_DB_URL || !state.playerId) return;
 
@@ -189,6 +198,7 @@ async function syncPlayerToLive() {
     solvedCount: state.solvedCount,
     totalWinGuesses: state.totalWinGuesses,
     solvedDates: state.solvedDates,
+    favoriteRiddles: state.favoriteRiddles,
     badges: state.badges,
     lastSolvedDate: state.lastSolvedDate,
     todayDate: state.todayDate,
