@@ -26,8 +26,9 @@
     </svg>
   </button>
 
-  <!-- HLAVIČKA S ANIMOVANÝM LOGEM π / 3,14 -->
+  <!-- HLAVIČKA S DATEM, DNEM V TÝDNU A OBŘÍM ANIMOVANÝM LOGEM π / 3,14 -->
   <header class="app-header">
+    <div class="today-date-pill" id="todayFullDateDisplay">Pondělí · 7. prosince 2026</div>
     <h1 class="logo">
       <span class="pi-morph-wrap" aria-label="pí">
         <span class="pi-symbol" id="logoPiSymbol">π</span>
@@ -90,7 +91,9 @@
         </div>
 
         <div class="history-wrap" id="historyWrap" style="display: none;">
-          <div class="history-title">Tvé dnešní tipy</div>
+          <div class="history-header-row">
+            <div class="history-title">Tvé dnešní tipy (seřazeno podle blízkosti)</div>
+          </div>
           <div class="history-list" id="guessHistory"></div>
         </div>
 
@@ -154,10 +157,14 @@
           <div class="badges-grid" id="badgesGrid"></div>
         </div>
 
+        <!-- HISTORIE MINULÝCH HÁDANEK S ŘAZENÍM DLE DATA A OBLÍBENOSTI -->
         <div class="archive-wrap">
           <div class="archive-top-bar">
             <h3 class="sub-heading" style="margin:0;">Vzpomínky na minulé hádanky</h3>
-            <span class="archive-hint">Klikni na ⭐ pro oblíbené</span>
+            <div class="archive-sort-tabs">
+              <button type="button" class="archive-sort-btn active" data-sort="date">Podle data</button>
+              <button type="button" class="archive-sort-btn" data-sort="stars">Podle ⭐</button>
+            </div>
           </div>
           <div class="archive-list" id="riddleArchiveList">
             <div class="empty-lb">Načítám historii hádanek...</div>

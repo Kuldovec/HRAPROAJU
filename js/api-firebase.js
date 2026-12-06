@@ -73,21 +73,52 @@ async function loadTodayRiddle() {
 }
 
 async function loadRiddleArchive() {
-  if (!FIREBASE_DB_URL) return [];
-  try {
-    const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
-    const res = await fetch(`${cleanUrl}/daily_riddles.json`);
-    const data = await res.json();
-    if (!data || typeof data !== 'object') return [];
+  const byDate = {};
 
-    return Object.entries(data)
-      .map(([dateKey, item]) => ({ dateKey, ...item }))
-      .filter(item => item && item.text && item.dateKey <= todayDateKey)
-      .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-  } catch (err) {
-    console.warn('Chyba načítání historie hádanek:', err);
-    return [];
+  // 1. Načteme uložené denní hádanky z Firebase
+  if (FIREBASE_DB_URL) {
+    try {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+      const res = await fetch(`${cleanUrl}/daily_riddles.json`);
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        Object.entries(data).forEach(([dateKey, item]) => {
+          if (item && item.text && dateKey <= todayDateKey) {
+            byDate[dateKey] = { dateKey, ...item };
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('Chyba načítání historie hádanek:', err);
+    }
   }
+
+  // 2. Zajistíme, aby tam byla i dnešní aktivní hádanka
+  if (currentDailyRiddle && currentDailyRiddle.text && !byDate[todayDateKey]) {
+    byDate[todayDateKey] = { dateKey: todayDateKey, ...currentDailyRiddle };
+  }
+
+  // 3. Doplníme posledních 14 minulých dnů ze záložního seznamu RIDDLES, pokud chybí v DB
+  if (Array.isArray(RIDDLES) && RIDDLES.length > 0) {
+    const baseTime = new Date(`${todayDateKey}T12:00:00`).getTime();
+    for (let offset = 1; offset <= 14; offset++) {
+      const d = new Date(baseTime - offset * 86400000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const dKey = `${y}-${m}-${day}`;
+
+      if (!byDate[dKey]) {
+        const numDate = Number(`${y}${m}${day}`) || offset;
+        const r = RIDDLES[numDate % RIDDLES.length];
+        if (r && r.text) {
+          byDate[dKey] = { dateKey: dKey, ...r };
+        }
+      }
+    }
+  }
+
+  return Object.values(byDate).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
 }
 
 async function registerNewPlayer(nick, password) {

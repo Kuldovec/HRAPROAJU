@@ -1,3 +1,23 @@
+function renderHeaderFullDate() {
+  const el = document.getElementById('todayFullDateDisplay');
+  if (!el) return;
+
+  const now = new Date();
+  const weekday = new Intl.DateTimeFormat('cs-CZ', {
+    timeZone: 'Europe/Prague',
+    weekday: 'long'
+  }).format(now);
+
+  const datePart = new Intl.DateTimeFormat('cs-CZ', {
+    timeZone: 'Europe/Prague',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(now);
+
+  el.textContent = `${weekday} · ${datePart}`;
+}
+
 async function refreshAllPlayers() {
   allPlayersCache = await loadPlayersFromDB();
   renderProfile();
@@ -38,6 +58,7 @@ function initNavigationEvents() {
 }
 
 async function bootstrapApp() {
+  renderHeaderFullDate();
   gameEls.answerInput.disabled = true;
   gameEls.submitBtn.disabled = true;
 

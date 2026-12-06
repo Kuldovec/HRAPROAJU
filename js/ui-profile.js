@@ -1,3 +1,5 @@
+let currentArchiveSort = 'date';
+
 const profileEls = {
   welcomeAuthModal: document.getElementById('welcomeAuthModal'),
   authLoginView: document.getElementById('authLoginView'),
@@ -125,9 +127,19 @@ async function renderRiddleArchive() {
     return;
   }
 
-  archive.forEach(item => {
-    const isSolved = state.solvedDates.includes(item.dateKey) || (item.dateKey === todayDateKey && state.todaySolved);
-    const mainAns = Array.isArray(item.answers) && item.answers.length > 0 ? item.answers[0] : '';
+  const sortedArchive = [...archive].sort((a, b) => {
+    if (currentArchiveSort === 'stars') {
+      const starsA = Number(state.favoriteRiddles[a.dateKey] || 0);
+      const starsB = Number(state.favoriteRiddles[b.dateKey] || 0);
+      if (starsB !== starsA) return starsB - starsA;
+    }
+    return b.dateKey.localeCompare(a.dateKey);
+  });
+
+  sortedArchive.forEach(item => {
+    const isToday = item.dateKey === todayDateKey;
+    const isSolved = state.solvedDates.includes(item.dateKey) || (isToday && state.todaySolved);
+    const mainAns = Array.isArray(item.answers) && item.answers.length > 0 ? item.answers[0] : '—';
     const currentStars = Number(state.favoriteRiddles[item.dateKey] || 0);
 
     const card = document.createElement('div');
@@ -138,15 +150,22 @@ async function renderRiddleArchive() {
       starsHtml += `<button type="button" class="star-btn ${s <= currentStars ? 'active' : ''}" data-star="${s}" title="${s} ${s === 1 ? 'hvězdička' : 'hvězdičky'}">⭐</button>`;
     }
 
+    let answerBlockHtml = '';
+    if (isSolved) {
+      answerBlockHtml = `<div class="archive-answer solved">✓ Správná odpověď: ${escapeHtml(mainAns)}</div>`;
+    } else if (isToday) {
+      answerBlockHtml = `<div class="archive-answer unsolved">🔒 Dnešní hádanka zatím čeká na rozluštění</div>`;
+    } else {
+      answerBlockHtml = `<div class="archive-answer faded-missed">Správná odpověď: ${escapeHtml(mainAns)} (neuhádnuto)</div>`;
+    }
+
     card.innerHTML = `
       <div class="archive-head">
-        <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)} · ${isSolved ? '✓ Uhádnuto' : 'Neuhádnuto'}</span>
+        <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)}</span>
         <div class="star-rating-group" aria-label="Oblíbenost hádanky">${starsHtml}</div>
       </div>
       <div class="archive-question">${escapeHtml(item.text)}</div>
-      <div class="archive-answer ${isSolved ? 'solved' : 'unsolved'}">
-        ${isSolved ? `Správná odpověď: ${escapeHtml(mainAns)}` : '🔒 Odpověď je skrytá (tuto hádanku jsi neuhádl)'}
-      </div>
+      ${answerBlockHtml}
     `;
 
     card.querySelectorAll('.star-btn').forEach(btn => {
@@ -185,6 +204,15 @@ async function finishAuthSuccess() {
 }
 
 function initProfileEvents() {
+  document.querySelectorAll('.archive-sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.archive-sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentArchiveSort = btn.dataset.sort;
+      renderRiddleArchive();
+    });
+  });
+
   profileEls.showRegisterViewBtn.addEventListener('click', () => {
     profileEls.loginAuthErr.style.display = 'none';
     profileEls.authLoginView.style.display = 'none';
@@ -256,7 +284,6 @@ function initProfileEvents() {
     }
   });
 
-  // KOPÍROVÁNÍ ŠEDIVÉHO ODKAZU DOLE V PROFILU
   if (profileEls.copyShareUrlBtn) {
     profileEls.copyShareUrlBtn.addEventListener('click', async () => {
       const urlText = profileEls.shareGameUrl.textContent.trim();

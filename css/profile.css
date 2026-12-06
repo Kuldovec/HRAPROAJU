@@ -127,7 +127,7 @@
   color: #fde047;
 }
 
-/* HISTORIE MINULÝCH HÁDANEK + 3 HVĚZDIČKY OBLÍBENOSTI */
+/* HISTORIE MINULÝCH HÁDANEK + ŘAZENÍ + 3 HVĚZDIČKY OBLÍBENOSTI */
 .archive-wrap {
   margin-top: 22px;
   padding-top: 18px;
@@ -138,13 +138,36 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 12px;
   gap: 8px;
 }
 
-.archive-hint {
-  font-size: 0.74rem;
+.archive-sort-tabs {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.archive-sort-btn {
+  background: transparent;
+  border: none;
   color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.archive-sort-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent-soft);
 }
 
 .archive-list {
@@ -233,6 +256,14 @@
   background: rgba(16, 185, 129, 0.13);
   border: 1px solid rgba(16, 185, 129, 0.28);
   color: #6ee7b7;
+}
+
+/* VYBLEDLÁ ODPOVĚĎ U NEUHÁDNUTÉ MINULÉ HÁDANKY */
+.archive-answer.faded-missed {
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  color: rgba(148, 163, 184, 0.45);
+  font-weight: 600;
 }
 
 .archive-answer.unsolved {

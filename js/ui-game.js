@@ -44,8 +44,20 @@ const TEMP_EMOJI_MAP = {
   win: '🎉'
 };
 
-function renderFeedbackCard(status, attemptNum, specialEgg) {
+const STATUS_DEFAULT_PCT = {
+  ice: 8,
+  snowflake: 22,
+  water: 38,
+  sunlet: 56,
+  sun: 72,
+  fire: 85,
+  volcano: 95,
+  win: 100
+};
+
+function renderFeedbackCard(status, percent, attemptNum, specialEgg) {
   const heroEmoji = TEMP_EMOJI_MAP[status] || '🧊';
+  const safePct = Math.max(0, Math.min(100, Number(percent) || 0));
   const activeIdx = TEMP_SCALE_STEPS.findIndex(s => s.key === status);
 
   const meterHtml = TEMP_SCALE_STEPS.map((step, idx) => {
@@ -63,9 +75,24 @@ function renderFeedbackCard(status, attemptNum, specialEgg) {
   gameEls.feedbackBox.className = `feedback ${status}`;
   gameEls.feedbackBox.innerHTML = `
     <div class="fb-top-row">
-      <span class="fb-hero-emoji">${heroEmoji}</span>
+      <div class="fb-hero-left">
+        <span class="fb-hero-emoji">${heroEmoji}</span>
+        <span class="fb-percent-big">${safePct} %</span>
+      </div>
       <span class="fb-attempt-pill">Pokus č. ${attemptNum}</span>
     </div>
+
+    <div class="similarity-bar-wrap">
+      <div class="similarity-bar-track">
+        <div class="similarity-bar-fill" style="width: ${safePct}%;"></div>
+      </div>
+      <div class="similarity-scale-labels">
+        <span>0 %</span>
+        <span>50 %</span>
+        <span>100 %</span>
+      </div>
+    </div>
+
     <div class="temp-meter-track">${meterHtml}</div>
     ${eggHtml}
   `;
@@ -132,14 +159,29 @@ function renderGuessHistory() {
   gameEls.historyWrap.style.display = 'block';
   gameEls.guessHistory.innerHTML = '';
 
-  [...state.todayGuesses].reverse().forEach((item, idx) => {
-    const num = state.todayGuesses.length - idx;
+  const enriched = state.todayGuesses.map((item, idx) => ({
+    ...item,
+    attemptNum: item.attemptNum || (idx + 1),
+    percent: typeof item.percent === 'number' ? item.percent : (STATUS_DEFAULT_PCT[item.status] || 10)
+  }));
+
+  // ŘAZENÍ OD NEJVYŠŠÍHO PROCENTA SHODY PO NEJNIŽŠÍ
+  const sortedByCloseness = [...enriched].sort((a, b) => b.percent - a.percent || b.attemptNum - a.attemptNum);
+
+  sortedByCloseness.forEach((item) => {
     const emojiOnly = TEMP_EMOJI_MAP[item.status] || '🧊';
+    const isLatest = item.attemptNum === state.todayAttempts;
     const row = document.createElement('div');
-    row.className = 'history-item';
+    row.className = `history-item ${isLatest ? 'latest-guess' : ''}`;
     row.innerHTML = `
-      <span class="history-text">${num}. ${escapeHtml(item.text)}</span>
-      <span class="history-tag ${item.status}">${emojiOnly}</span>
+      <div class="history-left">
+        <span class="history-attempt-badge">#${item.attemptNum}</span>
+        <span class="history-text">${escapeHtml(item.text)}</span>
+      </div>
+      <div class="history-right">
+        <span class="history-pct">${item.percent} %</span>
+        <span class="history-tag ${item.status}">${emojiOnly}</span>
+      </div>
     `;
     gameEls.guessHistory.appendChild(row);
   });
@@ -223,9 +265,12 @@ async function submitAnswer() {
   const normVal = normalizeText(rawVal);
   if (!normVal) return;
 
-  const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
-  if (alreadyTried) {
-    renderFeedbackCard('sunlet', state.todayAttempts, {
+  const existingGuess = state.todayGuesses.find(g => normalizeText(g.text) === normVal);
+  if (existingGuess) {
+    const pct = typeof existingGuess.percent === 'number'
+      ? existingGuess.percent
+      : (STATUS_DEFAULT_PCT[existingGuess.status] || 15);
+    renderFeedbackCard(existingGuess.status, pct, state.todayAttempts, {
       tone: 'sarcasm',
       text: '🔄 Tenhle tip už máš dole v seznamu, zkus jiné slovo!'
     });
@@ -233,9 +278,17 @@ async function submitAnswer() {
     return;
   }
 
-  const result = evaluateGuess(rawVal, currentDailyRiddle);
+  const evalObj = evaluateGuess(rawVal, currentDailyRiddle);
+  const result = evalObj.status;
+  const percent = evalObj.percent;
+
   state.todayAttempts++;
-  state.todayGuesses.push({ text: rawVal, status: result });
+  state.todayGuesses.push({
+    text: rawVal,
+    status: result,
+    percent,
+    attemptNum: state.todayAttempts
+  });
 
   if (result === 'win') {
     state.streak += 1;
@@ -264,7 +317,7 @@ async function submitAnswer() {
     saveState();
     renderGuessHistory();
     renderProfile();
-    renderFeedbackCard(result, state.todayAttempts, specialEgg);
+    renderFeedbackCard(result, percent, state.todayAttempts, specialEgg);
 
     gameEls.answerInput.value = '';
     gameEls.answerInput.focus();
