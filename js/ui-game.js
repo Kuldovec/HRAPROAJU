@@ -23,16 +23,53 @@ const gameEls = {
   winModalExplanation: document.getElementById('winModalExplanation')
 };
 
-const TEMP_META = {
-  ice:       { badge: '🧊 Led',       msg: '🧊 Led – tohle je úplně mimo směr.' },
-  snowflake: { badge: '❄️ Vločka',    msg: '❄️ Vločka – pořád tuhá zima, zkus jiný úhel.' },
-  water:     { badge: '💧 Voda',      msg: '💧 Samá voda – už nemrzneš, ale cíl je daleko.' },
-  sunlet:    { badge: '🌤️ Sluníčko',  msg: '🌤️ Sluníčko – už se trochu přibližuješ.' },
-  sun:       { badge: '☀️ Slunce',    msg: '☀️ Slunce – horká stopa, jsi ve správném okruhu!' },
-  fire:      { badge: '🔥 Oheň',      msg: '🔥 Oheň – přihořívá, jsi těsně u cíle!' },
-  volcano:   { badge: '🌋 Sopka',     msg: '🌋 Sopka – doslova o vlásek od správné odpovědi!' },
-  win:       { badge: '🎉 Správně',   msg: '🎉 Přesně tak!' }
+const TEMP_SCALE_STEPS = [
+  { key: 'ice',       emoji: '🧊' },
+  { key: 'snowflake', emoji: '❄️' },
+  { key: 'water',     emoji: '💧' },
+  { key: 'sunlet',    emoji: '🌤️' },
+  { key: 'sun',       emoji: '☀️' },
+  { key: 'fire',      emoji: '🔥' },
+  { key: 'volcano',   emoji: '🌋' }
+];
+
+const TEMP_EMOJI_MAP = {
+  ice: '🧊',
+  snowflake: '❄️',
+  water: '💧',
+  sunlet: '🌤️',
+  sun: '☀️',
+  fire: '🔥',
+  volcano: '🌋',
+  win: '🎉'
 };
+
+function renderFeedbackCard(status, attemptNum, specialEgg) {
+  const heroEmoji = TEMP_EMOJI_MAP[status] || '🧊';
+  const activeIdx = TEMP_SCALE_STEPS.findIndex(s => s.key === status);
+
+  const meterHtml = TEMP_SCALE_STEPS.map((step, idx) => {
+    let cls = 'off';
+    if (idx < activeIdx) cls = 'passed';
+    else if (idx === activeIdx) cls = 'current';
+    return `<div class="temp-step ${cls}">${step.emoji}</div>`;
+  }).join('');
+
+  const eggHtml = specialEgg
+    ? `<div class="easter-egg-callout ${specialEgg.tone}">${escapeHtml(specialEgg.text)}</div>`
+    : '';
+
+  gameEls.feedbackBox.style.display = 'block';
+  gameEls.feedbackBox.className = `feedback ${status}`;
+  gameEls.feedbackBox.innerHTML = `
+    <div class="fb-top-row">
+      <span class="fb-hero-emoji">${heroEmoji}</span>
+      <span class="fb-attempt-pill">Pokus č. ${attemptNum}</span>
+    </div>
+    <div class="temp-meter-track">${meterHtml}</div>
+    ${eggHtml}
+  `;
+}
 
 function renderDifficulty(rawScore) {
   const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
@@ -97,12 +134,12 @@ function renderGuessHistory() {
 
   [...state.todayGuesses].reverse().forEach((item, idx) => {
     const num = state.todayGuesses.length - idx;
-    const meta = TEMP_META[item.status] || TEMP_META.ice;
+    const emojiOnly = TEMP_EMOJI_MAP[item.status] || '🧊';
     const row = document.createElement('div');
     row.className = 'history-item';
     row.innerHTML = `
       <span class="history-text">${num}. ${escapeHtml(item.text)}</span>
-      <span class="history-tag ${item.status}">${meta.badge}</span>
+      <span class="history-tag ${item.status}">${emojiOnly}</span>
     `;
     gameEls.guessHistory.appendChild(row);
   });
@@ -188,9 +225,10 @@ async function submitAnswer() {
 
   const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
   if (alreadyTried) {
-    gameEls.feedbackBox.style.display = 'block';
-    gameEls.feedbackBox.className = 'feedback sunlet';
-    gameEls.feedbackBox.textContent = '🌤️ Tenhle tip už máš dole v seznamu, zkus jiný!';
+    renderFeedbackCard('sunlet', state.todayAttempts, {
+      tone: 'sarcasm',
+      text: '🔄 Tenhle tip už máš dole v seznamu, zkus jiné slovo!'
+    });
     gameEls.answerInput.select();
     return;
   }
@@ -219,20 +257,15 @@ async function submitAnswer() {
     await syncPlayerToLive();
     await refreshAllPlayers();
   } else {
-    const specialComment = typeof getSpecialGuessComment === 'function'
-      ? getSpecialGuessComment(result, rawVal)
+    const specialEgg = typeof getSpecialGuessComment === 'function'
+      ? getSpecialGuessComment(result)
       : null;
 
     saveState();
     renderGuessHistory();
     renderProfile();
+    renderFeedbackCard(result, state.todayAttempts, specialEgg);
 
-    const meta = TEMP_META[result] || TEMP_META.ice;
-    const displayMsg = specialComment || meta.msg;
-
-    gameEls.feedbackBox.style.display = 'block';
-    gameEls.feedbackBox.className = `feedback ${result}`;
-    gameEls.feedbackBox.textContent = `${displayMsg} (pokus č. ${state.todayAttempts})`;
     gameEls.answerInput.value = '';
     gameEls.answerInput.focus();
   }

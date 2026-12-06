@@ -1,4 +1,4 @@
-/* HLAVIČKA APPKY – VÝRAZNĚ VĚTŠÍ ZNAK π + TŘPYTIVÉ 3,14 */
+/* HLAVIČKA APPKY – VÝRAZNĚ VĚTŠÍ ZNAK π + ZÁŘIVÉ 3,14 */
 .app-header {
   display: flex;
   flex-direction: column;
@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   letter-spacing: -0.5px;
 }
 
@@ -18,40 +18,49 @@
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  justify-content: flex-end;
+  justify-content: center;
+  min-width: 1.05em;
   margin-right: 4px;
+  transition: min-width 0.65s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.65s ease;
 }
 
+.pi-morph-wrap.is-pi-number {
+  min-width: 2.35em;
+  margin-right: 6px;
+}
+
+/* ZVĚTŠENÍ ZNAKU PÍ OPROTI TEXTU SMENO */
 .pi-symbol {
   font-family: 'STIX Two Text', Georgia, serif;
   font-weight: 700;
-  font-size: 1.72em;
-  line-height: 0.85;
-  background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 48%, #0284c7 100%);
+  font-size: 1.75em !important;
+  line-height: 0.82;
+  background: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 48%, #0284c7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.6));
+  filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.65));
   opacity: 1;
   transform: scale(1) translateY(2px);
-  transition: opacity 0.75s ease, transform 0.75s ease, filter 0.75s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
 }
 
-/* TŘPYTIVÉ ČÍSLO 3,14 */
+/* TŘPYTIVÉ A VELKÉ ČÍSLO 3,14 */
 .pi-number {
   position: absolute;
-  right: 0;
+  left: 50%;
   bottom: 0;
   font-family: 'STIX Two Text', Georgia, serif;
   font-weight: 700;
-  font-size: 0.96em;
-  letter-spacing: -0.6px;
+  font-size: 1.18em !important;
+  line-height: 0.92;
+  letter-spacing: -0.5px;
   background: linear-gradient(
     110deg,
-    #38bdf8 0%,
-    #fde047 25%,
-    #ffffff 45%,
-    #fb923c 65%,
+    #7dd3fc 0%,
+    #fde047 28%,
+    #ffffff 50%,
+    #fb923c 72%,
     #38bdf8 100%
   );
   background-size: 240% auto;
@@ -59,21 +68,21 @@
   background-clip: text;
   color: transparent;
   opacity: 0;
-  transform: scale(0.84) translateY(4px);
+  transform: translateX(-50%) scale(0.8) translateY(4px);
   pointer-events: none;
   white-space: nowrap;
-  transition: opacity 0.75s ease, transform 0.75s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .pi-morph-wrap.is-pi-number .pi-symbol {
   opacity: 0;
-  transform: scale(0.84) translateY(-4px);
+  transform: scale(0.8) translateY(-4px);
 }
 
 .pi-morph-wrap.is-pi-number .pi-number {
   opacity: 1;
-  transform: scale(1) translateY(0);
-  animation: piSparkleShimmer 2.2s linear infinite, piSparkleGlow 1.6s ease-in-out infinite alternate;
+  transform: translateX(-50%) scale(1) translateY(1px);
+  animation: piSparkleShimmer 2s linear infinite, piSparkleGlow 1.4s ease-in-out infinite alternate;
 }
 
 @keyframes piSparkleShimmer {
@@ -83,10 +92,10 @@
 
 @keyframes piSparkleGlow {
   0% {
-    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 4px rgba(253, 224, 71, 0.45));
+    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 5px rgba(253, 224, 71, 0.5));
   }
   100% {
-    filter: drop-shadow(0 0 22px rgba(251, 146, 60, 0.9)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.85));
+    filter: drop-shadow(0 0 24px rgba(251, 146, 60, 0.95)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
   }
 }
 

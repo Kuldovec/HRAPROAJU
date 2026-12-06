@@ -161,57 +161,150 @@ input[type="text"]:disabled {
   width: 100%;
 }
 
-/* 7STUPŇOVÁ TEPLOTNÍ ŠKÁLA (LED -> VLOČKA -> VODA -> SLUNÍČKO -> SLUNCE -> OHEŇ -> SOPKA) */
+/* NOVÝ DESIGN OKNA PO ODESLÁNÍ TIPU (VELKÉ EMOJI + STUPNICE BLÍZKOSTI + VÝRAZNÝ EASTER EGG) */
 .feedback {
   margin-top: 18px;
-  padding: 15px 16px;
-  border-radius: 14px;
-  font-size: 0.96rem;
-  font-weight: 600;
-  line-height: 1.55;
+  padding: 16px;
+  border-radius: 18px;
   display: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
 }
 
+.fb-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.fb-hero-emoji {
+  font-size: 2.35rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.22));
+  animation: popEmoji 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popEmoji {
+  0% { transform: scale(0.65); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.fb-attempt-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+/* 7STUPŇOVÁ STUPNICE BLÍZKOSTI (LED -> VLOČKA -> VODA -> SLUNÍČKO -> SLUNCE -> OHEŇ -> SOPKA) */
+.temp-meter-track {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: rgba(8, 12, 20, 0.72);
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.temp-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 1.15rem;
+  user-select: none;
+  transition: all 0.25s ease;
+}
+
+.temp-step.off {
+  background: rgba(15, 23, 42, 0.55);
+  filter: grayscale(100%) brightness(0.32);
+  opacity: 0.42;
+}
+
+.temp-step.passed {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.78;
+}
+
+.temp-step.current {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
+  transform: scale(1.08);
+}
+
+/* VÝRAZNÝ EASTER EGG BOX POD STUPNICÍ (ABY BOUCHL DO OČÍ) */
+.easter-egg-callout {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 1.03rem;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.1px;
+  animation: eggPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.easter-egg-callout.sarcasm {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(239, 68, 68, 0.24));
+  border: 2px solid #fbbf24;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+}
+
+.easter-egg-callout.support {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.24));
+  border: 2px solid #34d399;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.35);
+}
+
+@keyframes eggPopIn {
+  0% { transform: translateY(6px) scale(0.96); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* BAREVNÉ POZADÍ OKNA PRO JEDNOTLIVÉ STUPNĚ */
 .feedback.ice {
   background: rgba(23, 37, 84, 0.55);
   border: 1px solid rgba(37, 99, 235, 0.5);
-  color: #93c5fd;
 }
 
 .feedback.snowflake {
-  background: rgba(30, 64, 175, 0.34);
-  border: 1px solid rgba(96, 165, 250, 0.48);
-  color: #bfdbfe;
+  background: rgba(30, 64, 175, 0.38);
+  border: 1px solid rgba(96, 165, 250, 0.52);
 }
 
 .feedback.water {
-  background: rgba(2, 132, 199, 0.24);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #7dd3fc;
+  background: rgba(2, 132, 199, 0.26);
+  border: 1px solid rgba(56, 189, 248, 0.48);
 }
 
 .feedback.sunlet {
-  background: rgba(234, 179, 8, 0.16);
-  border: 1px solid rgba(250, 204, 21, 0.45);
-  color: #fef08a;
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.48);
 }
 
 .feedback.sun {
-  background: rgba(245, 158, 11, 0.22);
-  border: 1px solid rgba(251, 191, 36, 0.52);
-  color: #fde68a;
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(251, 191, 36, 0.55);
 }
 
 .feedback.fire {
-  background: rgba(249, 115, 22, 0.24);
-  border: 1px solid rgba(251, 146, 60, 0.55);
-  color: #fed7aa;
+  background: rgba(249, 115, 22, 0.26);
+  border: 1px solid rgba(251, 146, 60, 0.58);
 }
 
 .feedback.volcano {
-  background: rgba(220, 38, 38, 0.28);
-  border: 1px solid rgba(248, 113, 113, 0.6);
-  color: #fecaca;
+  background: rgba(220, 38, 38, 0.3);
+  border: 1px solid rgba(248, 113, 113, 0.62);
 }
 
 /* VYLEPŠENÝ VÝHERNÍ PANEL NA KARTĚ */
@@ -332,21 +425,20 @@ input[type="text"]:disabled {
 }
 
 .history-tag {
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 3px 9px;
+  font-size: 1.05rem;
+  padding: 2px 10px;
   border-radius: 8px;
   white-space: nowrap;
 }
 
-.history-tag.ice       { background: rgba(23, 37, 84, 0.65);  color: #93c5fd; }
-.history-tag.snowflake { background: rgba(30, 64, 175, 0.42); color: #bfdbfe; }
-.history-tag.water     { background: rgba(2, 132, 199, 0.28); color: #7dd3fc; }
-.history-tag.sunlet    { background: rgba(234, 179, 8, 0.22); color: #fef08a; }
-.history-tag.sun       { background: rgba(245, 158, 11, 0.26);color: #fde68a; }
-.history-tag.fire      { background: rgba(249, 115, 22, 0.28);color: #fed7aa; }
-.history-tag.volcano   { background: rgba(220, 38, 38, 0.32); color: #fca5a5; }
-.history-tag.win       { background: rgba(16, 185, 129, 0.22);color: #6ee7b7; }
+.history-tag.ice       { background: rgba(23, 37, 84, 0.65); }
+.history-tag.snowflake { background: rgba(30, 64, 175, 0.42); }
+.history-tag.water     { background: rgba(2, 132, 199, 0.28); }
+.history-tag.sunlet    { background: rgba(234, 179, 8, 0.22); }
+.history-tag.sun       { background: rgba(245, 158, 11, 0.26); }
+.history-tag.fire      { background: rgba(249, 115, 22, 0.28); }
+.history-tag.volcano   { background: rgba(220, 38, 38, 0.32); }
+.history-tag.win       { background: rgba(16, 185, 129, 0.22); }
 
 .countdown {
   margin-top: 18px;

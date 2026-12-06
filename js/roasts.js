@@ -146,7 +146,7 @@ const COMMENT_BANK = {
     support: [
       '🌋 Kdyby to byl terč, trefil jsi kovový kroužek těsně kolem středu! Už jen drobná úprava a vyhráváš.',
       '🌋 Všechny alarmy houkají! Jsi krůček od cíle, tohle už musí padnout – soustřeď se na přesný tvar slova.',
-      '🌋 Žhavé jak láva! Jsi naprosto přesně u cíle, stačí to jen lehce doladit a máš to v kapse.',
+      '🌋 Žhavé jako láva! Jsi naprosto přesně u cíle, stačí to jen lehce doladit a máš to v kapse.',
       '🌋 Zase jsi na dohled vrcholu! Tentokrát už z téhle stopy neuhýbej, máš to na dosah.',
       '🌋 Doslova o vlásek! Jsi u samého jádra odpovědi – zkontroluj jen přesný tvar slova.'
     ]
@@ -185,10 +185,10 @@ function pickUniqueComment(category, tone) {
   state.usedComments.push(chosen);
   state.lastSpecialAttempt = state.todayAttempts;
   state.lastSpecialTone = tone;
-  return chosen;
+  return { text: chosen, tone };
 }
 
-function getSpecialGuessComment(status, rawVal) {
+function getSpecialGuessComment(status) {
   const attempts = state.todayAttempts;
   const guesses = state.todayGuesses;
   const sinceLast = attempts - (state.lastSpecialAttempt || 0);
@@ -199,7 +199,6 @@ function getSpecialGuessComment(status, rawVal) {
     return null;
   }
 
-  // Počítadlo po sobě jdoucího mrazu (ice / snowflake)
   let coldStreak = 0;
   for (let i = guesses.length - 1; i >= 0; i--) {
     if (guesses[i].status === 'ice' || guesses[i].status === 'snowflake') coldStreak++;
@@ -253,7 +252,7 @@ function getSpecialGuessComment(status, rawVal) {
     }
   }
 
-  // 7. Vzácná náhoda od 12. pokusu (cca 6 % šance, udržuje 50/50 rovnováhu a 1–2 hlášky na hru o 25–50 tipech)
+  // 7. Vzácná náhoda od 12. pokusu (cca 6,5 % šance)
   if (attempts >= 12 && Math.random() < 0.065) {
     return pickUniqueComment(status, nextBalancedTone);
   }
@@ -262,20 +261,14 @@ function getSpecialGuessComment(status, rawVal) {
 }
 
 function getSpecialWinComment(attempts, difficulty) {
-  // 60 a více pokusů -> maratonský sarkasmus
   if (attempts >= 60) {
-    return pickUniqueComment('win', 'sarcasm');
+    return pickUniqueComment('win', 'sarcasm').text;
   }
-
-  // 30 až 59 pokusů -> uznání za vytrvalost (50/50 podpora nebo lehká ironie)
   if (attempts >= 30) {
-    return pickUniqueComment('win', Math.random() < 0.5 ? 'support' : 'sarcasm');
+    return pickUniqueComment('win', Math.random() < 0.5 ? 'support' : 'sarcasm').text;
   }
-
-  // Rychlá výhra do 3 pokusů nebo nejtěžší hádanka (9–10/10) -> upřímná pochvala
   if (attempts <= 3 || Number(difficulty) >= 9) {
-    return pickUniqueComment('win', 'support');
+    return pickUniqueComment('win', 'support').text;
   }
-
   return null;
 }
