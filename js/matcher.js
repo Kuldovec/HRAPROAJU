@@ -1,5 +1,5 @@
 function normalizeText(str) {
-  return String(str)
+  return String(str || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -9,58 +9,69 @@ function normalizeText(str) {
 }
 
 function levenshtein(a, b) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
 
-  const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
-  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
 
-  for (let i = 1; i <= b.length; i++) {
-    for (let j = 1; j <= a.length; j++) {
-      matrix[i][j] = b[i - 1] === a[j - 1]
-        ? matrix[i - 1][j - 1]
-        : Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
     }
   }
-  return matrix[b.length][a.length];
+  return dp[m][n];
 }
 
 function evaluateGuess(rawInput, riddle) {
-  const normInput = normalizeText(rawInput);
-  if (!normInput) return 'empty';
+  const clean = normalizeText(rawInput);
+  if (!clean) return 'ice';
 
-  const inputWords = normInput.split(' ');
+  const answers = (riddle.answers || []).map(normalizeText).filter(Boolean);
+  const hints = (riddle.closeHints || []).map(normalizeText).filter(Boolean);
 
-  const isWin = riddle.answers.some(ans => {
-    const normAns = normalizeText(ans);
-    if (normInput === normAns) return true;
-    if (normAns.length >= 3 && (` ${normInput} `).includes(` ${normAns} `)) return true;
+  // 1. PŘESNÁ VÝHRA
+  for (const ans of answers) {
+    if (clean === ans) return 'win';
+    if (ans.length >= 5 && levenshtein(clean, ans) === 1) return 'win';
+  }
 
-    const ansWords = normAns.split(' ');
-    return ansWords.every(aw =>
-      inputWords.some(iw =>
-        iw === aw ||
-        (aw.length >= 4 && iw.startsWith(aw)) ||
-        (aw.length >= 5 && levenshtein(iw, aw) <= 1)
-      )
-    );
-  });
+  // 2. HOŘÍ (těsně vedle – rozdíl 2 znaky nebo přesný kořen odpovědi)
+  for (const ans of answers) {
+    if (ans.length >= 4 && levenshtein(clean, ans) === 2) return 'burning';
+    if (ans.length >= 4 && (clean.includes(ans) || ans.includes(clean))) return 'burning';
+  }
 
-  if (isWin) return 'win';
+  // 3. PŘIHOŘÍVÁ (trefeno nápovědné slovo nebo jeho těsná varianta)
+  const words = clean.split(' ');
+  for (const hint of hints) {
+    if (clean.includes(hint) || hint.includes(clean)) return 'hot';
+    for (const w of words) {
+      if (w.length >= 4 && hint.length >= 4 && levenshtein(w, hint) <= 1) return 'hot';
+    }
+  }
 
-  const hints = riddle.closeHints || [];
-  const isClose = hints.some(hint => {
-    const normHint = normalizeText(hint);
-    if ((` ${normInput} `).includes(` ${normHint} `)) return true;
-    return inputWords.some(iw =>
-      iw === normHint ||
-      (normHint.length >= 4 && iw.startsWith(normHint.slice(0, 4))) ||
-      (normHint.length >= 5 && levenshtein(iw, normHint) <= 1)
-    );
-  });
+  // 4. VLAŽNÉ (podobná délka nebo shoda prvních písmen / číselného typu)
+  const isInputNum = /^\d+$/.test(clean);
+  const isAnsNum = answers.some(a => /^\d+$/.test(a));
+  if (isInputNum && isAnsNum) return 'warm';
 
-  if (isClose) return 'close';
+  for (const ans of answers) {
+    if (ans.length >= 3 && clean.length >= 3 && ans.slice(0, 2) === clean.slice(0, 2)) {
+      return 'warm';
+    }
+  }
 
-  return 'wrong';
+  // 5. SAMÁ VODA vs. LEDOVÁ
+  if (clean.length >= 3 && answers.some(a => Math.abs(a.length - clean.length) <= 1)) {
+    return 'water';
+  }
+
+  return 'ice';
 }

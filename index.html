@@ -4,15 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>πsmeno – Denní hádanka</title>
+  <!-- MODRÁ IKONA π DO ZÁLOŽKY PROHLÍŽEČE -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='44' fill='%2338bdf8'%3E%CF%80%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=STIX+Two+Text:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  
   <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/header-admin.css">
+  <link rel="stylesheet" href="css/game-card.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/navigation.css">
 </head>
 <body>
 
-  <!-- TLAČÍTKO PRO ADMINA V PRAVÉM HORNÍM ROHU -->
+  <!-- ADMIN TLAČÍTKO -->
   <button class="admin-trigger" id="adminTriggerBtn" title="Administrace" aria-label="Administrace">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -20,6 +27,7 @@
     </svg>
   </button>
 
+  <!-- HLAVIČKA -->
   <header class="app-header">
     <h1 class="logo">
       <span class="pi">π</span><span class="rest">smeno</span>
@@ -28,7 +36,7 @@
   </header>
 
   <main class="container">
-    <!-- OBRAZOVKA ODSTÁVKY / ÚDRŽBY -->
+    <!-- ODSTÁVKA / ÚDRŽBA -->
     <section id="maintenanceView" class="maintenance-card" style="display: none;">
       <div class="maint-emoji">🤖☕</div>
       <h2 class="maint-title">Probíhá údržba hry</h2>
@@ -88,32 +96,19 @@
       <div class="card">
         <h2 class="section-title">Profil hráče</h2>
 
-        <!-- JEDNODUCHÁ REGISTRACE (JMÉNO + E-MAIL) -->
-        <div class="reg-box" id="regFormWrap">
-          <label class="reg-label" for="nickInput">Tvoje jméno v žebříčku</label>
-          <input type="text" id="nickInput" maxlength="18" placeholder="Zadej jméno..." style="margin-bottom: 12px;">
-
-          <label class="reg-label" for="emailInput">Tvůj e-mail (slouží i pro obnovení účtu)</label>
-          <input type="email" id="emailInput" placeholder="tvuj@email.cz" autocomplete="email" style="margin-bottom: 14px;">
-
-          <button class="btn-primary" id="registerBtn" style="width: 100%;">Přihlásit se do hry</button>
-          <div class="auth-hint" id="regStatusMsg">Zadej jméno a e-mail. Okamžitě se zařadíš do žebříčku a počítáš se mezi hráče.</div>
-        </div>
-
-        <!-- PŘIHLÁŠENÝ PROFIL -->
-        <div class="reg-status-card" id="regStateWrap" style="display: none;">
+        <div class="reg-status-card" id="regStateWrap">
           <div class="reg-top-row">
-            <span class="reg-badge approved">✓ Přihlášený hráč</span>
-            <button class="btn-link" id="logoutPlayerBtn">Odhlásit</button>
+            <span class="reg-badge approved">✓ Aktivní účet</span>
+            <button class="btn-link" id="logoutPlayerBtn">Odhlásit / Přepnout účet</button>
           </div>
           <div class="reg-info" id="regStateInfo"></div>
-          <div class="nick-row" style="margin-top: 12px;">
+          <div class="nick-row">
             <input type="text" id="editNickInput" maxlength="18" placeholder="Změnit jméno...">
             <button class="btn-primary" id="saveNickBtn">Uložit jméno</button>
           </div>
         </div>
 
-        <div class="stats-grid" style="margin-top: 22px;">
+        <div class="stats-grid">
           <div class="stat-box highlight">
             <span class="stat-value" id="statStreak">0</span>
             <span class="stat-name">Uhádnuto dnů za sebou</span>
@@ -139,11 +134,49 @@
             <span class="stat-name">Celkem vyřešeno dnů</span>
           </div>
         </div>
+
+        <!-- HISTORIE MINULÝCH HÁDANEK -->
+        <div class="archive-wrap">
+          <h3 class="archive-title">Vzpomínky na minulé hádanky</h3>
+          <div class="archive-list" id="riddleArchiveList">
+            <div class="empty-lb">Načítám historii hádanek...</div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ADMIN MODÁLNÍ OKNO -->
+  <!-- UVÍTACÍ PŘIHLAŠOVACÍ MODÁL PRO NOVÉHO HRÁČE -->
+  <div class="modal-backdrop" id="welcomeAuthModal" style="display: none;">
+    <div class="modal-card">
+      <div class="welcome-logo">
+        <span class="pi">π</span><span class="rest">smeno</span>
+      </div>
+      <p class="welcome-sub">Zadej své jméno a e-mail. Účet se ihned propojí s tvými výsledky i při příštím přihlášení.</p>
+
+      <label class="admin-label" for="welcomeNameInput">Tvoje jméno</label>
+      <input type="text" id="welcomeNameInput" maxlength="18" placeholder="Např. Jakub" style="margin-bottom: 12px;">
+
+      <label class="admin-label" for="welcomeEmailInput">Tvůj e-mail</label>
+      <input type="email" id="welcomeEmailInput" placeholder="jakub@email.cz" autocomplete="email" style="margin-bottom: 14px;">
+
+      <div class="admin-err" id="welcomeAuthErr" style="display: none; margin-bottom: 10px;"></div>
+      <button class="btn-primary btn-full" id="welcomeSubmitBtn">Vstoupit do hry</button>
+    </div>
+  </div>
+
+  <!-- GRATULAČNÍ VYSKAKOVACÍ OKNO PO UHÁDNUTÍ -->
+  <div class="modal-backdrop" id="winModal" style="display: none;">
+    <div class="modal-card win-modal-card">
+      <button class="modal-close win-close" id="closeWinModalBtn" aria-label="Zavřít">×</button>
+      <div class="win-emoji">🎉🔥</div>
+      <h3 class="win-title" id="winModalTitle">Skvělá práce!</h3>
+      <p class="win-eval" id="winModalEval"></p>
+      <div class="win-explanation" id="winModalExplanation"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODÁL -->
   <div class="modal-backdrop" id="adminModal" style="display: none;">
     <div class="modal-card">
       <div class="modal-head">
@@ -161,7 +194,21 @@
       </div>
 
       <div id="adminControlsStep" style="display: none;">
-        <div class="admin-stat-pill" id="adminPlayersCountPill">Registrovaných hráčů celkem: 0</div>
+        <!-- PŘEHLED AKTIVITY -->
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTotalPlayers">0</span>
+            <span class="kpi-lbl">Celkem hráčů</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTodayActive">0</span>
+            <span class="kpi-lbl">Dnes hrálo</span>
+          </div>
+          <div class="admin-kpi">
+            <span class="kpi-val" id="adminTodaySolved">0</span>
+            <span class="kpi-lbl">Dnes uhádlo</span>
+          </div>
+        </div>
 
         <div class="admin-section">
           <label class="toggle-row">
@@ -176,9 +223,17 @@
         </div>
 
         <div class="admin-actions">
-          <button class="btn-primary" id="adminSaveBtn" style="width: 100%;">Uložit nastavení</button>
+          <button class="btn-primary btn-full" id="adminSaveBtn">Uložit nastavení</button>
         </div>
         <div class="admin-ok" id="adminSaveOk" style="display: none;">Nastavení bylo uloženo ✓</div>
+
+        <!-- SEZNAM VŠECH PŘIHLÁŠENÝCH HRÁČŮ A JEJICH STATISTIKY -->
+        <div class="admin-section admin-players-box">
+          <div class="admin-label">Přehled hráčů a jejich výkony</div>
+          <div class="admin-player-list" id="adminPlayerList"></div>
+        </div>
+
+        <button class="btn-logout-admin" id="adminLogoutBtn">Odhlásit se z admina</button>
       </div>
     </div>
   </div>
@@ -211,9 +266,15 @@
     </button>
   </nav>
 
+  <script src="js/config.js"></script>
   <script src="js/riddles.js"></script>
   <script src="js/matcher.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/api-firebase.js"></script>
+  <script src="js/ui-game.js"></script>
+  <script src="js/ui-leaderboard.js"></script>
+  <script src="js/ui-profile.js"></script>
+  <script src="js/ui-admin.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

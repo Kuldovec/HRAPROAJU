@@ -1,0 +1,158 @@
+const gameEls = {
+  difficultyBlock: document.getElementById('difficultyBlock'),
+  difficultyLabel: document.getElementById('difficultyLabel'),
+  flamesMeter: document.getElementById('flamesMeter'),
+  riddleText: document.getElementById('riddleText'),
+  answerInput: document.getElementById('answerInput'),
+  submitBtn: document.getElementById('submitBtn'),
+  feedbackBox: document.getElementById('feedbackBox'),
+  historyWrap: document.getElementById('historyWrap'),
+  guessHistory: document.getElementById('guessHistory'),
+  countdownBox: document.getElementById('countdownBox'),
+  winModal: document.getElementById('winModal'),
+  closeWinModalBtn: document.getElementById('closeWinModalBtn'),
+  winModalTitle: document.getElementById('winModalTitle'),
+  winModalEval: document.getElementById('winModalEval'),
+  winModalExplanation: document.getElementById('winModalExplanation')
+};
+
+const TEMP_META = {
+  ice:     { badge: '🧊 Ledová',     msg: '🧊 Ledová – tohle je úplně mimo směr.' },
+  water:   { badge: '💧 Samá voda',  msg: '💧 Samá voda – zkus přemýšlet z jiného úhlu.' },
+  warm:    { badge: '🌤️ Vlažné',     msg: '🌤️ Vlažné – už se trochu přibližuješ.' },
+  hot:     { badge: '🔥 Přihořívá',  msg: '🔥 Přihořívá – jsi na správné stopě!' },
+  burning: { badge: '🌋 Hoří!',      msg: '🌋 Hoří! Jsi těsně vedle správné odpovědi!' },
+  win:     { badge: '🎉 Správně',    msg: '🎉 Přesně tak!' }
+};
+
+function renderDifficulty(rawScore) {
+  const score = Math.min(10, Math.max(0, Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 5));
+  gameEls.difficultyLabel.innerHTML = `Obtížnost <span>${score}/10</span>`;
+
+  let flamesHtml = '';
+  for (let i = 1; i <= 10; i++) {
+    const stateClass = i <= score ? 'on' : 'off';
+    flamesHtml += `<span class="flame-item ${stateClass}">🔥</span>`;
+  }
+  gameEls.flamesMeter.innerHTML = flamesHtml;
+  gameEls.difficultyBlock.style.display = 'block';
+}
+
+function renderGuessHistory() {
+  if (!state.todayGuesses || state.todayGuesses.length === 0) {
+    gameEls.historyWrap.style.display = 'none';
+    return;
+  }
+
+  gameEls.historyWrap.style.display = 'block';
+  gameEls.guessHistory.innerHTML = '';
+
+  [...state.todayGuesses].reverse().forEach((item, idx) => {
+    const num = state.todayGuesses.length - idx;
+    const meta = TEMP_META[item.status] || TEMP_META.ice;
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.innerHTML = `
+      <span class="history-text">${num}. ${escapeHtml(item.text)}</span>
+      <span class="history-tag ${item.status}">${meta.badge}</span>
+    `;
+    gameEls.guessHistory.appendChild(row);
+  });
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const pragueNow = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Prague' }));
+  const tomorrowPrague = new Date(pragueNow.getFullYear(), pragueNow.getMonth(), pragueNow.getDate() + 1);
+  const diff = tomorrowPrague - pragueNow;
+
+  const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  gameEls.countdownBox.innerHTML = `Další hádanka za <strong>${h}:${m}:${s}</strong>`;
+}
+
+function openWinPopup(attempts, explanation) {
+  let evalText = `Dnešní hádanku jsi pokořil na ${attempts}. pokus.`;
+  if (attempts === 1) evalText = 'Neuvěřitelné! Trefa hned na 1. pokus – čistá genialita.';
+  else if (attempts <= 3) evalText = `Skvělý postřeh! Uhádnuto na ${attempts}. pokus.`;
+
+  gameEls.winModalTitle.textContent = attempts === 1 ? 'Brilantní trefa!' : 'Gratulujeme!';
+  gameEls.winModalEval.textContent = evalText;
+  gameEls.winModalExplanation.textContent = explanation || '';
+  gameEls.winModal.style.display = 'flex';
+}
+
+function lockGame(htmlMessage) {
+  gameEls.answerInput.disabled = true;
+  gameEls.submitBtn.disabled = true;
+  gameEls.feedbackBox.style.display = 'block';
+  gameEls.feedbackBox.className = 'feedback win';
+  gameEls.feedbackBox.innerHTML = htmlMessage;
+  gameEls.countdownBox.style.display = 'block';
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+async function submitAnswer() {
+  if (state.todaySolved || !currentDailyRiddle || systemConfig.maintenance) return;
+  const rawVal = gameEls.answerInput.value.trim();
+  const normVal = normalizeText(rawVal);
+  if (!normVal) return;
+
+  const alreadyTried = state.todayGuesses.some(g => normalizeText(g.text) === normVal);
+  if (alreadyTried) {
+    gameEls.feedbackBox.style.display = 'block';
+    gameEls.feedbackBox.className = 'feedback warm';
+    gameEls.feedbackBox.textContent = '🌤️ Tenhle tip už máš dole v seznamu, zkus jiný!';
+    gameEls.answerInput.select();
+    return;
+  }
+
+  const result = evaluateGuess(rawVal, currentDailyRiddle);
+  state.todayAttempts++;
+  state.todayGuesses.push({ text: rawVal, status: result });
+
+  if (result === 'win') {
+    state.streak += 1;
+    state.solvedCount += 1;
+    state.totalWinGuesses += state.todayAttempts;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    state.lastSolvedDate = todayDateKey;
+    state.todaySolved = true;
+    state.todaySolvedAt = Date.now();
+    if (!state.solvedDates.includes(todayDateKey)) state.solvedDates.push(todayDateKey);
+    saveState();
+
+    renderGuessHistory();
+    lockGame(`<strong>🎉 Správně! Dnešní hádanku máš vyřešenou (${state.todayAttempts}. pokus).</strong><br>${currentDailyRiddle.explanation}`);
+    openWinPopup(state.todayAttempts, currentDailyRiddle.explanation);
+    renderProfile();
+    await syncPlayerToLive();
+    await refreshAllPlayers();
+  } else {
+    saveState();
+    renderGuessHistory();
+    renderProfile();
+    const meta = TEMP_META[result] || TEMP_META.ice;
+    gameEls.feedbackBox.style.display = 'block';
+    gameEls.feedbackBox.className = `feedback ${result}`;
+    gameEls.feedbackBox.textContent = `${meta.msg} (pokus č. ${state.todayAttempts})`;
+    gameEls.answerInput.value = '';
+    gameEls.answerInput.focus();
+  }
+}
+
+function initGameEvents() {
+  gameEls.submitBtn.addEventListener('click', submitAnswer);
+  gameEls.answerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitAnswer();
+  });
+
+  gameEls.closeWinModalBtn.addEventListener('click', () => {
+    gameEls.winModal.style.display = 'none';
+  });
+  gameEls.winModal.addEventListener('click', (e) => {
+    if (e.target === gameEls.winModal) gameEls.winModal.style.display = 'none';
+  });
+}

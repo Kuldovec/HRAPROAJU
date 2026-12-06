@@ -1,0 +1,278 @@
+/* UKAZATEL OBTÍŽNOSTI (10 ROVNOMĚRNÝCH PLAMÍNKŮ) */
+.difficulty-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.difficulty-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.difficulty-label span {
+  color: var(--accent-soft);
+}
+
+.flames-meter {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 2px;
+}
+
+.flame-item {
+  font-size: 1.15rem;
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.flame-item.off {
+  filter: grayscale(100%) brightness(0.32);
+  opacity: 0.45;
+}
+
+.flame-item.on {
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.55));
+  transform: scale(1.06);
+}
+
+/* KARTA HÁDANKY A FORMULÁŘE */
+.riddle-text {
+  font-size: 1.3rem;
+  line-height: 1.65;
+  font-weight: 500;
+  margin: 0 0 26px 0;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+.answer-row {
+  display: flex;
+  gap: 10px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  flex: 1;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 16px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  border-color: var(--accent-soft);
+}
+
+input[type="text"]:disabled {
+  opacity: 0.5;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 15px 22px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: #080c14;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* TEPLOTNÍ BAREVNÁ ŠKÁLA NÁPOVĚD (OD TMAVĚ MODRÉ DO ČERVENÉ) */
+.feedback {
+  margin-top: 18px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.55;
+  display: none;
+}
+
+/* 1. LEDOVÁ (TMAVĚ MODRÁ) */
+.feedback.ice {
+  background: rgba(30, 58, 138, 0.35);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  color: #93c5fd;
+}
+
+/* 2. SAMÁ VODA (MODRÁ) */
+.feedback.water {
+  background: rgba(2, 132, 199, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+/* 3. VLAŽNÉ (ŽLUTÁ) */
+.feedback.warm {
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  color: #fef08a;
+}
+
+/* 4. PŘIHOŘÍVÁ (ORANŽOVÁ) */
+.feedback.hot {
+  background: rgba(249, 115, 22, 0.2);
+  border: 1px solid rgba(251, 146, 60, 0.52);
+  color: #fed7aa;
+}
+
+/* 5. HOŘÍ (ČERVENÁ) */
+.feedback.burning {
+  background: rgba(220, 38, 38, 0.24);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+/* 6. VÝHRA (ZELENÁ) */
+.feedback.win {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #a7f3d0;
+}
+
+/* HISTORIE DNEŠNÍCH TIPŮ A ODPOČET */
+.history-wrap {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.history-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 0.9rem;
+  gap: 10px;
+}
+
+.history-text {
+  color: var(--text);
+  word-break: break-word;
+}
+
+.history-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.history-tag.ice { background: rgba(30, 58, 138, 0.45); color: #93c5fd; }
+.history-tag.water { background: rgba(2, 132, 199, 0.25); color: #7dd3fc; }
+.history-tag.warm { background: rgba(234, 179, 8, 0.22); color: #fef08a; }
+.history-tag.hot { background: rgba(249, 115, 22, 0.24); color: #fed7aa; }
+.history-tag.burning { background: rgba(220, 38, 38, 0.28); color: #fca5a5; }
+.history-tag.win { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+.countdown {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.countdown strong {
+  color: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* GRATULAČNÍ VYSKAKOVACÍ OKNO */
+.win-modal-card {
+  text-align: center;
+  padding: 32px 22px 26px;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.win-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+
+.win-emoji {
+  font-size: 3.1rem;
+  margin-bottom: 10px;
+}
+
+.win-title {
+  margin: 0 0 8px 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+.win-eval {
+  margin: 0 0 16px 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.win-explanation {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
