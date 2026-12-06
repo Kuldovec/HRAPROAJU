@@ -2,26 +2,26 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>πsmeno – Denní hádanka</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Πsmeno – Denní hádanka</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header>
     <h1 class="logo">
-      <span class="pi">π</span><span class="rest">smeno</span>
+      <span class="pi">Π</span><span class="rest">smeno</span>
     </h1>
+    <div class="subtitle">Hádanky, jazykolamy a matematické chytáky</div>
   </header>
 
   <main class="container">
     <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
     <section id="tab-game" class="tab-panel active">
       <div class="card game-card">
-        <div class="day-label" id="dayLabel">Hádanka dne</div>
         <p class="riddle-text" id="riddleText">Načítám dnešní hádanku...</p>
 
         <div class="answer-row" id="inputArea">
@@ -29,16 +29,34 @@
           <button class="btn-primary" id="submitBtn">Ověřit</button>
         </div>
 
-        <div class="giveup-row" id="giveupArea">
-          <button class="btn-link" id="giveUpBtn">Nevím, vzdát dnešní pokus</button>
-        </div>
-
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
         <div class="countdown" id="countdownBox" style="display: none;"></div>
       </div>
     </section>
 
-    <!-- ZÁLOŽKA 2: PROFIL HRÁČE -->
+    <!-- ZÁLOŽKA 2: LIVE ŽEBŘÍČEK -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="card">
+        <div class="lb-header">
+          <div>
+            <h2 class="section-title">Žebříček hráčů</h2>
+            <span class="lb-sub">Pouze aktivní hráči</span>
+          </div>
+          <span class="live-badge" id="liveBadge"><span class="live-dot"></span> LIVE</span>
+        </div>
+
+        <div class="lb-tabs">
+          <button class="lb-tab-btn active" data-mode="guesses">Nejméně tipů dnes</button>
+          <button class="lb-tab-btn" data-mode="streak">Nejdelší vítězná šňůra</button>
+        </div>
+
+        <div class="leaderboard-list" id="leaderboardList">
+          <div class="empty-lb">Načítám živé pořadí...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZÁLOŽKA 3: PROFIL HRÁČE -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
         <h2 class="section-title">Profil hráče</h2>
@@ -52,51 +70,60 @@
         </div>
 
         <div class="stats-grid">
-          <div class="stat-box">
+          <div class="stat-box highlight">
             <span class="stat-value" id="statStreak">0</span>
-            <span class="stat-name">Aktuální šňůra</span>
+            <span class="stat-name">Uhádnuto dnů za sebou</span>
+          </div>
+          <div class="stat-box highlight">
+            <span class="stat-value" id="statTodayRank">—</span>
+            <span class="stat-name">Dnešní pořadí ze všech</span>
           </div>
           <div class="stat-box">
             <span class="stat-value" id="statBestStreak">0</span>
-            <span class="stat-name">Nejdelší šňůra</span>
+            <span class="stat-name">Nejdelší vítězná šňůra</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statTodayAttempts">0</span>
+            <span class="stat-name">Dnešní počet tipů</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statAvgGuesses">—</span>
+            <span class="stat-name">Průměr tipů na výhru</span>
           </div>
           <div class="stat-box">
             <span class="stat-value" id="statSolved">0</span>
-            <span class="stat-name">Vyřešeno dnů</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value" id="statScore">0</span>
-            <span class="stat-name">Celkové body</span>
+            <span class="stat-name">Celkem vyřešeno dnů</span>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ZÁLOŽKA 3: ŽEBŘÍČEK -->
-    <section id="tab-leaderboard" class="tab-panel">
-      <div class="card">
-        <div class="lb-header">
-          <h2 class="section-title">Žebříček hráčů</h2>
-          <span class="lb-sub">Řazeno podle šňůry a bodů</span>
-        </div>
-        <div class="leaderboard-list" id="leaderboardList"></div>
       </div>
     </section>
   </main>
 
-  <!-- SPODNÍ NAVIGAČNÍ LIŠTA -->
+  <!-- VELKÁ SPODNÍ NAVIGAČNÍ LIŠTA PRO MOBIL -->
   <nav class="bottom-nav" aria-label="Hlavní navigace">
     <button class="nav-btn active" data-tab="tab-game">
-      <span class="nav-icon">π</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
       <span class="nav-text">Hádanka</span>
     </button>
-    <button class="nav-btn" data-tab="tab-profile">
-      <span class="nav-icon">◉</span>
-      <span class="nav-text">Profil hráče</span>
-    </button>
+
     <button class="nav-btn" data-tab="tab-leaderboard">
-      <span class="nav-icon">≡</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4z"/>
+        <path d="M17 5h2a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4M7 5H5a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/>
+      </svg>
       <span class="nav-text">Žebříček</span>
+    </button>
+
+    <button class="nav-btn" data-tab="tab-profile">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="nav-text">Profil</span>
     </button>
   </nav>
 

@@ -1,19 +1,20 @@
 :root {
-  --bg: #09090b;
-  --surface: #121215;
-  --surface-elevated: #1a1a1f;
-  --border: #26262c;
-  --accent: #ea580c;       /* Tlumená měděná oranžová */
-  --accent-soft: #f97316;
-  --accent-bg: rgba(234, 88, 12, 0.12);
-  --text: #f4f4f5;
-  --muted: #8e8e98;
-  --success: #22c55e;
+  --bg: #080c14;
+  --surface: #0f1623;
+  --surface-elevated: #162033;
+  --border: #1e293b;
+  --accent: #0284c7;
+  --accent-soft: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.13);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --success: #10b981;
   --danger: #ef4444;
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -25,13 +26,13 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 36px 16px 96px;
+  padding: 32px 16px calc(110px + env(safe-area-inset-bottom));
 }
 
 /* HLAVIČKA A LOGO */
 header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .logo {
@@ -44,17 +45,24 @@ header {
 }
 
 .logo .pi {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  font-size: 4.8rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 4.5rem;
   color: var(--accent-soft);
-  margin-right: 3px;
+  margin-right: 4px;
+  letter-spacing: -2px;
 }
 
 .logo .rest {
-  font-size: 2.35rem;
+  font-size: 2.3rem;
   letter-spacing: -1px;
   color: var(--text);
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-top: 8px;
 }
 
 /* HLAVNÍ OBSAH */
@@ -75,20 +83,11 @@ header {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 28px 24px;
+  border-radius: 22px;
+  padding: 28px 22px;
 }
 
 /* KARTA HÁDANKY */
-.day-label {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--accent-soft);
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-
 .riddle-text {
   font-size: 1.3rem;
   line-height: 1.65;
@@ -107,8 +106,8 @@ input[type="text"] {
   flex: 1;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
+  border-radius: 14px;
+  padding: 15px 16px;
   color: var(--text);
   font-size: 1rem;
   font-family: inherit;
@@ -117,7 +116,7 @@ input[type="text"] {
 }
 
 input[type="text"]:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-soft);
 }
 
 input[type="text"]:disabled {
@@ -128,10 +127,10 @@ input[type="text"]:disabled {
   background: var(--accent);
   color: #ffffff;
   border: none;
-  border-radius: 12px;
-  padding: 14px 22px;
+  border-radius: 14px;
+  padding: 15px 22px;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-family: inherit;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -139,6 +138,7 @@ input[type="text"]:disabled {
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-soft);
+  color: #080c14;
 }
 
 .btn-primary:disabled {
@@ -146,51 +146,25 @@ input[type="text"]:disabled {
   cursor: not-allowed;
 }
 
-.giveup-row {
-  margin-top: 14px;
-  text-align: right;
-}
-
-.btn-link {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 4px 0;
-  transition: color 0.15s ease;
-}
-
-.btn-link:hover {
-  color: var(--text);
-}
-
 .feedback {
   margin-top: 20px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 0.95rem;
   line-height: 1.55;
   display: none;
 }
 
 .feedback.win {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  color: #bbf7d0;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #a7f3d0;
 }
 
 .feedback.wrong {
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fecaca;
-}
-
-.feedback.reveal {
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
-  color: var(--text);
 }
 
 .countdown {
@@ -198,7 +172,7 @@ input[type="text"]:disabled {
   padding-top: 16px;
   border-top: 1px solid var(--border);
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 
@@ -207,15 +181,139 @@ input[type="text"]:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-/* PROFIL HRÁČE */
+/* LIVE ŽEBŘÍČEK */
+.lb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 10px;
+}
+
 .section-title {
-  margin: 0 0 20px 0;
-  font-size: 1.2rem;
+  margin: 0 0 4px 0;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
+.lb-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulse 1.6s infinite;
+}
+
+.lb-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--bg);
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.lb-tab-btn {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 8px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lb-tab-btn.active {
+  background: var(--surface-elevated);
+  color: var(--accent-soft);
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty-lb {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 12px;
+  font-size: 0.95rem;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.96rem;
+}
+
+.lb-row.me {
+  border-color: var(--accent-soft);
+  background: var(--accent-bg);
+}
+
+.lb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lb-rank {
+  font-weight: 800;
+  color: var(--muted);
+  width: 24px;
+}
+
+.lb-row.top-1 .lb-rank {
+  color: var(--accent-soft);
+}
+
+.lb-name {
+  font-weight: 600;
+}
+
+.lb-value {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.lb-value strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+/* PROFIL HRÁČE */
 .nick-box {
-  margin-bottom: 24px;
+  margin: 18px 0 24px;
 }
 
 .nick-box label {
@@ -239,143 +337,88 @@ input[type="text"]:disabled {
 .stat-box {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 14px;
+  border-radius: 16px;
+  padding: 18px 12px;
   text-align: center;
+}
+
+.stat-box.highlight {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.05);
 }
 
 .stat-value {
   display: block;
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   font-weight: 800;
   color: var(--accent-soft);
   margin-bottom: 4px;
 }
 
 .stat-name {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--muted);
+  line-height: 1.3;
 }
 
-/* ŽEBŘÍČEK */
-.lb-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 16px;
-}
-
-.lb-header .section-title {
-  margin: 0;
-}
-
-.lb-sub {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.leaderboard-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.lb-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 0.95rem;
-}
-
-.lb-row.me {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-}
-
-.lb-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.lb-rank {
-  font-weight: 800;
-  color: var(--muted);
-  width: 24px;
-}
-
-.lb-row.top-1 .lb-rank { color: var(--accent-soft); }
-
-.lb-name {
-  font-weight: 600;
-}
-
-.lb-stats {
-  display: flex;
-  gap: 14px;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.lb-stats strong {
-  color: var(--text);
-}
-
-/* SPODNÍ LIŠTA */
+/* VELKÁ SPODNÍ LIŠTA PRO MOBIL */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: var(--surface);
+  background: rgba(15, 22, 35, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   z-index: 100;
 }
 
 .nav-btn {
-  flex: 1;
-  max-width: 170px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 8px 10px;
+  border-radius: 16px;
+  min-height: 62px;
+  padding: 8px 6px;
   color: var(--muted);
   font-family: inherit;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 5px;
   transition: all 0.15s ease;
 }
 
-.nav-btn:hover {
-  color: var(--text);
+.nav-btn:active {
+  transform: scale(0.97);
 }
 
 .nav-btn.active {
   color: var(--accent-soft);
   background: var(--accent-bg);
-  border-color: rgba(234, 88, 12, 0.3);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
-.nav-icon {
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1;
+.nav-svg {
+  width: 24px;
+  height: 24px;
 }
 
 .nav-text {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
 }
 
 @keyframes fadeIn {
@@ -385,6 +428,6 @@ input[type="text"]:disabled {
 
 @media (max-width: 480px) {
   .answer-row { flex-direction: column; }
-  .logo .pi { font-size: 4.1rem; }
+  .logo .pi { font-size: 4rem; }
   .logo .rest { font-size: 2rem; }
 }
