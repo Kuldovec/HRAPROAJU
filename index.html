@@ -3,62 +3,102 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>πsmeno – Hádanky, jazykolamy a logika</title>
+  <title>πsmeno – Denní hádanka</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header>
-    <div class="logo"><span class="pi">π</span>smeno</div>
-    <div class="subtitle">Hádanky, jazykolamy a matematické chytáky</div>
+    <h1 class="logo">
+      <span class="pi">π</span><span class="rest">smeno</span>
+    </h1>
   </header>
 
   <main class="container">
-    <section class="stats-bar" aria-label="Herní statistiky">
-      <div class="stats-group">
-        <div class="stat-pill">Skóre: <strong id="score">0</strong></div>
-        <div class="stat-pill">Série: <strong id="streak">0</strong> 🔥</div>
-        <div class="stat-pill">Rekord: <strong id="bestStreak">0</strong> 🏆</div>
+    <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
+    <section id="tab-game" class="tab-panel active">
+      <div class="card game-card">
+        <div class="day-label" id="dayLabel">Hádanka dne</div>
+        <p class="riddle-text" id="riddleText">Načítám dnešní hádanku...</p>
+
+        <div class="answer-row" id="inputArea">
+          <input type="text" id="answerInput" placeholder="Napiš, co to je..." autocomplete="off">
+          <button class="btn-primary" id="submitBtn">Ověřit</button>
+        </div>
+
+        <div class="giveup-row" id="giveupArea">
+          <button class="btn-link" id="giveUpBtn">Nevím, vzdát dnešní pokus</button>
+        </div>
+
+        <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+        <div class="countdown" id="countdownBox" style="display: none;"></div>
       </div>
-      <div class="stat-pill">Vyřešeno: <strong id="solvedCount">0</strong> / <strong id="totalCount">0</strong></div>
     </section>
 
-    <nav class="filter-bar" id="filterBar" aria-label="Výběr kategorie">
-      <button class="filter-btn active" data-cat="Vše">Všechny</button>
-      <button class="filter-btn" data-cat="Matematika & Logika">Matematika & Logika</button>
-      <button class="filter-btn" data-cat="Slovní hříčky">Slovní hříčky</button>
-      <button class="filter-btn" data-cat="Jazykolamy & Chytáky">Jazykolamy & Chytáky</button>
-    </nav>
+    <!-- ZÁLOŽKA 2: PROFIL HRÁČE -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Profil hráče</h2>
 
-    <section class="card">
-      <div class="riddle-meta">
-        <span class="category-badge" id="category">Kategorie</span>
-        <span>Pokusy v kole: <strong id="attempts">0</strong></span>
-      </div>
+        <div class="nick-box">
+          <label for="nickInput">Tvoje přezdívka v žebříčku</label>
+          <div class="nick-row">
+            <input type="text" id="nickInput" maxlength="18" placeholder="Zadej přezdívku...">
+            <button class="btn-primary" id="saveNickBtn">Uložit</button>
+          </div>
+        </div>
 
-      <p class="riddle-text" id="riddleText">Načítám hádanku...</p>
-
-      <div class="hints-box" id="hintsBox"></div>
-
-      <div class="answer-row">
-        <input type="text" id="answerInput" placeholder="Napiš svou odpověď..." autocomplete="off">
-        <button class="action-btn primary" id="submitBtn">Ověřit</button>
-      </div>
-
-      <div class="actions-row">
-        <button class="action-btn secondary" id="hintBtn">💡 Nápověda (<span id="hintsLeft">2</span>)</button>
-        <div class="right-actions">
-          <button class="action-btn secondary" id="giveUpBtn">Vzdát to</button>
-          <button class="action-btn primary" id="nextBtn" style="display: none;">Další hádanka →</button>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-value" id="statStreak">0</span>
+            <span class="stat-name">Aktuální šňůra</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statBestStreak">0</span>
+            <span class="stat-name">Nejdelší šňůra</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statSolved">0</span>
+            <span class="stat-name">Vyřešeno dnů</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statScore">0</span>
+            <span class="stat-name">Celkové body</span>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+    <!-- ZÁLOŽKA 3: ŽEBŘÍČEK -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="card">
+        <div class="lb-header">
+          <h2 class="section-title">Žebříček hráčů</h2>
+          <span class="lb-sub">Řazeno podle šňůry a bodů</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
     </section>
   </main>
+
+  <!-- SPODNÍ NAVIGAČNÍ LIŠTA -->
+  <nav class="bottom-nav" aria-label="Hlavní navigace">
+    <button class="nav-btn active" data-tab="tab-game">
+      <span class="nav-icon">π</span>
+      <span class="nav-text">Hádanka</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-profile">
+      <span class="nav-icon">◉</span>
+      <span class="nav-text">Profil hráče</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-leaderboard">
+      <span class="nav-icon">≡</span>
+      <span class="nav-text">Žebříček</span>
+    </button>
+  </nav>
 
   <script src="riddles.js"></script>
   <script src="app.js"></script>

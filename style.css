@@ -1,15 +1,15 @@
 :root {
-  --bg: #0b0f19;
-  --card: #131b2e;
-  --card-inner: #0f1626;
-  --border: #1e293b;
-  --accent: #38bdf8;
-  --accent-glow: rgba(56, 189, 248, 0.65);
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --yes: #10b981;
-  --no: #ef4444;
-  --warn: #f59e0b;
+  --bg: #09090b;
+  --surface: #121215;
+  --surface-elevated: #1a1a1f;
+  --border: #26262c;
+  --accent: #ea580c;       /* Tlumená měděná oranžová */
+  --accent-soft: #f97316;
+  --accent-bg: rgba(234, 88, 12, 0.12);
+  --text: #f4f4f5;
+  --muted: #8e8e98;
+  --success: #22c55e;
+  --danger: #ef4444;
 }
 
 * {
@@ -25,162 +25,77 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 28px 16px 48px;
+  padding: 36px 16px 96px;
 }
 
+/* HLAVIČKA A LOGO */
 header {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .logo {
-  font-size: 3.8rem;
+  margin: 0;
   font-weight: 800;
-  letter-spacing: -2px;
   user-select: none;
-  line-height: 1.1;
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
 }
 
 .logo .pi {
   font-family: 'Playfair Display', serif;
   font-style: italic;
-  color: var(--accent);
-  text-shadow: 0 0 22px var(--accent-glow);
-  display: inline-block;
-  margin-right: 2px;
-  transition: transform 0.25s ease;
+  font-size: 4.8rem;
+  color: var(--accent-soft);
+  margin-right: 3px;
 }
 
-.logo:hover .pi {
-  transform: scale(1.12) rotate(-4deg);
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 0.95rem;
-  margin-top: 6px;
-}
-
-.container {
-  width: 100%;
-  max-width: 700px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* Horní statistiky */
-.stats-bar {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.stats-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.stat-pill {
-  background: var(--card-inner);
-  border: 1px solid var(--border);
-  padding: 6px 12px;
-  border-radius: 10px;
-  font-size: 0.9rem;
-}
-
-.stat-pill strong {
-  color: var(--accent);
-}
-
-/* Filtr kategorií */
-.filter-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.filter-btn {
-  background: var(--card);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 7px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.filter-btn:hover {
-  border-color: var(--accent);
+.logo .rest {
+  font-size: 2.35rem;
+  letter-spacing: -1px;
   color: var(--text);
 }
 
-.filter-btn.active {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: var(--accent);
-  color: var(--accent);
+/* HLAVNÍ OBSAH */
+.container {
+  width: 100%;
+  max-width: 560px;
 }
 
-/* Hlavní karta hádanky */
+.tab-panel {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
 .card {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+  padding: 28px 24px;
 }
 
-.riddle-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.category-badge {
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--accent);
-  padding: 5px 12px;
-  border-radius: 8px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
+/* KARTA HÁDANKY */
+.day-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-soft);
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .riddle-text {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   line-height: 1.65;
-  font-weight: 600;
-  margin: 0 0 22px 0;
+  font-weight: 500;
+  margin: 0 0 26px 0;
   white-space: pre-line;
-}
-
-.hints-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.hint-item {
-  background: rgba(245, 158, 11, 0.12);
-  border-left: 3px solid var(--warn);
-  padding: 10px 14px;
-  border-radius: 0 10px 10px 0;
-  font-size: 0.94rem;
-  color: #fde68a;
-  animation: fadeIn 0.2s ease;
+  color: var(--text);
 }
 
 .answer-row {
@@ -190,95 +105,277 @@ header {
 
 input[type="text"] {
   flex: 1;
-  background: var(--card-inner);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
   color: var(--text);
   font-size: 1rem;
+  font-family: inherit;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s ease;
 }
 
 input[type="text"]:focus {
   border-color: var(--accent);
 }
 
-button.action-btn {
+input[type="text"]:disabled {
+  opacity: 0.5;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
   border: none;
   border-radius: 12px;
-  padding: 13px 22px;
+  padding: 14px 22px;
   font-weight: 700;
   font-size: 0.95rem;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-button.primary {
-  background: var(--accent);
-  color: #0b0f19;
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-soft);
 }
 
-button.primary:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-button.secondary {
-  background: #1a243d;
-  color: var(--text);
-  border: 1px solid #283554;
-}
-
-button.secondary:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-button:disabled {
+.btn-primary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.actions-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-  flex-wrap: wrap;
-  gap: 10px;
+.giveup-row {
+  margin-top: 14px;
+  text-align: right;
 }
 
-.right-actions {
-  display: flex;
-  gap: 8px;
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+
+.btn-link:hover {
+  color: var(--text);
 }
 
 .feedback {
   margin-top: 20px;
-  padding: 16px 18px;
+  padding: 16px;
   border-radius: 12px;
-  display: none;
+  font-size: 0.95rem;
   line-height: 1.55;
-  font-size: 0.96rem;
-  animation: fadeIn 0.2s ease;
+  display: none;
 }
 
 .feedback.win {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid var(--yes);
-  color: #a7f3d0;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #bbf7d0;
 }
 
 .feedback.wrong {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid var(--no);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fecaca;
 }
 
 .feedback.reveal {
-  background: rgba(148, 163, 184, 0.14);
-  border: 1px solid var(--muted);
-  color: #e2e8f0;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.countdown {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.countdown strong {
+  color: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* PROFIL HRÁČE */
+.section-title {
+  margin: 0 0 20px 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.nick-box {
+  margin-bottom: 24px;
+}
+
+.nick-box label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.nick-row {
+  display: flex;
+  gap: 10px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 14px;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--accent-soft);
+  margin-bottom: 4px;
+}
+
+.stat-name {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ŽEBŘÍČEK */
+.lb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.lb-header .section-title {
+  margin: 0;
+}
+
+.lb-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+}
+
+.lb-row.me {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.lb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lb-rank {
+  font-weight: 800;
+  color: var(--muted);
+  width: 24px;
+}
+
+.lb-row.top-1 .lb-rank { color: var(--accent-soft); }
+
+.lb-name {
+  font-weight: 600;
+}
+
+.lb-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.lb-stats strong {
+  color: var(--text);
+}
+
+/* SPODNÍ LIŠTA */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  z-index: 100;
+}
+
+.nav-btn {
+  flex: 1;
+  max-width: 170px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.nav-btn:hover {
+  color: var(--text);
+}
+
+.nav-btn.active {
+  color: var(--accent-soft);
+  background: var(--accent-bg);
+  border-color: rgba(234, 88, 12, 0.3);
+}
+
+.nav-icon {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nav-text {
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 @keyframes fadeIn {
@@ -286,8 +383,8 @@ button:disabled {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   .answer-row { flex-direction: column; }
-  .logo { font-size: 3.1rem; }
-  .card { padding: 20px; }
+  .logo .pi { font-size: 4.1rem; }
+  .logo .rest { font-size: 2rem; }
 }
