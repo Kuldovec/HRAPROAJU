@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>πsmeno – Hádanky, jazykolamy a logika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo"><span class="pi">π</span>smeno</div>
+    <div class="subtitle">Hádanky, jazykolamy a matematické chytáky</div>
+  </header>
+
+  <main class="container">
+    <section class="stats-bar" aria-label="Herní statistiky">
+      <div class="stats-group">
+        <div class="stat-pill">Skóre: <strong id="score">0</strong></div>
+        <div class="stat-pill">Série: <strong id="streak">0</strong> 🔥</div>
+        <div class="stat-pill">Rekord: <strong id="bestStreak">0</strong> 🏆</div>
+      </div>
+      <div class="stat-pill">Vyřešeno: <strong id="solvedCount">0</strong> / <strong id="totalCount">0</strong></div>
+    </section>
+
+    <nav class="filter-bar" id="filterBar" aria-label="Výběr kategorie">
+      <button class="filter-btn active" data-cat="Vše">Všechny</button>
+      <button class="filter-btn" data-cat="Matematika & Logika">Matematika & Logika</button>
+      <button class="filter-btn" data-cat="Slovní hříčky">Slovní hříčky</button>
+      <button class="filter-btn" data-cat="Jazykolamy & Chytáky">Jazykolamy & Chytáky</button>
+    </nav>
+
+    <section class="card">
+      <div class="riddle-meta">
+        <span class="category-badge" id="category">Kategorie</span>
+        <span>Pokusy v kole: <strong id="attempts">0</strong></span>
+      </div>
+
+      <p class="riddle-text" id="riddleText">Načítám hádanku...</p>
+
+      <div class="hints-box" id="hintsBox"></div>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" placeholder="Napiš svou odpověď..." autocomplete="off">
+        <button class="action-btn primary" id="submitBtn">Ověřit</button>
+      </div>
+
+      <div class="actions-row">
+        <button class="action-btn secondary" id="hintBtn">💡 Nápověda (<span id="hintsLeft">2</span>)</button>
+        <div class="right-actions">
+          <button class="action-btn secondary" id="giveUpBtn">Vzdát to</button>
+          <button class="action-btn primary" id="nextBtn" style="display: none;">Další hádanka →</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="riddles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
