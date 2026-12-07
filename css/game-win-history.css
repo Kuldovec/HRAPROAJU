@@ -1,4 +1,4 @@
-/* VÝHERNÍ PANEL, SEŘAZENÁ HISTORIE TIPŮ SE STUPNICÍ A PROCENTY + ODPOČET */
+/* VÝHERNÍ PANEL + 3D SKLENĚNÉ ANIMOVANÉ SLOUPCE TIPŮ */
 .win-summary-box {
   margin-top: 20px;
   background: linear-gradient(155deg, rgba(6, 78, 59, 0.32), rgba(15, 23, 42, 0.92));
@@ -31,100 +31,213 @@
 .win-summary-exp { font-size: 0.92rem; line-height: 1.55; color: #d1fae5; padding-top: 10px; border-top: 1px solid rgba(16, 185, 129, 0.2); }
 
 .history-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-.history-header-row { margin-bottom: 10px; }
+.history-header-row { margin-bottom: 12px; }
 .history-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); font-weight: 700; }
-.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-list { display: flex; flex-direction: column; gap: 9px; }
 
-/* ŘÁDEK TIPU SE STUPNICÍ A PROCENTY UVNITŘ */
+/* HUSTÝ 3D SKLENĚNÝ SLOUPEC PRO KAŽDÝ TIP */
 .history-item {
   position: relative;
   overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 13px;
-  font-size: 0.92rem;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(7, 11, 20, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 15px;
+  padding: 11px 14px;
+  font-size: 0.94rem;
   gap: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
+.history-item:hover {
+  transform: translateY(-1px);
+}
+
+/* BAREVNÉ RÁMEČKY SLOU提高 PODLE TEPLOTY */
+.history-item.st-ice       { border-color: rgba(59, 130, 246, 0.35); }
+.history-item.st-snowflake { border-color: rgba(96, 165, 250, 0.38); }
+.history-item.st-water     { border-color: rgba(56, 189, 248, 0.42); }
+.history-item.st-sunlet    { border-color: rgba(250, 204, 21, 0.42); }
+.history-item.st-sun       { border-color: rgba(251, 191, 36, 0.48); }
+.history-item.st-fire      { border-color: rgba(251, 146, 60, 0.55); box-shadow: 0 4px 18px rgba(249, 115, 22, 0.16); }
+.history-item.st-volcano   { border-color: rgba(248, 113, 113, 0.65); box-shadow: 0 4px 20px rgba(239, 68, 68, 0.22); }
+.history-item.st-win       { border-color: rgba(52, 211, 153, 0.72); box-shadow: 0 4px 22px rgba(16, 185, 129, 0.26); }
 
 .history-item.latest-guess {
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.7), 0 8px 22px rgba(56, 189, 248, 0.2);
 }
 
-/* BAREVNÁ STUPNICE BLÍZKOSTI NA POZADÍ ŘÁDKU */
+/* PROGRESNÍ VÝPLŇ SLOUPCE S LESKLÝM ODLESKEM */
 .history-bar-bg {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  border-radius: 12px 0 0 12px;
-  opacity: 0.22;
+  border-radius: 15px 6px 6px 15px;
   pointer-events: none;
-  transition: width 0.4s ease;
+  overflow: hidden;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.history-bar-bg.ice       { background: linear-gradient(90deg, #1e3a8a, #3b82f6); }
-.history-bar-bg.snowflake { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
-.history-bar-bg.water     { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-.history-bar-bg.sunlet    { background: linear-gradient(90deg, #ca8a04, #facc15); }
-.history-bar-bg.sun       { background: linear-gradient(90deg, #d97706, #fbbf24); }
-.history-bar-bg.fire      { background: linear-gradient(90deg, #ea580c, #fb923c); }
-.history-bar-bg.volcano   { background: linear-gradient(90deg, #dc2626, #f87171); }
-.history-bar-bg.win       { background: linear-gradient(90deg, #059669, #34d399); opacity: 0.3; }
+.history-bar-bg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.history-bar-bg.ice       { background: linear-gradient(90deg, rgba(29, 78, 216, 0.42), rgba(59, 130, 246, 0.28)); border-right: 2px solid rgba(96, 165, 250, 0.55); }
+.history-bar-bg.snowflake { background: linear-gradient(90deg, rgba(37, 99, 235, 0.42), rgba(147, 197, 253, 0.28)); border-right: 2px solid rgba(147, 197, 253, 0.6); }
+.history-bar-bg.water     { background: linear-gradient(90deg, rgba(2, 132, 199, 0.45), rgba(56, 189, 248, 0.3)); border-right: 2px solid rgba(56, 189, 248, 0.65); }
+.history-bar-bg.sunlet    { background: linear-gradient(90deg, rgba(202, 138, 4, 0.42), rgba(250, 204, 21, 0.28)); border-right: 2px solid rgba(250, 204, 21, 0.65); }
+.history-bar-bg.sun       { background: linear-gradient(90deg, rgba(217, 119, 6, 0.46), rgba(251, 191, 36, 0.32)); border-right: 2px solid rgba(251, 191, 36, 0.72); }
+.history-bar-bg.fire      { background: linear-gradient(90deg, rgba(234, 88, 12, 0.5), rgba(251, 146, 60, 0.34)); border-right: 2px solid rgba(251, 146, 60, 0.78); }
+.history-bar-bg.volcano   { background: linear-gradient(90deg, rgba(220, 38, 38, 0.54), rgba(248, 113, 113, 0.36)); border-right: 2px solid rgba(248, 113, 113, 0.85); }
+.history-bar-bg.win       { background: linear-gradient(90deg, rgba(5, 150, 105, 0.56), rgba(52, 211, 153, 0.36)); border-right: 2px solid #34d399; }
+
+/* POHYBLIVÉ ČÁSTICE UVNITŘ SLOUPCE (KRY LEDU, VLOČKY, VLNKY, JISKRY) */
+.row-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.row-fx-item {
+  position: absolute;
+  user-select: none;
+}
+
+/* Plující kusy ledu v řádku */
+.row-fx-item.r-ice {
+  font-size: 0.95rem;
+  opacity: 0.36;
+  top: 22%;
+  animation: rowIceFloat 8s linear infinite;
+}
+.row-fx-item.r-ice:nth-child(2) { top: 48%; font-size: 0.78rem; animation-duration: 11s; animation-delay: -3.5s; }
+
+@keyframes rowIceFloat {
+  0%   { transform: translateX(-25px) rotate(-10deg); opacity: 0; }
+  20%  { opacity: 0.38; }
+  80%  { opacity: 0.38; }
+  100% { transform: translateX(340px) rotate(12deg); opacity: 0; }
+}
+
+/* Padající vločky v řádku */
+.row-fx-item.r-snow {
+  font-size: 0.78rem;
+  opacity: 0.42;
+  top: -10px;
+  animation: rowSnowDrop 4.2s linear infinite;
+}
+.row-fx-item.r-snow:nth-child(1) { left: 26%; animation-delay: 0s; }
+.row-fx-item.r-snow:nth-child(2) { left: 58%; animation-delay: -2.1s; font-size: 0.68rem; }
+
+@keyframes rowSnowDrop {
+  0%   { transform: translateY(-6px) rotate(0deg); opacity: 0; }
+  25%  { opacity: 0.45; }
+  80%  { opacity: 0.45; }
+  100% { transform: translateY(52px) translateX(10px) rotate(140deg); opacity: 0; }
+}
+
+/* Vodní vlnka v řádku */
+.row-fx-item.r-water {
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.22) 50%, transparent 100%);
+  animation: rowWaterSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes rowWaterSweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Sluneční paprsek v řádku */
+.row-fx-item.r-sun {
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgba(253, 224, 71, 0.22) 50%, transparent 75%);
+  animation: rowWaterSweep 3.8s ease-in-out infinite;
+}
+
+/* Ohnivé a lávové jiskry v řádku */
+.row-fx-item.r-spark {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fdba74;
+  box-shadow: 0 0 6px #f97316;
+  bottom: -4px;
+  animation: rowSparkRise 2.1s ease-in infinite;
+}
+.row-fx-item.r-spark:nth-child(1) { left: 28%; animation-delay: 0s; }
+.row-fx-item.r-spark:nth-child(2) { left: 52%; animation-delay: -0.7s; }
+.row-fx-item.r-spark:nth-child(3) { left: 74%; animation-delay: -1.4s; }
+
+@keyframes rowSparkRise {
+  0%   { transform: translateY(0) scale(1); opacity: 0; }
+  30%  { opacity: 0.9; }
+  100% { transform: translateY(-44px) scale(0.3); opacity: 0; }
+}
 
 .history-left {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
 .history-attempt-badge {
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted);
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 2px 6px;
-  border-radius: 6px;
+  font-weight: 800;
+  color: #94a3b8;
+  background: rgba(8, 12, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 7px;
   white-space: nowrap;
 }
 
 .history-text {
-  color: var(--text);
+  color: #f8fafc;
   font-weight: 700;
+  letter-spacing: 0.1px;
   word-break: break-word;
 }
 
-/* PILULKA S PROCENTY A EMOJI V STUPNICI */
+/* SKLENĚNÁ PILULKA S PROCENTY A EMOJI */
 .history-right {
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(8, 12, 20, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 3px 9px;
+  gap: 7px;
+  background: rgba(8, 12, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
   border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
 }
 
 .history-pct {
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   font-weight: 800;
-  color: #f8fafc;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .history-tag {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   line-height: 1;
 }
 

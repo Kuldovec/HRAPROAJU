@@ -55,6 +55,74 @@ const STATUS_DEFAULT_PCT = {
   win: 100
 };
 
+function buildFeedbackParticlesHtml(status) {
+  if (status === 'ice') {
+    return `
+      <div class="fb-particle-layer">
+        <span class="fb-particle ice-floe">🧊</span>
+        <span class="fb-particle ice-floe">🧊</span>
+        <span class="fb-particle ice-floe">🧊</span>
+      </div>`;
+  }
+  if (status === 'snowflake') {
+    return `
+      <div class="fb-particle-layer">
+        <span class="fb-particle snow-flake">❄️</span>
+        <span class="fb-particle snow-flake">❄️</span>
+        <span class="fb-particle snow-flake">❄️</span>
+        <span class="fb-particle snow-flake">❄️</span>
+      </div>`;
+  }
+  if (status === 'water') {
+    return `<div class="fb-particle-layer"><div class="fb-particle water-wave"></div></div>`;
+  }
+  if (status === 'sunlet' || status === 'sun') {
+    return `<div class="fb-particle-layer"><div class="fb-particle sun-beam"></div></div>`;
+  }
+  if (status === 'fire' || status === 'volcano') {
+    return `
+      <div class="fb-particle-layer">
+        <span class="fb-particle fire-spark"></span>
+        <span class="fb-particle fire-spark"></span>
+        <span class="fb-particle fire-spark"></span>
+        <span class="fb-particle fire-spark"></span>
+      </div>`;
+  }
+  return '';
+}
+
+function buildRowParticlesHtml(status) {
+  if (status === 'ice') {
+    return `
+      <div class="row-fx-layer">
+        <span class="row-fx-item r-ice">🧊</span>
+        <span class="row-fx-item r-ice">🧊</span>
+      </div>`;
+  }
+  if (status === 'snowflake') {
+    return `
+      <div class="row-fx-layer">
+        <span class="row-fx-item r-snow">❄️</span>
+        <span class="row-fx-item r-snow">❄️</span>
+      </div>`;
+  }
+  if (status === 'water') {
+    return `<div class="row-fx-layer"><div class="row-fx-item r-water"></div></div>`;
+  }
+  if (status === 'sunlet' || status === 'sun' || status === 'win') {
+    return `<div class="row-fx-layer"><div class="row-fx-item r-sun"></div></div>`;
+  }
+  if (status === 'fire' || status === 'volcano') {
+    return `
+      <div class="row-fx-layer">
+        <span class="row-fx-item r-spark"></span>
+        <span class="row-fx-item r-spark"></span>
+        <span class="row-fx-item r-spark"></span>
+      </div>`;
+  }
+  return '';
+}
+
 function renderFeedbackCard(status, percent, attemptNum, specialEgg) {
   const heroEmoji = TEMP_EMOJI_MAP[status] || '🧊';
   const safePct = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -74,27 +142,30 @@ function renderFeedbackCard(status, percent, attemptNum, specialEgg) {
   gameEls.feedbackBox.style.display = 'block';
   gameEls.feedbackBox.className = `feedback ${status}`;
   gameEls.feedbackBox.innerHTML = `
-    <div class="fb-top-row">
-      <div class="fb-hero-left">
-        <span class="fb-hero-emoji">${heroEmoji}</span>
-        <span class="fb-percent-big">${safePct} %</span>
+    ${buildFeedbackParticlesHtml(status)}
+    <div class="fb-content-z">
+      <div class="fb-top-row">
+        <div class="fb-hero-left">
+          <span class="fb-hero-emoji">${heroEmoji}</span>
+          <span class="fb-percent-big">${safePct} %</span>
+        </div>
+        <span class="fb-attempt-pill">Pokus č. ${attemptNum}</span>
       </div>
-      <span class="fb-attempt-pill">Pokus č. ${attemptNum}</span>
-    </div>
 
-    <div class="similarity-bar-wrap">
-      <div class="similarity-bar-track">
-        <div class="similarity-bar-fill" style="width: ${safePct}%;"></div>
+      <div class="similarity-bar-wrap">
+        <div class="similarity-bar-track">
+          <div class="similarity-bar-fill" style="width: ${safePct}%;"></div>
+        </div>
+        <div class="similarity-scale-labels">
+          <span>0 %</span>
+          <span>50 %</span>
+          <span>100 %</span>
+        </div>
       </div>
-      <div class="similarity-scale-labels">
-        <span>0 %</span>
-        <span>50 %</span>
-        <span>100 %</span>
-      </div>
-    </div>
 
-    <div class="temp-meter-track">${meterHtml}</div>
-    ${eggHtml}
+      <div class="temp-meter-track">${meterHtml}</div>
+      ${eggHtml}
+    </div>
   `;
 }
 
@@ -126,7 +197,6 @@ function isMathRiddle(riddle) {
   return /\d/.test(ans) || /(kolik|cislo|cislice|lich|sud|procent|rychlost|rovnice|matemat|soucet|nasob)/i.test(txt);
 }
 
-// ZÍSKÁVÁNÍ A PŘIČÍTÁNÍ VÍCEÚROVŇOVÝCH ODZNÁČKŮ
 function incrementBadge(key) {
   const cur = state.badges[key];
   let count = 0;
@@ -183,9 +253,10 @@ function renderGuessHistory() {
     const emojiOnly = TEMP_EMOJI_MAP[item.status] || '🧊';
     const isLatest = item.attemptNum === state.todayAttempts;
     const row = document.createElement('div');
-    row.className = `history-item ${isLatest ? 'latest-guess' : ''}`;
+    row.className = `history-item st-${item.status} ${isLatest ? 'latest-guess' : ''}`;
     row.innerHTML = `
       <div class="history-bar-bg ${item.status}" style="width: ${item.percent}%;"></div>
+      ${buildRowParticlesHtml(item.status)}
       <div class="history-left">
         <span class="history-attempt-badge">#${item.attemptNum}</span>
         <span class="history-text">${escapeHtml(item.text)}</span>
