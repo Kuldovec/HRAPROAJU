@@ -6,6 +6,12 @@ const gameEls = {
   riddleText: document.getElementById('riddleText'),
   answerInput: document.getElementById('answerInput'),
   submitBtn: document.getElementById('submitBtn'),
+  openRiddleHintBtn: document.getElementById('openRiddleHintBtn'),
+  riddleHintsList: document.getElementById('riddleHintsList'),
+  riddleHintConfirmModal: document.getElementById('riddleHintConfirmModal'),
+  closeRiddleHintModalBtn: document.getElementById('closeRiddleHintModalBtn'),
+  cancelRiddleHintBtn: document.getElementById('cancelRiddleHintBtn'),
+  confirmRiddleHintBtn: document.getElementById('confirmRiddleHintBtn'),
   feedbackBox: document.getElementById('feedbackBox'),
   winSummaryBox: document.getElementById('winSummaryBox'),
   winSummaryAnswer: document.getElementById('winSummaryAnswer'),
@@ -54,6 +60,93 @@ const STATUS_DEFAULT_PCT = {
   volcano: 95,
   win: 100
 };
+
+function generateProgressiveHint(riddle, stepIndex) {
+  const mainAns = (Array.isArray(riddle.answers) && riddle.answers[0] ? riddle.answers[0] : '').trim();
+  const cleanWord = mainAns.replace(/[^\p{L}\p{N}\s-]/gu, '').trim();
+  const isNumber = /^\d+$/.test(cleanWord);
+
+  if (stepIndex === 0) {
+    if (isNumber) return 'Hledaná odpověď je konkrétní číslo.';
+    if (cleanWord.includes(' ')) return `Správná odpověď se skládá z ${cleanWord.split(/\s+/).length} slov.`;
+    return 'Správná odpověď je jedno jediné české slovo.';
+  }
+
+  if (stepIndex === 1) {
+    if (riddle.explanation) {
+      const maskedExp = mainAns
+        ? riddle.explanation.replace(new RegExp(mainAns.slice(0, Math.max(3, mainAns.length - 1)), 'gi'), '•••')
+        : riddle.explanation;
+      return `Zamysli se nad souvislostí: ${maskedExp}`;
+    }
+    return isNumber
+      ? `Hledané číslo má ${cleanWord.length} ${cleanWord.length === 1 ? 'cifru' : 'cifry'}.`
+      : `Hledané slovo má přesně ${cleanWord.length} písmen.`;
+  }
+
+  if (stepIndex === 2) {
+    return isNumber
+      ? `Hledané číslo má přesně ${cleanWord.length} ${cleanWord.length === 1 ? 'číslici' : 'číslice'}.`
+      : `Hledaný výraz má přesně ${cleanWord.length} znaků.`;
+  }
+
+  const revealCount = Math.min(cleanWord.length, stepIndex - 2);
+  const chars = cleanWord.split('');
+  const revealedPositions = new Set();
+
+  if (revealCount >= 1) revealedPositions.add(0);
+  if (revealCount >= 2 && chars.length > 1) revealedPositions.add(chars.length - 1);
+  for (let i = 1; i < chars.length - 1 && revealedPositions.size < revealCount; i++) {
+    revealedPositions.add(i);
+  }
+
+  const pattern = chars.map((ch, idx) => {
+    if (ch === ' ' || ch === '-') return ch;
+    return revealedPositions.has(idx) ? ch.toUpperCase() : '_';
+  }).join(' ');
+
+  if (revealedPositions.size >= cleanWord.length) {
+    return `Úplné odhalení odpovědi: ${cleanWord.toUpperCase()}`;
+  }
+  return `Odkrytá písmena: ${pattern}`;
+}
+
+function renderRiddleHints() {
+  const hints = Array.isArray(state.todayHintsList) ? state.todayHintsList : [];
+  state.todayHints = hints.length;
+
+  if (gameEls.openRiddleHintBtn) {
+    gameEls.openRiddleHintBtn.textContent = `💡 Nápověda (použito: ${hints.length})`;
+    gameEls.openRiddleHintBtn.disabled = Boolean(state.todaySolved);
+  }
+
+  if (!gameEls.riddleHintsList) return;
+  if (hints.length === 0) {
+    gameEls.riddleHintsList.style.display = 'none';
+    gameEls.riddleHintsList.innerHTML = '';
+    return;
+  }
+
+  gameEls.riddleHintsList.style.display = 'flex';
+  gameEls.riddleHintsList.innerHTML = hints.map((txt, i) => `
+    <div class="riddle-hint-card"><strong>💡 Nápověda #${i + 1}:</strong> ${escapeHtml(txt)}</div>
+  `).join('');
+}
+
+async function grantNextRiddleHint() {
+  if (state.todaySolved || !currentDailyRiddle) return;
+  if (!Array.isArray(state.todayHintsList)) state.todayHintsList = [];
+
+  const nextIdx = state.todayHintsList.length;
+  const hintText = generateProgressiveHint(currentDailyRiddle, nextIdx);
+  state.todayHintsList.push(hintText);
+  state.todayHints = state.todayHintsList.length;
+
+  saveState();
+  renderRiddleHints();
+  await syncPlayerToLive();
+  await refreshAllPlayers();
+}
 
 function buildFeedbackParticlesHtml(status) {
   if (status === 'ice') {
@@ -214,7 +307,7 @@ function evaluateAndUnlockBadges(riddle, attempts) {
   if (state.streak > 0 && state.streak % 7 === 0) incrementBadge('streak_7');
   if (state.streak > 0 && state.streak % 365 === 0) incrementBadge('streak_365');
 
-  if (attempts === 1) {
+  if (attempts === 1 && (state.todayHints || 0) === 0) {
     incrementBadge('first_try');
   } else if (attempts >= 2 && attempts <= 5) {
     incrementBadge('sharp_shooter');
@@ -233,6 +326,8 @@ function evaluateAndUnlockBadges(riddle, attempts) {
 }
 
 function renderGuessHistory() {
+  renderRiddleHints();
+
   if (!state.todayGuesses || state.todayGuesses.length === 0) {
     gameEls.historyWrap.style.display = 'none';
     return;
@@ -291,7 +386,11 @@ function updateWinSummaryStats() {
 
   const solvers = allPlayersCache
     .filter(p => p.todayDate === todayDateKey && p.todaySolved && p.todayAttempts > 0)
-    .sort((a, b) => a.todayAttempts - b.todayAttempts || (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0));
+    .sort((a, b) =>
+      (a.todayHints || 0) - (b.todayHints || 0) ||
+      a.todayAttempts - b.todayAttempts ||
+      (a.todaySolvedAt || 0) - (b.todaySolvedAt || 0)
+    );
 
   const myIndex = solvers.findIndex(p => p.isMe);
   const rankText = myIndex !== -1 ? `${myIndex + 1}. místo` : '1. místo';
@@ -330,6 +429,7 @@ let countdownIntervalStarted = false;
 function lockGame() {
   gameEls.answerInput.disabled = true;
   gameEls.submitBtn.disabled = true;
+  if (gameEls.openRiddleHintBtn) gameEls.openRiddleHintBtn.disabled = true;
   gameEls.feedbackBox.style.display = 'none';
   gameEls.winSummaryBox.style.display = 'block';
   updateWinSummaryStats();
@@ -404,6 +504,9 @@ async function submitAnswer() {
 
     gameEls.answerInput.value = '';
     gameEls.answerInput.focus();
+
+    await syncPlayerToLive();
+    await refreshAllPlayers();
   }
 }
 
@@ -412,6 +515,32 @@ function initGameEvents() {
   gameEls.answerInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitAnswer();
   });
+
+  if (gameEls.openRiddleHintBtn) {
+    gameEls.openRiddleHintBtn.addEventListener('click', () => {
+      if (state.todaySolved) return;
+      gameEls.riddleHintConfirmModal.style.display = 'flex';
+    });
+  }
+
+  if (gameEls.closeRiddleHintModalBtn) {
+    gameEls.closeRiddleHintModalBtn.addEventListener('click', () => {
+      gameEls.riddleHintConfirmModal.style.display = 'none';
+    });
+  }
+
+  if (gameEls.cancelRiddleHintBtn) {
+    gameEls.cancelRiddleHintBtn.addEventListener('click', () => {
+      gameEls.riddleHintConfirmModal.style.display = 'none';
+    });
+  }
+
+  if (gameEls.confirmRiddleHintBtn) {
+    gameEls.confirmRiddleHintBtn.addEventListener('click', async () => {
+      gameEls.riddleHintConfirmModal.style.display = 'none';
+      await grantNextRiddleHint();
+    });
+  }
 
   gameEls.closeWinModalBtn.addEventListener('click', () => {
     gameEls.winModal.style.display = 'none';

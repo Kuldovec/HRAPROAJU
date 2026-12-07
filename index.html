@@ -81,6 +81,11 @@
           <button class="btn-primary" id="submitBtn">Ověřit</button>
         </div>
 
+        <div class="riddle-hint-controls" id="riddleHintControls">
+          <button type="button" class="btn-riddle-hint" id="openRiddleHintBtn">💡 Nápověda (použito: 0)</button>
+        </div>
+        <div class="riddle-hints-list" id="riddleHintsList" style="display: none;"></div>
+
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
 
         <!-- VÝHERNÍ PANEL PO UHÁDNUTÍ -->
@@ -261,6 +266,23 @@
       </div>
     </section>
   </main>
+
+  <!-- POTVRZOVACÍ OKNO PRO NÁPOVĚDU U HÁDANKY -->
+  <div class="modal-backdrop" id="riddleHintConfirmModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>💡 Opravdu chceš nápovědu?</h3>
+        <button class="modal-close" id="closeRiddleHintModalBtn" aria-label="Zavřít">×</button>
+      </div>
+      <p style="font-size: 0.92rem; color: #cbd5e1; line-height: 1.55; margin-top: 0;">
+        Další nápověda tě posune zase o krok blíž k odpovědi. V žebříčku se ale hráči řadí <strong>nejprve podle menšího počtu nápověd</strong> a až poté podle počtu pokusů.
+      </p>
+      <div class="nick-row" style="margin-top: 14px;">
+        <button type="button" class="btn-logout-admin-sm" id="cancelRiddleHintBtn" style="flex: 1; padding: 11px;">Zrušit</button>
+        <button type="button" class="btn-primary" id="confirmRiddleHintBtn" style="flex: 1;">Potvrdit</button>
+      </div>
+    </div>
+  </div>
 
   <!-- POTVRZOVACÍ MODÁL PRO OTEVŘENÍ NÁPOVĚDY V ČERNÝCH HISTORKÁCH -->
   <div class="modal-backdrop" id="hintConfirmModal" style="display: none;">

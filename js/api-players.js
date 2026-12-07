@@ -25,13 +25,10 @@ async function registerNewPlayer(nick, password) {
   state.badges = {};
   state.todaySolved = false;
   state.todayAttempts = 0;
+  state.todayHints = 0;
+  state.todayHintsList = [];
   state.todayGuesses = [];
   state.todaySolvedAt = null;
-  state.todayStoryDate = '';
-  state.todayStorySolved = false;
-  state.todayStoryHints = 0;
-  state.todayStoryQuestions = 0;
-  state.todayStorySolvedAt = 0;
 
   saveState();
   await syncPlayerToLive();
@@ -69,27 +66,17 @@ async function loginExistingPlayer(nick, password) {
   if (existing.todayDate === todayDateKey) {
     state.todaySolved = Boolean(existing.todaySolved);
     state.todayAttempts = existing.todayAttempts || 0;
+    state.todayHints = existing.todayHints || 0;
+    state.todayHintsList = Array.isArray(existing.todayHintsList) ? existing.todayHintsList : [];
     state.todayGuesses = Array.isArray(existing.todayGuesses) ? existing.todayGuesses : [];
     state.todaySolvedAt = existing.todaySolvedAt || null;
   } else {
     state.todaySolved = false;
     state.todayAttempts = 0;
+    state.todayHints = 0;
+    state.todayHintsList = [];
     state.todayGuesses = [];
     state.todaySolvedAt = null;
-  }
-
-  if (existing.todayStoryDate === todayDateKey) {
-    state.todayStoryDate = todayDateKey;
-    state.todayStorySolved = Boolean(existing.todayStorySolved);
-    state.todayStoryHints = Number(existing.todayStoryHints || 0);
-    state.todayStoryQuestions = Number(existing.todayStoryQuestions || 0);
-    state.todayStorySolvedAt = existing.todayStorySolvedAt || 0;
-  } else {
-    state.todayStoryDate = '';
-    state.todayStorySolved = false;
-    state.todayStoryHints = 0;
-    state.todayStoryQuestions = 0;
-    state.todayStorySolvedAt = 0;
   }
 
   saveState();
@@ -130,13 +117,10 @@ async function syncPlayerToLive() {
     todayDate: state.todayDate,
     todaySolved: state.todaySolved,
     todayAttempts: state.todayAttempts,
+    todayHints: Number(state.todayHints || 0),
+    todayHintsList: Array.isArray(state.todayHintsList) ? state.todayHintsList : [],
     todayGuesses: state.todayGuesses,
     todaySolvedAt: state.todaySolvedAt || 0,
-    todayStoryDate: state.todayStoryDate || '',
-    todayStorySolved: Boolean(state.todayStorySolved),
-    todayStoryHints: Number(state.todayStoryHints || 0),
-    todayStoryQuestions: Number(state.todayStoryQuestions || 0),
-    todayStorySolvedAt: state.todayStorySolvedAt || 0,
     updatedAt: Date.now()
   };
 
