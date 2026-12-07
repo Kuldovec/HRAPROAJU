@@ -53,23 +53,16 @@ function switchAppMode(mode) {
 
   if (mode === 'stories') {
     document.body.classList.add('dark-stories-mode');
-    if (subtitleEl) subtitleEl.textContent = 'Temné detektivní záhady · Ptej se Ano / Ne';
+    if (subtitleEl) subtitleEl.textContent = 'Temné detektivní záhady · Již brzy';
     if (gameView) gameView.style.display = 'none';
     if (storyView) storyView.style.display = 'block';
     if (navFirstText) navFirstText.textContent = 'Případ';
-
-    // Automaticky přepneme záložku žebříčku na Černé historky
-    const storyLbBtn = document.querySelector('.lb-tab-btn[data-mode="stories"]');
-    if (storyLbBtn) storyLbBtn.click();
   } else {
     document.body.classList.remove('dark-stories-mode');
     if (subtitleEl) subtitleEl.textContent = systemConfig.bannerText || 'Hádanky a matematické chytáky';
     if (gameView) gameView.style.display = 'block';
     if (storyView) storyView.style.display = 'none';
     if (navFirstText) navFirstText.textContent = 'Hádanka';
-
-    const riddleLbBtn = document.querySelector('.lb-tab-btn[data-mode="guesses"]');
-    if (riddleLbBtn) riddleLbBtn.click();
   }
 }
 
@@ -102,7 +95,6 @@ async function bootstrapApp() {
   gameEls.submitBtn.disabled = true;
 
   initGameEvents();
-  initStoriesEvents();
   initLeaderboardEvents();
   initAuthEvents();
   initProfileEvents();
@@ -128,8 +120,6 @@ async function bootstrapApp() {
     gameEls.submitBtn.disabled = false;
     if (!systemConfig.maintenance && state.registered) gameEls.answerInput.focus();
   }
-
-  await initDailyStoryModule();
 
   renderProfile();
   await syncPlayerToLive();
