@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>πsmeno – Denní hádanka</title>
+  <title>πsmeno & Černé historky</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='44' fill='%2338bdf8'%3E%CF%80%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/profile-archive.css">
   <link rel="stylesheet" href="css/admin-modals-nav.css">
   <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/dark-stories.css">
 </head>
 <body>
 
@@ -32,15 +33,23 @@
     </svg>
   </button>
 
-  <!-- HLAVIČKA S DATEM, DNEM V TÝDNU A OBŘÍM LOGEM π / 3,14 -->
+  <!-- HLAVIČKA S PŘEPÍNAČEM REŽIMŮ, DATEM A LOGEM -->
   <header class="app-header">
+    <div class="mode-switcher-pill" role="tablist" aria-label="Přepínač herního režimu">
+      <button type="button" class="mode-switch-btn active" data-app-mode="riddles">πsmeno</button>
+      <button type="button" class="mode-switch-btn" data-app-mode="stories">🪓 Černé historky</button>
+    </div>
+
     <div class="today-date-pill" id="todayFullDateDisplay">Pondělí · 7. prosince 2026</div>
+
     <h1 class="logo">
       <span class="pi-morph-wrap" aria-label="pí">
         <span class="pi-symbol" id="logoPiSymbol">π</span>
         <span class="pi-number" id="logoPiNumber">3,14</span>
       </span><span class="rest">smeno</span>
     </h1>
+    <h1 class="stories-blood-title">Černé historky</h1>
+
     <div class="subtitle" id="headerSubtitle">Hádanky a matematické chytáky</div>
   </header>
 
@@ -52,9 +61,10 @@
       <p class="maint-desc">Naše mozkové závity si dávají krátkou pauzu a ladí nové chytáky. Zkus to prosím za chvilku znovu!</p>
     </section>
 
-    <!-- ZÁLOŽKA 1: DNEŠNÍ HÁDANKA -->
+    <!-- ZÁLOŽKA 1: HRA (PŘEPÍNÁ MEZI πSMENO A ČERNÉ HISTORKY) -->
     <section id="tab-game" class="tab-panel active">
-      <div class="card game-card">
+      <!-- REŽIM A: KLASICKÉ πSMENO -->
+      <div class="card game-card" id="riddleGameView">
         <div class="difficulty-showcase" id="difficultyBlock" style="display: none;">
           <div class="diff-top-row">
             <span class="diff-title">Obtížnost dnešní výzvy</span>
@@ -105,6 +115,98 @@
 
         <div class="countdown" id="countdownBox" style="display: none;"></div>
       </div>
+
+      <!-- REŽIM B: ČERNÉ HISTORKY SE ZASEKLOU SEKEROU A 60s KAPAJÍCÍ KRVÍ -->
+      <div class="card story-case-card" id="blackStoryView" style="display: none;">
+        <!-- ZASEKLÁ SEKERA NA PRAVÉ HRANĚ SPISU -->
+        <div class="embedded-axe-wrap" aria-hidden="true">
+          <svg class="axe-svg" viewBox="0 0 120 150">
+            <defs>
+              <linearGradient id="axeSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9ca3af"/>
+                <stop offset="55%" stop-color="#4b5563"/>
+                <stop offset="100%" stop-color="#1f2937"/>
+              </linearGradient>
+              <linearGradient id="axeWood" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#451a03"/>
+                <stop offset="50%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#290f02"/>
+              </linearGradient>
+              <linearGradient id="bladeBlood" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#991b1b"/>
+                <stop offset="60%" stop-color="#dc2626"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+            </defs>
+            <!-- Dřevěné topůrko směřující šikmo vzhůru -->
+            <path d="M52,58 L108,4 L117,13 L61,67 Z" fill="url(#axeWood)" stroke="#1c0a00" stroke-width="1.5"/>
+            <!-- Ocelová hlava sekery zaseklá do pravého okraje karty -->
+            <path d="M46,44 L66,64 L44,104 C28,94 20,76 24,56 Z" fill="url(#axeSteel)" stroke="#111827" stroke-width="1.5"/>
+            <!-- Zakrvácené ostří -->
+            <path d="M44,104 C28,94 20,76 24,56 L32,60 C29,75 35,88 47,97 Z" fill="url(#bladeBlood)"/>
+            <!-- Pramínek krve stékající ke špičce ostří -->
+            <path d="M43,96 C46,100 47,104 45,107 C43,104 41,100 43,96 Z" fill="#dc2626"/>
+          </svg>
+        </div>
+
+        <!-- OBŘÍ KAPKA KRVE (TVOŘÍ SE 60 SEKUND A UKÁPNE) -->
+        <div class="giant-blood-drop-anchor" aria-hidden="true">
+          <div class="giant-blood-drop"></div>
+          <div class="blood-splat-bottom"></div>
+        </div>
+
+        <div class="case-file-header">
+          <div>
+            <span class="case-stamp" id="storyCaseStamp">NEVYŘEŠENO</span>
+            <h2 class="section-title" id="storyCaseTitle" style="margin-top: 8px; color: #fecaca;">Načítám spis...</h2>
+          </div>
+        </div>
+
+        <div class="story-prompt-box" id="storyPromptText">Otevírám zapečetěnou složku dnešního případu...</div>
+
+        <!-- TEMNÁ ILUSTRACE POD TEXTEM -->
+        <div class="story-illustration-frame">
+          <img id="storyIllustrationImg" class="story-illustration-img" alt="Ilustrace místa činu" style="display: none;">
+          <div class="story-illustration-vignette"></div>
+        </div>
+
+        <!-- UKAZATEL ODHALENÝCH STOP (0/4) A TLAČÍTKO NÁPOVĚDY -->
+        <div class="clues-and-hints-bar">
+          <div class="clues-progress-wrap">
+            <span id="storyClueCountText">Odhalené stopy: 0 / 4</span>
+            <div class="clue-dots" id="storyClueDots"></div>
+          </div>
+          <button type="button" class="btn-story-hint" id="requestStoryHintBtn">🔍 Nápověda (0 / 4)</button>
+        </div>
+
+        <!-- SEZNAM ODHALENÝCH NÁPOVĚD -->
+        <div class="revealed-hints-box" id="storyRevealedHints" style="display: none;"></div>
+
+        <!-- VÝHERNÍ PANEL PO UZAVŘENÍ PŘÍPADU -->
+        <div class="win-summary-box" id="storySolvedBox" style="display: none; margin-bottom: 16px;">
+          <div class="win-answer-banner">
+            <span class="win-ans-lbl">Skutečné rozuzlení</span>
+            <strong class="win-ans-val" id="storySolvedStatsLine">—</strong>
+          </div>
+          <div class="win-summary-exp" id="storySecretTruthText"></div>
+        </div>
+
+        <!-- PŘEPÍNAČ: OTÁZKA ANO/NE VS. FINÁLNÍ ŘEŠENÍ -->
+        <div class="story-input-tabs">
+          <button type="button" class="story-mode-tab active" id="storyTabQuestion">Otázka (Ano / Ne)</button>
+          <button type="button" class="story-mode-tab" id="storyTabSolve">Mám řešení!</button>
+        </div>
+
+        <div class="answer-row">
+          <input type="text" id="storyInput" placeholder="Zeptej se vypravěče (otázka Ano / Ne)..." autocomplete="off">
+          <button class="btn-primary" id="storySubmitBtn">Vyslechnout</button>
+        </div>
+
+        <div class="revealed-hint-item" id="storyFeedbackBox" style="display: none; margin-top: 12px;"></div>
+
+        <!-- VÝSLECHOVÝ LOG -->
+        <div class="interrogation-log" id="storyInterrogationLog"></div>
+      </div>
     </section>
 
     <!-- ZÁLOŽKA 2: LIVE ŽEBŘÍČEK -->
@@ -120,8 +222,9 @@
           </div>
 
           <div class="lb-tabs">
-            <button class="lb-tab-btn active" data-mode="guesses">Nejméně tipů dnes</button>
-            <button class="lb-tab-btn" data-mode="streak">Nejdelší vítězná šňůra</button>
+            <button class="lb-tab-btn active" data-mode="guesses">Nejméně tipů</button>
+            <button class="lb-tab-btn" data-mode="streak">Nejdelší šňůra</button>
+            <button class="lb-tab-btn" data-mode="stories">🪓 Černé historky</button>
           </div>
         </div>
 
@@ -248,6 +351,23 @@
     </section>
   </main>
 
+  <!-- POTVRZOVACÍ MODÁL PRO OTEVŘENÍ NÁPOVĚDY V ČERNÝCH HISTORKÁCH -->
+  <div class="modal-backdrop" id="hintConfirmModal" style="display: none;">
+    <div class="modal-card" style="border-color: rgba(239, 68, 68, 0.55);">
+      <div class="modal-head">
+        <h3 style="color: #fca5a5;">🔍 Odemknout nápovědu <span id="hintConfirmNumber">1 / 4</span></h3>
+        <button class="modal-close" id="hintConfirmCancelBtn" aria-label="Zavřít">×</button>
+      </div>
+      <p style="font-size: 0.9rem; color: #d1d5db; line-height: 1.55; margin-top: 0;">
+        Použití nápovědy nemá žádnou bodovou penalizaci, ale v žebříčku Černých historek se hráči řadí <strong>nejprve podle počtu použitých nápověd</strong> a až poté podle počtu otázek.
+      </p>
+      <label class="admin-label" for="hintConfirmInput">Pro odemčení napiš slovo <strong>potvrzuji</strong>:</label>
+      <input type="text" id="hintConfirmInput" placeholder="potvrzuji" autocomplete="off" style="margin-bottom: 12px;">
+      <div class="admin-err" id="hintConfirmErr" style="display: none; margin-bottom: 10px;">Musíš napsat přesně slovo „potvrzuji“.</div>
+      <button type="button" class="btn-primary btn-full" id="hintConfirmSubmitBtn">Odemknout nápovědu</button>
+    </div>
+  </div>
+
   <!-- PŘIHLAŠOVACÍ A REGISTRAČNÍ MODÁL -->
   <div class="modal-backdrop" id="welcomeAuthModal" style="display: none;">
     <div class="modal-card">
@@ -330,7 +450,7 @@
           <line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
       </span>
-      <span class="nav-text">Hádanka</span>
+      <span class="nav-text" id="navFirstTabText">Hádanka</span>
     </button>
 
     <button class="nav-btn" data-tab="tab-leaderboard">
@@ -370,12 +490,14 @@
   <script src="js/api-config.js"></script>
   <script src="js/api-players.js"></script>
   <script src="js/api-riddles.js"></script>
+  <script src="js/api-stories.js"></script>
   <script src="js/semantics-clusters.js"></script>
   <script src="js/matcher.js"></script>
   <script src="js/comments-sarcasm.js"></script>
   <script src="js/comments-support.js"></script>
   <script src="js/comments-engine.js"></script>
   <script src="js/ui-game.js"></script>
+  <script src="js/ui-stories.js"></script>
   <script src="js/ui-leaderboard.js"></script>
   <script src="js/ui-auth.js"></script>
   <script src="js/ui-profile.js"></script>

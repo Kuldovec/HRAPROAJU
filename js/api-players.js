@@ -27,6 +27,11 @@ async function registerNewPlayer(nick, password) {
   state.todayAttempts = 0;
   state.todayGuesses = [];
   state.todaySolvedAt = null;
+  state.todayStoryDate = '';
+  state.todayStorySolved = false;
+  state.todayStoryHints = 0;
+  state.todayStoryQuestions = 0;
+  state.todayStorySolvedAt = 0;
 
   saveState();
   await syncPlayerToLive();
@@ -73,6 +78,20 @@ async function loginExistingPlayer(nick, password) {
     state.todaySolvedAt = null;
   }
 
+  if (existing.todayStoryDate === todayDateKey) {
+    state.todayStoryDate = todayDateKey;
+    state.todayStorySolved = Boolean(existing.todayStorySolved);
+    state.todayStoryHints = Number(existing.todayStoryHints || 0);
+    state.todayStoryQuestions = Number(existing.todayStoryQuestions || 0);
+    state.todayStorySolvedAt = existing.todayStorySolvedAt || 0;
+  } else {
+    state.todayStoryDate = '';
+    state.todayStorySolved = false;
+    state.todayStoryHints = 0;
+    state.todayStoryQuestions = 0;
+    state.todayStorySolvedAt = 0;
+  }
+
   saveState();
   await syncPlayerToLive();
 }
@@ -113,6 +132,11 @@ async function syncPlayerToLive() {
     todayAttempts: state.todayAttempts,
     todayGuesses: state.todayGuesses,
     todaySolvedAt: state.todaySolvedAt || 0,
+    todayStoryDate: state.todayStoryDate || '',
+    todayStorySolved: Boolean(state.todayStorySolved),
+    todayStoryHints: Number(state.todayStoryHints || 0),
+    todayStoryQuestions: Number(state.todayStoryQuestions || 0),
+    todayStorySolvedAt: state.todayStorySolvedAt || 0,
     updatedAt: Date.now()
   };
 

@@ -1,3 +1,5 @@
+let activeAppMode = 'riddles'; // 'riddles' | 'stories'
+
 function renderHeaderFullDate() {
   const el = document.getElementById('todayFullDateDisplay');
   if (!el) return;
@@ -38,7 +40,46 @@ function startLogoPiAnimation() {
   }, 60000);
 }
 
+function switchAppMode(mode) {
+  activeAppMode = mode;
+  document.querySelectorAll('.mode-switch-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.appMode === mode);
+  });
+
+  const subtitleEl = document.getElementById('headerSubtitle');
+  const gameView = document.getElementById('riddleGameView');
+  const storyView = document.getElementById('blackStoryView');
+  const navFirstText = document.getElementById('navFirstTabText');
+
+  if (mode === 'stories') {
+    document.body.classList.add('dark-stories-mode');
+    if (subtitleEl) subtitleEl.textContent = 'Temné detektivní záhady · Ptej se Ano / Ne';
+    if (gameView) gameView.style.display = 'none';
+    if (storyView) storyView.style.display = 'block';
+    if (navFirstText) navFirstText.textContent = 'Případ';
+
+    // Automaticky přepneme záložku žebříčku na Černé historky
+    const storyLbBtn = document.querySelector('.lb-tab-btn[data-mode="stories"]');
+    if (storyLbBtn) storyLbBtn.click();
+  } else {
+    document.body.classList.remove('dark-stories-mode');
+    if (subtitleEl) subtitleEl.textContent = systemConfig.bannerText || 'Hádanky a matematické chytáky';
+    if (gameView) gameView.style.display = 'block';
+    if (storyView) storyView.style.display = 'none';
+    if (navFirstText) navFirstText.textContent = 'Hádanka';
+
+    const riddleLbBtn = document.querySelector('.lb-tab-btn[data-mode="guesses"]');
+    if (riddleLbBtn) riddleLbBtn.click();
+  }
+}
+
 function initNavigationEvents() {
+  document.querySelectorAll('.mode-switch-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchAppMode(btn.dataset.appMode);
+    });
+  });
+
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -61,6 +102,7 @@ async function bootstrapApp() {
   gameEls.submitBtn.disabled = true;
 
   initGameEvents();
+  initStoriesEvents();
   initLeaderboardEvents();
   initAuthEvents();
   initProfileEvents();
@@ -86,6 +128,8 @@ async function bootstrapApp() {
     gameEls.submitBtn.disabled = false;
     if (!systemConfig.maintenance && state.registered) gameEls.answerInput.focus();
   }
+
+  await initDailyStoryModule();
 
   renderProfile();
   await syncPlayerToLive();
