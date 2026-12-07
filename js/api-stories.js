@@ -1,5 +1,14 @@
 let currentDailyStory = null;
 
+const FALLBACK_CZ_STORY = {
+  dateKey: todayDateKey,
+  title: 'Poslední potlesk v lóži',
+  publicPrompt:
+    'Slavný operní dirigent byl nalezen mrtev ve své soukromé lóži těsně po skončení premiéry. Dveře byly zamčené zevnitř, na těle neměl žádné stopy po zápase ani jedu a na stole před ním ležela jen prázdná sklenička a rozbité kapesní hodinky zastavené přesně ve 22:14. Vrah nikdy do lóže nevstoupil. Jak zemřel?',
+  imageUrl: '',
+  totalClues: 4
+};
+
 function getStoryProgressKey(dateKey) {
   const pid = state.playerId || 'guest';
   return `pismeno_story_${pid}_${dateKey}`;
@@ -41,7 +50,7 @@ async function fetchTodayStory() {
     const res = await fetch('/api/generate-story');
     if (res.ok) {
       const data = await res.json();
-      if (data && data.story) {
+      if (data && data.story && data.story.publicPrompt) {
         currentDailyStory = data.story;
         return data.story;
       }
@@ -50,14 +59,7 @@ async function fetchTodayStory() {
     console.warn('Chyba načítání Černé historky:', err);
   }
 
-  // Záložní offline případ pro testování
-  currentDailyStory = {
-    dateKey: todayDateKey,
-    title: 'Poslední zápalka',
-    publicPrompt: 'Uprostřed nehostinné pouště leží mrtvý nahý muž. Kolem něj nejsou žádné stopy po autě ani po jiných lidech, jen v zaťaté pěsti drží zlomenou dřevěnou sirku. Co se mu stalo?',
-    imageUrl: 'https://image.pollinations.ai/prompt/dead%20man%20in%20desert%20holding%20a%20broken%20matchstick,%20dark%20noir%20charcoal%20sketch,%20red%20and%20black%20shadows,%20no%20text?width=800&height=450&nologo=true',
-    totalClues: 4
-  };
+  currentDailyStory = { ...FALLBACK_CZ_STORY, dateKey: todayDateKey };
   return currentDailyStory;
 }
 
