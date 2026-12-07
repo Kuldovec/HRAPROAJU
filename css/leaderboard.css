@@ -1,49 +1,52 @@
-/* LIVE ŽEBŘÍČEK VE STYLU PRVNÍ KARTY */
+/* LIVE ŽEBŘÍČEK HRÁČŮ + TŘPYTIVÝ PLAMEN ŠŇŮRY */
 .lb-showcase-card {
-  padding: 18px 16px;
+  background: linear-gradient(165deg, rgba(16, 24, 39, 0.98) 0%, rgba(10, 15, 28, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
 }
 
 .lb-banner-box {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 46, 0.75));
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 18px;
-  padding: 14px 14px 12px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(30, 41, 59, 0.65));
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 16px;
+  padding: 14px;
   margin-bottom: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .lb-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
+  align-items: center;
   gap: 10px;
+  margin-bottom: 12px;
 }
 
 .section-title {
-  margin: 0 0 3px 0;
-  font-size: 1.2rem;
+  margin: 0;
+  font-size: 1.15rem;
   font-weight: 800;
-  letter-spacing: -0.2px;
+  color: var(--text);
 }
 
 .lb-sub {
-  font-size: 0.8rem;
-  color: #94a3b8;
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
 }
 
 .live-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  padding: 4px 10px;
-  border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.8px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .live-dot {
@@ -51,105 +54,166 @@
   height: 7px;
   border-radius: 50%;
   background: #10b981;
-  animation: pulse 1.6s infinite;
+  box-shadow: 0 0 8px #10b981;
+  animation: livePulse 1.6s infinite;
 }
 
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* 3 ZÁLOŽKY ŽEBŘÍČKU PĚKNĚ V JEDNOM ŘÁDKU */
 .lb-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  background: rgba(8, 12, 20, 0.75);
-  padding: 5px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .lb-tab-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 9px 8px;
+  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--muted);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
+  padding: 9px 6px;
+  border-radius: 11px;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: all 0.2s ease;
 }
 
 .lb-tab-btn.active {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(2, 132, 199, 0.25));
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #bae6fd;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
 }
 
 .leaderboard-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .empty-lb {
   text-align: center;
+  padding: 20px 12px;
+  font-size: 0.9rem;
   color: var(--muted);
-  padding: 24px 12px;
-  font-size: 0.92rem;
 }
 
 .lb-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(8, 12, 20, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 13px 15px;
-  font-size: 0.95rem;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.lb-row.me {
-  border-color: rgba(56, 189, 248, 0.55);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.9));
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+  padding: 11px 14px;
+  transition: transform 0.15s ease;
 }
 
 .lb-row.top-1 {
-  border-color: rgba(250, 204, 21, 0.45);
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(8, 12, 20, 0.85));
+  border-color: rgba(250, 204, 21, 0.52);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.12), rgba(8, 12, 20, 0.94));
 }
 
-.lb-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.lb-row.top-2 {
+  border-color: rgba(203, 213, 225, 0.42);
+  background: linear-gradient(135deg, rgba(203, 213, 225, 0.09), rgba(8, 12, 20, 0.94));
+}
+
+.lb-row.top-3 {
+  border-color: rgba(217, 119, 6, 0.45);
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), rgba(8, 12, 20, 0.94));
+}
+
+/* ZVÝRAZNĚNÍ TVÉHO ŘÁDKU RÁMEČKEM BEZ TEXTU "TY" */
+.lb-row.me {
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
 }
 
 .lb-rank {
+  width: 28px;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--muted);
-  min-width: 30px;
   text-align: center;
-  font-size: 1.12rem;
+  flex-shrink: 0;
 }
 
 .lb-name {
+  flex: 1;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.lb-pill-val {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 0.84rem;
+.lb-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.lb-score strong {
   font-weight: 800;
-  color: var(--accent-soft);
+  color: #ffffff;
 }
 
-.lb-row.top-1 .lb-pill-val {
-  border-color: rgba(250, 204, 21, 0.4);
-  color: #fde047;
+/* PILULKA ŠŇŮRY S TŘPYTIVÝM PLAMENEM */
+.lb-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lb-sparkle-flame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.85)) drop-shadow(0 0 12px rgba(239, 68, 68, 0.6));
+  animation: flameTwinkle 1.8s ease-in-out infinite;
+}
+
+.lb-sparkle-flame::after {
+  content: '✦';
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  font-size: 0.55rem;
+  color: #fef08a;
+  text-shadow: 0 0 6px #fde047;
+  animation: starGlint 1.8s ease-in-out infinite;
+}
+
+@keyframes flameTwinkle {
+  0%, 100% {
+    transform: scale(1) rotate(-2deg);
+    filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.85)) drop-shadow(0 0 12px rgba(239, 68, 68, 0.55));
+  }
+  50% {
+    transform: scale(1.16) rotate(3deg);
+    filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 16px rgba(249, 115, 22, 0.85));
+  }
+}
+
+@keyframes starGlint {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.25) rotate(25deg); }
 }

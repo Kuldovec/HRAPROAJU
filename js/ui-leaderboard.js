@@ -10,9 +10,6 @@ function renderLeaderboard() {
 
   let sorted = [];
   if (currentLbMode === 'stories') {
-    // 1. Primárně podle počtu použitých nápověd (0 nápověd je nejvýše)
-    // 2. Sekundárně podle počtu položených otázek
-    // 3. Při shodě podle času vyřešení
     sorted = allPlayersCache
       .filter(p => p.todayStoryDate === todayDateKey && p.todayStorySolved && p.todayStoryQuestions > 0)
       .sort((a, b) =>
@@ -57,17 +54,17 @@ function renderLeaderboard() {
       scoreHtml = `<strong>${h} ${hLbl}</strong><small>${q} ${qLbl}</small>`;
     } else if (currentLbMode === 'guesses') {
       const lbl = p.todayAttempts === 1 ? 'tip' : (p.todayAttempts < 5 ? 'tipy' : 'tipů');
-      scoreHtml = `<strong>${p.todayAttempts} ${lbl}</strong><small>šňůra ${p.streak || 0} 🔥</small>`;
+      scoreHtml = `<strong>${p.todayAttempts} ${lbl}</strong><span class="lb-sparkle-flame">🔥</span>`;
     } else {
       const dLbl = p.streak === 1 ? 'den' : (p.streak < 5 ? 'dny' : 'dnů');
-      scoreHtml = `<strong>${p.streak} ${dLbl} 🔥</strong><small>celkem ${p.solvedCount || 0}×</small>`;
+      scoreHtml = `<div class="lb-streak-pill"><strong>${p.streak} ${dLbl}</strong><span class="lb-sparkle-flame">🔥</span></div>`;
     }
 
     const row = document.createElement('div');
     row.className = `lb-row ${topClass} ${p.isMe ? 'me' : ''}`;
     row.innerHTML = `
       <div class="lb-rank">${rankBadge}</div>
-      <div class="lb-name">${escapeHtml(p.name)}${p.isMe ? '<span class="me-tag">TY</span>' : ''}</div>
+      <div class="lb-name">${escapeHtml(p.name)}</div>
       <div class="lb-score">${scoreHtml}</div>
     `;
     lbEls.leaderboardList.appendChild(row);
