@@ -1,245 +1,631 @@
-/* VÝHERNÍ PANEL + 3D SKLENĚNÉ ANIMOVANÉ SLOUPCE TIPŮ */
+/* VÝHERNÍ PANEL + 8 ŽIVÝCH SMYSLOVÝCH SVĚTŮ PRO HODNOCENÍ TIPŮ */
 .win-summary-box {
-  margin-top: 20px;
-  background: linear-gradient(155deg, rgba(6, 78, 59, 0.32), rgba(15, 23, 42, 0.92));
-  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.25));
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
   border-radius: 18px;
   padding: 16px;
-  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.22);
+  margin-top: 16px;
+  box-shadow: 0 12px 30px rgba(6, 78, 59, 0.28);
 }
 
 .win-answer-banner {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: rgba(6, 10, 18, 0.65);
+  border: 1px solid rgba(52, 211, 153, 0.28);
   border-radius: 12px;
   padding: 10px 14px;
   margin-bottom: 12px;
 }
 
-.win-ans-lbl { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #6ee7b7; }
-.win-ans-val { font-size: 1.05rem; font-weight: 800; color: #ecfdf5; }
+.win-ans-lbl {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #6ee7b7;
+}
 
-.win-metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.win-metric { background: rgba(8, 12, 20, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 9px 6px; text-align: center; }
-.win-metric.highlight { border-color: rgba(52, 211, 153, 0.4); background: rgba(16, 185, 129, 0.1); }
-.wm-val { display: block; font-size: 1.12rem; font-weight: 800; color: #a7f3d0; }
-.wm-lbl { display: block; font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
-.win-summary-exp { font-size: 0.92rem; line-height: 1.55; color: #d1fae5; padding-top: 10px; border-top: 1px solid rgba(16, 185, 129, 0.2); }
+.win-ans-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+}
 
-.history-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-.history-header-row { margin-bottom: 12px; }
-.history-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); font-weight: 700; }
-.history-list { display: flex; flex-direction: column; gap: 9px; }
+.win-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
 
-/* HUSTÝ 3D SKLENĚNÝ SLOUPEC PRO KAŽDÝ TIP */
+.win-metric {
+  background: rgba(6, 10, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+}
+
+.win-metric.highlight {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.wm-val {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.wm-lbl {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.win-summary-exp {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #d1fae5;
+}
+
+.countdown {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.86rem;
+  color: #94a3b8;
+}
+
+.countdown strong {
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* HISTORIE TIPŮ – NADPIS */
+.history-wrap {
+  margin-top: 20px;
+}
+
+.history-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.history-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ZÁKLADNÍ KONTEJNER ŘÁDKU */
 .history-item {
   position: relative;
   overflow: hidden;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(7, 11, 20, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 15px;
-  padding: 11px 14px;
-  font-size: 0.94rem;
+  justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: rgba(7, 11, 20, 0.95);
+  border: 1.5px solid rgba(148, 163, 184, 0.2);
+  border-radius: 15px;
+  padding: 11px 13px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
 }
 
-.history-item:hover {
-  transform: translateY(-1px);
+/* HORNÍ SKLENĚNÝ ODLESK */
+.history-item::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 52% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 3;
 }
 
-/* BAREVNÉ RÁMEČKY SLOU提高 PODLE TEPLOTY */
-.history-item.st-ice       { border-color: rgba(59, 130, 246, 0.35); }
-.history-item.st-snowflake { border-color: rgba(96, 165, 250, 0.38); }
-.history-item.st-water     { border-color: rgba(56, 189, 248, 0.42); }
-.history-item.st-sunlet    { border-color: rgba(250, 204, 21, 0.42); }
-.history-item.st-sun       { border-color: rgba(251, 191, 36, 0.48); }
-.history-item.st-fire      { border-color: rgba(251, 146, 60, 0.55); box-shadow: 0 4px 18px rgba(249, 115, 22, 0.16); }
-.history-item.st-volcano   { border-color: rgba(248, 113, 113, 0.65); box-shadow: 0 4px 20px rgba(239, 68, 68, 0.22); }
-.history-item.st-win       { border-color: rgba(52, 211, 153, 0.72); box-shadow: 0 4px 22px rgba(16, 185, 129, 0.26); }
+/* =========================================================
+   RÁMEČKY A FYZIKA PRO VŠECH 8 STUPŇŮ
+   ========================================================= */
+
+/* 1. 🧊 LED – ZMRZLÝ KRUNÝŘ S NÁMRAZOU */
+.history-item.st-ice {
+  border-color: rgba(186, 230, 253, 0.55);
+  box-shadow: inset 0 0 18px rgba(186, 230, 253, 0.22), 0 0 12px rgba(56, 189, 248, 0.14);
+}
+.history-item.st-ice.latest-guess {
+  animation: iceCrackSnap 0.45s ease-out;
+}
+
+/* 2. ❄️ SNĚHOVÁ VLOČKA – VÍŘÍCÍ VÁNICE */
+.history-item.st-snowflake {
+  border-color: rgba(125, 211, 252, 0.48);
+  box-shadow: inset 0 0 14px rgba(125, 211, 252, 0.16);
+}
+
+/* 3. 💧 KAPKA VODY – TÁNÍ A HLUBINA */
+.history-item.st-water {
+  border-color: rgba(14, 165, 233, 0.52);
+  box-shadow: inset 0 -6px 16px rgba(6, 182, 212, 0.18);
+}
+
+/* 4. 🌤️ SLUNCE ZA MRAKEM – PRVNÍ PAPRSKY */
+.history-item.st-sunlet {
+  border-color: rgba(250, 204, 21, 0.44);
+  box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.12);
+}
+
+/* 5. ☀️ SLUNCE – PLNÝ ŽÁR DNE */
+.history-item.st-sun {
+  border-color: rgba(245, 158, 11, 0.62);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.18), inset 0 0 16px rgba(251, 191, 36, 0.18);
+}
+
+/* 6. 🔥 OHEŇ – ŽIVÉ PLAMENY */
+.history-item.st-fire {
+  border-color: rgba(249, 115, 22, 0.72);
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.26), inset 0 0 16px rgba(234, 88, 12, 0.22);
+}
+
+/* 7. 🌋 SOPKA – TĚSNĚ PŘED VÝBUCHEM */
+.history-item.st-volcano {
+  border-color: rgba(239, 68, 68, 0.88);
+  animation: volcanoFramePulse 1.8s ease-in-out infinite;
+}
+.history-item.st-volcano.latest-guess {
+  animation: volcanoTremor 0.5s ease-in-out, volcanoFramePulse 1.8s ease-in-out infinite 0.5s;
+}
+
+/* 8. 🎉 VÝHRA – ZLATÝ TRIUMF */
+.history-item.st-win {
+  border-color: rgba(52, 211, 153, 0.9);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.38), inset 0 0 18px rgba(250, 204, 21, 0.2);
+}
 
 .history-item.latest-guess {
-  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.7), 0 8px 22px rgba(56, 189, 248, 0.2);
+  animation: latestPopIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* PROGRESNÍ VÝPLŇ SLOUPCE S LESKLÝM ODLESKEM */
+@keyframes latestPopIn {
+  0%   { transform: scale(0.96); filter: brightness(1.35); }
+  65%  { transform: scale(1.015); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes iceCrackSnap {
+  0%   { transform: scale(0.97); filter: brightness(1.6) contrast(1.2); }
+  30%  { transform: translateX(-2px); }
+  60%  { transform: translateX(2px); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes volcanoTremor {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-3px) rotate(-0.4deg); }
+  40%      { transform: translateX(3px) rotate(0.4deg); }
+  60%      { transform: translateX(-2px); }
+  80%      { transform: translateX(2px); }
+}
+
+@keyframes volcanoFramePulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.32), inset 0 0 14px rgba(220, 38, 38, 0.22); }
+  50%      { box-shadow: 0 0 26px rgba(249, 115, 22, 0.62), inset 0 0 24px rgba(239, 68, 68, 0.38); }
+}
+
+/* =========================================================
+   BAREVNÁ VÝPLŇ A TVAR KONCE PODLE SKUPENSTVÍ
+   ========================================================= */
 .history-bar-bg {
   position: absolute;
-  left: 0;
   top: 0;
+  left: 0;
   bottom: 0;
-  border-radius: 15px 6px 6px 15px;
-  pointer-events: none;
-  overflow: hidden;
-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
 }
 
-.history-bar-bg::after {
+/* 1. LED: Ostrý krystalický hrot + krystalická mřížka uvnitř */
+.history-bar-bg.ice {
+  background:
+    repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, transparent 1px, transparent 14px),
+    linear-gradient(90deg, rgba(8, 47, 73, 0.85) 0%, rgba(125, 211, 252, 0.55) 85%, rgba(224, 242, 254, 0.78) 100%);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 32%, calc(100% - 5px) 65%, 100% 100%, 0 100%);
+}
+.history-bar-bg.ice::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 6px;
+  background: linear-gradient(180deg, #ffffff, #bae6fd, #ffffff);
+  box-shadow: 0 0 12px #e0f2fe;
+}
+
+/* 2. SNĚHOVÁ VLOČKA: Ostrý krystalický konec + jemný stříbrný gradient */
+.history-bar-bg.snowflake {
+  background: linear-gradient(90deg, rgba(12, 74, 110, 0.78) 0%, rgba(56, 189, 248, 0.52) 70%, rgba(186, 230, 253, 0.65) 100%);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+}
+.history-bar-bg.snowflake::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 3px;
+  background: rgba(224, 242, 254, 0.85);
+  box-shadow: 0 0 10px #7dd3fc;
+}
+
+/* 3. VODA: Zvlněná vodní hladina na konci výplně */
+.history-bar-bg.water {
+  background: linear-gradient(90deg, rgba(3, 105, 161, 0.85) 0%, rgba(2, 132, 199, 0.68) 65%, rgba(34, 211, 238, 0.62) 100%);
+  border-radius: 14px 18px 18px 14px;
+}
+.history-bar-bg.water::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  bottom: -4px;
+  width: 8px;
+  background: rgba(103, 232, 249, 0.75);
+  border-radius: 45% 55% 40% 60%;
+  box-shadow: 0 0 12px #22d3ee;
+  animation: waterWaveEdge 2.4s ease-in-out infinite;
+}
+
+@keyframes waterWaveEdge {
+  0%, 100% { transform: scaleX(0.85) skewY(-4deg); }
+  50%      { transform: scaleX(1.25) skewY(4deg); }
+}
+
+/* 4. SLUNCE ZA MRAKEM: Měkký mlžný přechod */
+.history-bar-bg.sunlet {
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.68) 0%, rgba(161, 98, 7, 0.55) 60%, rgba(250, 204, 21, 0.52) 100%);
+  border-radius: 14px;
+}
+.history-bar-bg.sunlet::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 0;
+  bottom: 2px;
+  width: 3px;
+  background: rgba(254, 240, 138, 0.75);
+  box-shadow: 0 0 12px #fde047;
+}
+
+/* 5. SLUNCE: Teplá zlatá aura */
+.history-bar-bg.sun {
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.78) 0%, rgba(245, 158, 11, 0.68) 65%, rgba(253, 224, 71, 0.68) 100%);
+  border-radius: 14px;
+}
+.history-bar-bg.sun::after {
   content: '';
   position: absolute;
   top: 0;
-  left: 0;
   right: 0;
-  height: 45%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
+  bottom: 0;
+  width: 5px;
+  background: #fef08a;
+  box-shadow: 0 0 16px #facc15, 0 0 26px #f59e0b;
+  animation: sunPulseEdge 2s ease-in-out infinite;
 }
 
-.history-bar-bg.ice       { background: linear-gradient(90deg, rgba(29, 78, 216, 0.42), rgba(59, 130, 246, 0.28)); border-right: 2px solid rgba(96, 165, 250, 0.55); }
-.history-bar-bg.snowflake { background: linear-gradient(90deg, rgba(37, 99, 235, 0.42), rgba(147, 197, 253, 0.28)); border-right: 2px solid rgba(147, 197, 253, 0.6); }
-.history-bar-bg.water     { background: linear-gradient(90deg, rgba(2, 132, 199, 0.45), rgba(56, 189, 248, 0.3)); border-right: 2px solid rgba(56, 189, 248, 0.65); }
-.history-bar-bg.sunlet    { background: linear-gradient(90deg, rgba(202, 138, 4, 0.42), rgba(250, 204, 21, 0.28)); border-right: 2px solid rgba(250, 204, 21, 0.65); }
-.history-bar-bg.sun       { background: linear-gradient(90deg, rgba(217, 119, 6, 0.46), rgba(251, 191, 36, 0.32)); border-right: 2px solid rgba(251, 191, 36, 0.72); }
-.history-bar-bg.fire      { background: linear-gradient(90deg, rgba(234, 88, 12, 0.5), rgba(251, 146, 60, 0.34)); border-right: 2px solid rgba(251, 146, 60, 0.78); }
-.history-bar-bg.volcano   { background: linear-gradient(90deg, rgba(220, 38, 38, 0.54), rgba(248, 113, 113, 0.36)); border-right: 2px solid rgba(248, 113, 113, 0.85); }
-.history-bar-bg.win       { background: linear-gradient(90deg, rgba(5, 150, 105, 0.56), rgba(52, 211, 153, 0.36)); border-right: 2px solid #34d399; }
+@keyframes sunPulseEdge {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
 
-/* POHYBLIVÉ ČÁSTICE UVNITŘ SLOUPCE (KRY LEDU, VLOČKY, VLNKY, JISKRY) */
+/* 6. OHEŇ: Neklidný plamen na konci výplně */
+.history-bar-bg.fire {
+  background: linear-gradient(90deg, rgba(154, 52, 18, 0.88) 0%, rgba(234, 88, 12, 0.76) 62%, rgba(251, 146, 60, 0.84) 100%);
+  border-radius: 14px 10px 10px 14px;
+}
+.history-bar-bg.fire::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, #fef08a, #fb923c, #ef4444);
+  box-shadow: 0 0 14px #fb923c, 0 0 24px #ea580c;
+  animation: fireFlickerEdge 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes fireFlickerEdge {
+  0%   { transform: scaleX(0.9); opacity: 0.85; }
+  100% { transform: scaleX(1.35); opacity: 1; }
+}
+
+/* 7. SOPKA: Čedičové lávové praskliny + rozžhavený hrot + žhavý přeběh */
+.history-bar-bg.volcano {
+  background:
+    repeating-linear-gradient(65deg, rgba(254, 240, 138, 0.14) 0px, rgba(254, 240, 138, 0.14) 2px, transparent 2px, transparent 22px),
+    linear-gradient(90deg, rgba(69, 10, 10, 0.96) 0%, rgba(185, 28, 28, 0.88) 52%, rgba(234, 88, 12, 0.9) 88%, rgba(254, 240, 138, 0.95) 100%);
+  overflow: hidden;
+}
+.history-bar-bg.volcano::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  background: #ffffff;
+  box-shadow: 0 0 16px #fef08a, 0 0 28px #ef4444;
+}
+
+/* 8. VÝHRA: Smaragdovo-zlatý gradient */
+.history-bar-bg.win {
+  background: linear-gradient(90deg, rgba(6, 95, 70, 0.94) 0%, rgba(16, 185, 129, 0.85) 68%, rgba(250, 204, 21, 0.78) 100%);
+  overflow: hidden;
+}
+.history-bar-bg.win::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px;
+  background: #fef9c3;
+  box-shadow: 0 0 16px #fde047, 0 0 24px #34d399;
+}
+
+/* SVĚTELNÝ PŘEBĚH PŘES LÁVU (95 %) A VÝHRU (100 %) */
+.history-bar-bg.volcano::before,
+.history-bar-bg.win::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: skewX(-22deg);
+  animation: lavaShimmer 2.8s infinite;
+}
+
+@keyframes lavaShimmer {
+  0%   { left: -45%; }
+  45%, 100% { left: 135%; }
+}
+
+/* =========================================================
+   ŽIVÉ ČÁSTICE UVNITŘ ŘÁDKU PRO KAŽDÝ STUPEŇ
+   ========================================================= */
 .row-fx-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 2;
   overflow: hidden;
-  z-index: 0;
 }
 
-.row-fx-item {
+/* 🧊 Ledové krystaly a mrazivý záblesk */
+.r-ice-crystal {
   position: absolute;
-  user-select: none;
-}
-
-/* Plující kusy ledu v řádku */
-.row-fx-item.r-ice {
-  font-size: 0.95rem;
-  opacity: 0.36;
-  top: 22%;
-  animation: rowIceFloat 8s linear infinite;
-}
-.row-fx-item.r-ice:nth-child(2) { top: 48%; font-size: 0.78rem; animation-duration: 11s; animation-delay: -3.5s; }
-
-@keyframes rowIceFloat {
-  0%   { transform: translateX(-25px) rotate(-10deg); opacity: 0; }
-  20%  { opacity: 0.38; }
-  80%  { opacity: 0.38; }
-  100% { transform: translateX(340px) rotate(12deg); opacity: 0; }
-}
-
-/* Padající vločky v řádku */
-.row-fx-item.r-snow {
   font-size: 0.78rem;
-  opacity: 0.42;
+  opacity: 0.45;
+  filter: drop-shadow(0 0 6px #bae6fd);
+  animation: iceCrystalPulse 3.6s ease-in-out infinite;
+}
+.r-ice-crystal:nth-child(1) { top: 3px; left: 18%; animation-delay: 0s; }
+.r-ice-crystal:nth-child(2) { bottom: 3px; left: 48%; animation-delay: 1.4s; }
+.r-ice-crystal:nth-child(3) { top: 4px; left: 72%; animation-delay: 2.3s; }
+
+@keyframes iceCrystalPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50%      { opacity: 0.75; transform: scale(1.12); }
+}
+
+/* ❄️ Sněhová vánice – šikmo poletující vločky */
+.r-snow-flake {
+  position: absolute;
   top: -10px;
-  animation: rowSnowDrop 4.2s linear infinite;
+  font-size: 0.72rem;
+  color: #e0f2fe;
+  opacity: 0.75;
+  animation: snowBlizzardDrift 3.4s linear infinite;
 }
-.row-fx-item.r-snow:nth-child(1) { left: 26%; animation-delay: 0s; }
-.row-fx-item.r-snow:nth-child(2) { left: 58%; animation-delay: -2.1s; font-size: 0.68rem; }
+.r-snow-flake:nth-child(1) { left: 22%; animation-duration: 3.1s; animation-delay: 0s; }
+.r-snow-flake:nth-child(2) { left: 46%; font-size: 0.55rem; animation-duration: 4.2s; animation-delay: 1.1s; }
+.r-snow-flake:nth-child(3) { left: 68%; animation-duration: 2.8s; animation-delay: 0.6s; }
+.r-snow-flake:nth-child(4) { left: 82%; font-size: 0.6rem; animation-duration: 3.8s; animation-delay: 1.9s; }
 
-@keyframes rowSnowDrop {
-  0%   { transform: translateY(-6px) rotate(0deg); opacity: 0; }
-  25%  { opacity: 0.45; }
-  80%  { opacity: 0.45; }
-  100% { transform: translateY(52px) translateX(10px) rotate(140deg); opacity: 0; }
-}
-
-/* Vodní vlnka v řádku */
-.row-fx-item.r-water {
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.22) 50%, transparent 100%);
-  animation: rowWaterSweep 3.2s ease-in-out infinite;
+@keyframes snowBlizzardDrift {
+  0%   { transform: translate(0, -4px) rotate(0deg); opacity: 0; }
+  20%  { opacity: 0.85; }
+  100% { transform: translate(-26px, 46px) rotate(160deg); opacity: 0; }
 }
 
-@keyframes rowWaterSweep {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+/* 💧 Stoupající vodní bublinky */
+.r-water-bubble {
+  position: absolute;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(186, 230, 253, 0.8);
+  background: rgba(103, 232, 249, 0.25);
+  animation: waterBubbleRise 2.9s ease-in infinite;
+}
+.r-water-bubble:nth-child(1) { left: 26%; animation-delay: 0s; }
+.r-water-bubble:nth-child(2) { left: 52%; width: 4px; height: 4px; animation-delay: 1.1s; }
+.r-water-bubble:nth-child(3) { left: 74%; animation-delay: 2s; }
+
+@keyframes waterBubbleRise {
+  0%   { transform: translateY(0) scale(0.7); opacity: 0; }
+  30%  { opacity: 0.85; }
+  100% { transform: translateY(-42px) translateX(6px) scale(1.2); opacity: 0; }
 }
 
-/* Sluneční paprsek v řádku */
-.row-fx-item.r-sun {
-  inset: 0;
-  background: linear-gradient(105deg, transparent 25%, rgba(253, 224, 71, 0.22) 50%, transparent 75%);
-  animation: rowWaterSweep 3.8s ease-in-out infinite;
+/* 🌤️ Plující mlžný mrak */
+.r-cloud-mist {
+  position: absolute;
+  top: 2px;
+  left: -30%;
+  width: 55%;
+  height: 90%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.16) 0%, transparent 72%);
+  animation: cloudDriftAcross 7s linear infinite;
 }
 
-/* Ohnivé a lávové jiskry v řádku */
-.row-fx-item.r-spark {
+@keyframes cloudDriftAcross {
+  0%   { left: -45%; }
+  100% { left: 115%; }
+}
+
+/* ☀️ Zlaté sluneční prachové částečky */
+.r-sun-mote {
+  position: absolute;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #fdba74;
-  box-shadow: 0 0 6px #f97316;
+  background: #fef08a;
+  box-shadow: 0 0 8px #facc15;
+  animation: sunMoteFloat 3.2s ease-in-out infinite;
+}
+.r-sun-mote:nth-child(1) { top: 28%; left: 30%; animation-delay: 0s; }
+.r-sun-mote:nth-child(2) { top: 62%; left: 58%; animation-delay: 1.1s; }
+.r-sun-mote:nth-child(3) { top: 36%; left: 78%; animation-delay: 2s; }
+
+@keyframes sunMoteFloat {
+  0%, 100% { transform: translateY(0) scale(0.7); opacity: 0.25; }
+  50%      { transform: translateY(-8px) scale(1.3); opacity: 0.95; }
+}
+
+/* 🔥 & 🌋 Stoupající žhavé jiskry a uhlíky */
+.r-spark {
+  position: absolute;
   bottom: -4px;
-  animation: rowSparkRise 2.1s ease-in infinite;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #fef08a;
+  box-shadow: 0 0 8px #fb923c, 0 0 12px #ef4444;
+  animation: emberRise 2.2s ease-in infinite;
 }
-.row-fx-item.r-spark:nth-child(1) { left: 28%; animation-delay: 0s; }
-.row-fx-item.r-spark:nth-child(2) { left: 52%; animation-delay: -0.7s; }
-.row-fx-item.r-spark:nth-child(3) { left: 74%; animation-delay: -1.4s; }
+.r-spark:nth-child(1) { left: 22%; animation-delay: 0s; }
+.r-spark:nth-child(2) { left: 46%; animation-delay: 0.6s; }
+.r-spark:nth-child(3) { left: 68%; animation-delay: 1.2s; }
+.r-spark:nth-child(4) { left: 84%; animation-delay: 1.7s; }
 
-@keyframes rowSparkRise {
+@keyframes emberRise {
   0%   { transform: translateY(0) scale(1); opacity: 0; }
-  30%  { opacity: 0.9; }
-  100% { transform: translateY(-44px) scale(0.3); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(-42px) translateX(-5px) scale(0.25); opacity: 0; }
 }
 
-.history-left {
+/* =========================================================
+   TEXTY A SKLENĚNÁ PILULKA VPRAVO
+   ========================================================= */
+.history-left,
+.history-right {
   position: relative;
-  z-index: 1;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.history-left {
   min-width: 0;
+  flex: 1;
 }
 
 .history-attempt-badge {
   font-size: 0.72rem;
   font-weight: 800;
-  color: #94a3b8;
-  background: rgba(8, 12, 20, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 2px 7px;
-  border-radius: 7px;
-  white-space: nowrap;
+  color: #cbd5e1;
+  background: rgba(6, 10, 18, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 3px 8px;
+  border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .history-text {
-  color: #f8fafc;
+  font-size: 0.98rem;
   font-weight: 700;
-  letter-spacing: 0.1px;
-  word-break: break-word;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* SKLENĚNÁ PILULKA S PROCENTY A EMOJI */
 .history-right {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(8, 12, 20, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 4px 10px;
+  background: rgba(6, 10, 18, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  white-space: nowrap;
+  padding: 4px 10px;
+  flex-shrink: 0;
 }
 
 .history-pct {
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .history-tag {
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   line-height: 1;
+  display: inline-block;
 }
 
-.countdown { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; font-size: 0.92rem; color: var(--muted); }
-.countdown strong { color: var(--accent-soft); font-variant-numeric: tabular-nums; }
+/* ANIMACE SAMOTNÝCH EMOJI VPRAVO */
+.st-ice .history-tag       { animation: iceShiver 3s ease-in-out infinite; }
+.st-snowflake .history-tag { animation: snowSpinSlow 7s linear infinite; }
+.st-water .history-tag     { animation: waterDropBob 2.2s ease-in-out infinite; }
+.st-sun .history-tag       { animation: sunSpinSlow 10s linear infinite; }
+.st-fire .history-tag      { animation: fireDance 0.9s ease-in-out infinite alternate; }
+.st-volcano .history-tag   { animation: volcanoShake 1.4s ease-in-out infinite; }
+
+@keyframes iceShiver {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  91%           { transform: rotate(-10deg); }
+  94%           { transform: rotate(10deg); }
+  97%           { transform: rotate(-6deg); }
+}
+
+@keyframes snowSpinSlow {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes waterDropBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+
+@keyframes sunSpinSlow {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fireDance {
+  0%   { transform: scale(0.95) rotate(-4deg); }
+  100% { transform: scale(1.14) rotate(4deg); }
+}
+
+@keyframes volcanoShake {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25%      { transform: scale(1.16) rotate(-6deg); }
+  75%      { transform: scale(1.16) rotate(6deg); }
+}

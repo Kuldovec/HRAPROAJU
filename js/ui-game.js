@@ -188,29 +188,46 @@ function buildRowParticlesHtml(status) {
   if (status === 'ice') {
     return `
       <div class="row-fx-layer">
-        <span class="row-fx-item r-ice">🧊</span>
-        <span class="row-fx-item r-ice">🧊</span>
+        <span class="r-ice-crystal">❄️</span>
+        <span class="r-ice-crystal">🧊</span>
+        <span class="r-ice-crystal">❄️</span>
       </div>`;
   }
   if (status === 'snowflake') {
     return `
       <div class="row-fx-layer">
-        <span class="row-fx-item r-snow">❄️</span>
-        <span class="row-fx-item r-snow">❄️</span>
+        <span class="r-snow-flake">❄️</span>
+        <span class="r-snow-flake">❄️</span>
+        <span class="r-snow-flake">❄️</span>
+        <span class="r-snow-flake">❄️</span>
       </div>`;
   }
   if (status === 'water') {
-    return `<div class="row-fx-layer"><div class="row-fx-item r-water"></div></div>`;
+    return `
+      <div class="row-fx-layer">
+        <span class="r-water-bubble"></span>
+        <span class="r-water-bubble"></span>
+        <span class="r-water-bubble"></span>
+      </div>`;
   }
-  if (status === 'sunlet' || status === 'sun' || status === 'win') {
-    return `<div class="row-fx-layer"><div class="row-fx-item r-sun"></div></div>`;
+  if (status === 'sunlet') {
+    return `<div class="row-fx-layer"><div class="r-cloud-mist"></div></div>`;
+  }
+  if (status === 'sun' || status === 'win') {
+    return `
+      <div class="row-fx-layer">
+        <span class="r-sun-mote"></span>
+        <span class="r-sun-mote"></span>
+        <span class="r-sun-mote"></span>
+      </div>`;
   }
   if (status === 'fire' || status === 'volcano') {
     return `
       <div class="row-fx-layer">
-        <span class="row-fx-item r-spark"></span>
-        <span class="row-fx-item r-spark"></span>
-        <span class="row-fx-item r-spark"></span>
+        <span class="r-spark"></span>
+        <span class="r-spark"></span>
+        <span class="r-spark"></span>
+        <span class="r-spark"></span>
       </div>`;
   }
   return '';
