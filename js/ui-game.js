@@ -142,11 +142,8 @@ function evaluateAndUnlockBadges(riddle, attempts) {
 
   const diff = Number(riddle.difficulty || 5);
   if (diff >= 9) {
-    if (isMathRiddle(riddle)) {
-      unlock('hard_math');
-    } else {
-      unlock('hard_riddle');
-    }
+    if (isMathRiddle(riddle)) unlock('hard_math');
+    else unlock('hard_riddle');
   }
 }
 
@@ -165,7 +162,6 @@ function renderGuessHistory() {
     percent: typeof item.percent === 'number' ? item.percent : (STATUS_DEFAULT_PCT[item.status] || 10)
   }));
 
-  // ŘAZENÍ OD NEJVYŠŠÍHO PROCENTA SHODY PO NEJNIŽŠÍ
   const sortedByCloseness = [...enriched].sort((a, b) => b.percent - a.percent || b.attemptNum - a.attemptNum);
 
   sortedByCloseness.forEach((item) => {

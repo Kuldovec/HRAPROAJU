@@ -9,11 +9,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=STIX+Two+Text:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
   
+  <!-- GRANULÁRNÍ CSS MODULY -->
   <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/header-admin.css">
-  <link rel="stylesheet" href="css/game-card.css">
+  <link rel="stylesheet" href="css/header-logo.css">
+  <link rel="stylesheet" href="css/game-difficulty.css">
+  <link rel="stylesheet" href="css/game-riddle.css">
+  <link rel="stylesheet" href="css/game-feedback.css">
+  <link rel="stylesheet" href="css/game-win-history.css">
   <link rel="stylesheet" href="css/leaderboard.css">
-  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/profile-stats.css">
+  <link rel="stylesheet" href="css/profile-archive.css">
+  <link rel="stylesheet" href="css/admin-modals-nav.css">
   <link rel="stylesheet" href="css/navigation.css">
 </head>
 <body>
@@ -26,7 +32,7 @@
     </svg>
   </button>
 
-  <!-- HLAVIČKA S DATEM, DNEM V TÝDNU A OBŘÍM ANIMOVANÝM LOGEM π / 3,14 -->
+  <!-- HLAVIČKA S DATEM, DNEM V TÝDNU A OBŘÍM LOGEM π / 3,14 -->
   <header class="app-header">
     <div class="today-date-pill" id="todayFullDateDisplay">Pondělí · 7. prosince 2026</div>
     <h1 class="logo">
@@ -67,7 +73,7 @@
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
 
-        <!-- VYLEPŠENÝ VÝHERNÍ PANEL PO UHÁDNUTÍ -->
+        <!-- VÝHERNÍ PANEL PO UHÁDNUTÍ -->
         <div class="win-summary-box" id="winSummaryBox" style="display: none;">
           <div class="win-answer-banner">
             <span class="win-ans-lbl">Správná odpověď</span>
@@ -157,10 +163,10 @@
           <div class="badges-grid" id="badgesGrid"></div>
         </div>
 
-        <!-- HISTORIE MINULÝCH HÁDANEK S ŘAZENÍM DLE DATA A OBLÍBENOSTI -->
+        <!-- VZPOMÍNKY (POUZE DNEŠEK A VČEREJŠEK) -->
         <div class="archive-wrap">
           <div class="archive-top-bar">
-            <h3 class="sub-heading" style="margin:0;">Vzpomínky na minulé hádanky</h3>
+            <h3 class="sub-heading" style="margin:0;">Vzpomínky (dnes a včera)</h3>
             <div class="archive-sort-tabs">
               <button type="button" class="archive-sort-btn active" data-sort="date">Podle data</button>
               <button type="button" class="archive-sort-btn" data-sort="stars">Podle ⭐</button>
@@ -357,14 +363,21 @@
     </button>
   </nav>
 
+  <!-- GRANULÁRNÍ JS MODULY -->
   <script src="js/config.js"></script>
   <script src="js/riddles.js"></script>
-  <script src="js/matcher.js"></script>
   <script src="js/state.js"></script>
-  <script src="js/api-firebase.js"></script>
-  <script src="js/roasts.js"></script>
+  <script src="js/api-config.js"></script>
+  <script src="js/api-players.js"></script>
+  <script src="js/api-riddles.js"></script>
+  <script src="js/semantics-clusters.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/comments-sarcasm.js"></script>
+  <script src="js/comments-support.js"></script>
+  <script src="js/comments-engine.js"></script>
   <script src="js/ui-game.js"></script>
   <script src="js/ui-leaderboard.js"></script>
+  <script src="js/ui-auth.js"></script>
   <script src="js/ui-profile.js"></script>
   <script src="js/ui-admin.js"></script>
   <script src="js/main.js"></script>

@@ -1,21 +1,7 @@
 let currentArchiveSort = 'date';
 
 const profileEls = {
-  welcomeAuthModal: document.getElementById('welcomeAuthModal'),
-  authLoginView: document.getElementById('authLoginView'),
-  authRegisterView: document.getElementById('authRegisterView'),
-  showRegisterViewBtn: document.getElementById('showRegisterViewBtn'),
-  showLoginViewBtn: document.getElementById('showLoginViewBtn'),
-  loginNickInput: document.getElementById('loginNickInput'),
-  loginPassInput: document.getElementById('loginPassInput'),
-  loginAuthErr: document.getElementById('loginAuthErr'),
-  loginSubmitBtn: document.getElementById('loginSubmitBtn'),
-  regNickInput: document.getElementById('regNickInput'),
-  regPassInput: document.getElementById('regPassInput'),
-  regAuthErr: document.getElementById('regAuthErr'),
-  regSubmitBtn: document.getElementById('regSubmitBtn'),
   profileNickDisplay: document.getElementById('profileNickDisplay'),
-  logoutPlayerBtn: document.getElementById('logoutPlayerBtn'),
   statStreak: document.getElementById('statStreak'),
   statTodayAttempts: document.getElementById('statTodayAttempts'),
   statAvgGuesses: document.getElementById('statAvgGuesses'),
@@ -27,58 +13,18 @@ const profileEls = {
 };
 
 const BADGE_DEFINITIONS = [
-  {
-    key: 'streak_365',
-    icon: '👑',
-    name: 'Král roku',
-    desc: '365 vyřešených dnů za sebou bez zaváhání'
-  },
-  {
-    key: 'hard_riddle',
-    icon: '🧠',
-    name: 'Velmistr logiky',
-    desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)'
-  },
-  {
-    key: 'hard_math',
-    icon: '📐',
-    name: 'Matematický génius',
-    desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)'
-  },
-  {
-    key: 'first_try',
-    icon: '🎯',
-    name: 'První trefa',
-    desc: 'Uhádnutí dnešní výzvy hned na 1. pokus'
-  },
-  {
-    key: 'streak_7',
-    icon: '🔥',
-    name: 'Nezlomný týden',
-    desc: '7 vyřešených dnů v řadě bez přerušení'
-  },
-  {
-    key: 'speedster',
-    icon: '⚡',
-    name: 'Bleskový postřeh',
-    desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)'
-  }
+  { key: 'streak_365', icon: '👑', name: 'Král roku', desc: '365 vyřešených dnů za sebou bez zaváhání' },
+  { key: 'hard_riddle', icon: '🧠', name: 'Velmistr logiky', desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)' },
+  { key: 'hard_math', icon: '📐', name: 'Matematický génius', desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)' },
+  { key: 'first_try', icon: '🎯', name: 'První trefa', desc: 'Uhádnutí dnešní výzvy hned na 1. pokus' },
+  { key: 'streak_7', icon: '🔥', name: 'Nezlomný týden', desc: '7 vyřešených dnů v řadě bez přerušení' },
+  { key: 'speedster', icon: '⚡', name: 'Bleskový postřeh', desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)' }
 ];
 
 function formatCzechDate(dateKey) {
   const [y, m, d] = String(dateKey).split('-');
   if (!y || !m || !d) return dateKey;
   return `${Number(d)}. ${Number(m)}. ${y}`;
-}
-
-function checkWelcomeAuth() {
-  if (!state.registered) {
-    profileEls.authLoginView.style.display = 'block';
-    profileEls.authRegisterView.style.display = 'none';
-    profileEls.welcomeAuthModal.style.display = 'flex';
-  } else {
-    profileEls.welcomeAuthModal.style.display = 'none';
-  }
 }
 
 function renderBadges() {
@@ -172,11 +118,8 @@ async function renderRiddleArchive() {
       btn.addEventListener('click', async () => {
         const clickedStar = Number(btn.dataset.star);
         const nextRating = (state.favoriteRiddles[item.dateKey] === clickedStar) ? 0 : clickedStar;
-        if (nextRating === 0) {
-          delete state.favoriteRiddles[item.dateKey];
-        } else {
-          state.favoriteRiddles[item.dateKey] = nextRating;
-        }
+        if (nextRating === 0) delete state.favoriteRiddles[item.dateKey];
+        else state.favoriteRiddles[item.dateKey] = nextRating;
         saveState();
         renderRiddleArchive();
         await syncPlayerToLive();
@@ -187,22 +130,6 @@ async function renderRiddleArchive() {
   });
 }
 
-async function finishAuthSuccess() {
-  profileEls.welcomeAuthModal.style.display = 'none';
-  renderProfile();
-  renderGuessHistory();
-  await refreshAllPlayers();
-  await renderRiddleArchive();
-
-  if (state.todaySolved && currentDailyRiddle) {
-    lockGame();
-  } else {
-    gameEls.answerInput.disabled = false;
-    gameEls.submitBtn.disabled = false;
-    if (!systemConfig.maintenance) gameEls.answerInput.focus();
-  }
-}
-
 function initProfileEvents() {
   document.querySelectorAll('.archive-sort-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -211,77 +138,6 @@ function initProfileEvents() {
       currentArchiveSort = btn.dataset.sort;
       renderRiddleArchive();
     });
-  });
-
-  profileEls.showRegisterViewBtn.addEventListener('click', () => {
-    profileEls.loginAuthErr.style.display = 'none';
-    profileEls.authLoginView.style.display = 'none';
-    profileEls.authRegisterView.style.display = 'block';
-    profileEls.regNickInput.focus();
-  });
-
-  profileEls.showLoginViewBtn.addEventListener('click', () => {
-    profileEls.regAuthErr.style.display = 'none';
-    profileEls.authRegisterView.style.display = 'none';
-    profileEls.authLoginView.style.display = 'block';
-    profileEls.loginNickInput.focus();
-  });
-
-  profileEls.loginSubmitBtn.addEventListener('click', async () => {
-    const nick = profileEls.loginNickInput.value.trim();
-    const pass = profileEls.loginPassInput.value;
-
-    if (!nick || !pass) {
-      profileEls.loginAuthErr.textContent = 'Vyplň prosím přezdívku i heslo.';
-      profileEls.loginAuthErr.style.display = 'block';
-      return;
-    }
-
-    profileEls.loginAuthErr.style.display = 'none';
-    profileEls.loginSubmitBtn.disabled = true;
-    profileEls.loginSubmitBtn.textContent = 'Přihlašuji...';
-
-    try {
-      await loginExistingPlayer(nick, pass);
-      await finishAuthSuccess();
-    } catch (err) {
-      profileEls.loginAuthErr.textContent = err.message;
-      profileEls.loginAuthErr.style.display = 'block';
-    } finally {
-      profileEls.loginSubmitBtn.disabled = false;
-      profileEls.loginSubmitBtn.textContent = 'Přihlásit se';
-    }
-  });
-
-  profileEls.regSubmitBtn.addEventListener('click', async () => {
-    const nick = profileEls.regNickInput.value.trim();
-    const pass = profileEls.regPassInput.value;
-
-    if (!nick) {
-      profileEls.regAuthErr.textContent = 'Zadej prosím přezdívku.';
-      profileEls.regAuthErr.style.display = 'block';
-      return;
-    }
-    if (!pass || pass.length < 4) {
-      profileEls.regAuthErr.textContent = 'Heslo musí mít alespoň 4 znaky.';
-      profileEls.regAuthErr.style.display = 'block';
-      return;
-    }
-
-    profileEls.regAuthErr.style.display = 'none';
-    profileEls.regSubmitBtn.disabled = true;
-    profileEls.regSubmitBtn.textContent = 'Vytvářím účet...';
-
-    try {
-      await registerNewPlayer(nick, pass);
-      await finishAuthSuccess();
-    } catch (err) {
-      profileEls.regAuthErr.textContent = err.message;
-      profileEls.regAuthErr.style.display = 'block';
-    } finally {
-      profileEls.regSubmitBtn.disabled = false;
-      profileEls.regSubmitBtn.textContent = 'Registrace a vstup do hry';
-    }
   });
 
   if (profileEls.copyShareUrlBtn) {
@@ -296,9 +152,4 @@ function initProfileEvents() {
       }
     });
   }
-
-  profileEls.logoutPlayerBtn.addEventListener('click', () => {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  });
 }

@@ -1,0 +1,24 @@
+/* PROFIL HRÁČE – HLAVIČKA, 4 STATISTIKY A ODZNÁČKY */
+.profile-header-box { margin-bottom: 16px; }
+.profile-nick-title { font-size: 1.45rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+.profile-email-sub { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+.nick-row { display: flex; gap: 10px; }
+
+.compact-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 22px; }
+.c-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 10px 6px; text-align: center; }
+.c-stat.highlight { border-color: rgba(56, 189, 248, 0.38); background: rgba(56, 189, 248, 0.06); }
+.c-val { display: block; font-size: 1.25rem; font-weight: 800; color: var(--accent-soft); line-height: 1.2; }
+.c-lbl { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+.sub-heading { margin: 0 0 12px 0; font-size: 0.96rem; font-weight: 700; color: var(--text); }
+.badges-section { padding-top: 18px; border-top: 1px solid var(--border); }
+.badges-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+.badge-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; align-items: flex-start; gap: 10px; transition: all 0.2s ease; }
+.badge-card.locked { opacity: 0.5; filter: grayscale(100%); }
+.badge-card.unlocked { border-color: rgba(250, 204, 21, 0.45); background: linear-gradient(145deg, rgba(250, 204, 21, 0.08), rgba(15, 23, 42, 0.9)); }
+.badge-icon { font-size: 1.7rem; line-height: 1; flex-shrink: 0; }
+.badge-body { min-width: 0; }
+.badge-name { font-size: 0.85rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.badge-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+.badge-date { margin-top: 5px; font-size: 0.68rem; font-weight: 700; color: #fde047; }

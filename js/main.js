@@ -50,9 +50,7 @@ function initNavigationEvents() {
         refreshAllPlayers();
         renderRiddleArchive();
       }
-      if (btn.dataset.tab === 'tab-admin') {
-        refreshAllPlayers();
-      }
+      if (btn.dataset.tab === 'tab-admin') refreshAllPlayers();
     });
   });
 }
@@ -64,6 +62,7 @@ async function bootstrapApp() {
 
   initGameEvents();
   initLeaderboardEvents();
+  initAuthEvents();
   initProfileEvents();
   initAdminEvents();
   initNavigationEvents();

@@ -1,0 +1,88 @@
+/* UKAZATEL OBTÍŽNOSTI S PLAMENY */
+.difficulty-showcase {
+  position: relative;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 46, 0.75));
+  border: 1px solid rgba(251, 146, 60, 0.28);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.diff-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.diff-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #cbd5e1;
+}
+
+.diff-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.24));
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  color: #fdba74;
+}
+
+.flames-track {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: rgba(8, 12, 20, 0.7);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.flame-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  user-select: none;
+  transition: all 0.25s ease;
+}
+
+.flame-slot.off {
+  background: rgba(15, 23, 42, 0.6);
+  filter: grayscale(100%) brightness(0.28);
+  opacity: 0.45;
+}
+
+.flame-slot.on {
+  background: radial-gradient(circle at center, rgba(249, 115, 22, 0.32), rgba(220, 38, 38, 0.12));
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+  transform: translateY(-1px);
+  animation: flamePulse 2.4s infinite ease-in-out;
+}
+
+.flame-slot.on:nth-child(even) {
+  animation-delay: 0.6s;
+}
+
+@keyframes flamePulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.55)); transform: translateY(-1px) scale(1); }
+  50% { filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.85)); transform: translateY(-2px) scale(1.07); }
+}
+
+.diff-tier-name {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fb923c;
+  letter-spacing: 0.3px;
+}
