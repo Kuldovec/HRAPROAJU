@@ -1,4 +1,4 @@
-/* PROFIL HRÁČE – HLAVIČKA, 4 STATISTIKY A ODZNÁČKY */
+/* PROFIL HRÁČE – HLAVIČKA, 4 STATISTIKY A VÍCEÚROVŇOVÉ ODZNÁČKY S ODLESKY */
 .profile-header-box { margin-bottom: 16px; }
 .profile-nick-title { font-size: 1.45rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
 .profile-email-sub { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
@@ -14,11 +14,97 @@
 .badges-section { padding-top: 18px; border-top: 1px solid var(--border); }
 .badges-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-.badge-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; align-items: flex-start; gap: 10px; transition: all 0.2s ease; }
-.badge-card.locked { opacity: 0.5; filter: grayscale(100%); }
-.badge-card.unlocked { border-color: rgba(250, 204, 21, 0.45); background: linear-gradient(145deg, rgba(250, 204, 21, 0.08), rgba(15, 23, 42, 0.9)); }
-.badge-icon { font-size: 1.7rem; line-height: 1; flex-shrink: 0; }
-.badge-body { min-width: 0; }
-.badge-name { font-size: 0.85rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
-.badge-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
-.badge-date { margin-top: 5px; font-size: 0.68rem; font-weight: 700; color: #fde047; }
+.badge-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  padding: 13px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.badge-card.locked {
+  opacity: 0.45;
+  filter: grayscale(100%);
+}
+
+/* 1–4x ZÍSKANÝ ODZNAK (NORMÁLNÍ MODRÝ ODLESK) */
+.badge-card.tier-normal {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.94));
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
+}
+
+/* 5–24x ZÍSKANÝ ODZNAK (BRONZOVÝ RÁMEČEK + ODLESK) */
+.badge-card.tier-bronze {
+  border: 2px solid #d97706;
+  background: linear-gradient(145deg, rgba(180, 83, 9, 0.24), rgba(28, 25, 23, 0.95));
+  box-shadow: 0 0 18px rgba(217, 119, 6, 0.32), inset 0 1px 0 rgba(253, 186, 116, 0.35);
+}
+
+/* 25–49x ZÍSKANÝ ODZNAK (STŘÍBRNÝ RÁMEČEK + ODLESK) */
+.badge-card.tier-silver {
+  border: 2px solid #cbd5e1;
+  background: linear-gradient(145deg, rgba(203, 213, 225, 0.24), rgba(15, 23, 42, 0.95));
+  box-shadow: 0 0 22px rgba(226, 232, 240, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* 50+ ZÍSKANÝ ODZNAK (ZLATÝ RÁMEČEK + KRÁLOVSKÝ ODLESK) */
+.badge-card.tier-gold {
+  border: 2px solid #facc15;
+  background: linear-gradient(145deg, rgba(250, 204, 21, 0.28), rgba(41, 29, 10, 0.95));
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.48), inset 0 1px 0 rgba(254, 240, 138, 0.65);
+}
+
+/* ANIMOVANÝ SVĚTELNÝ ODLESK PŘES ODEMČENÝ ODZNAK */
+.badge-card.unlocked::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.26) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(22deg);
+  animation: badgeShineSweep 4.2s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes badgeShineSweep {
+  0%, 55% { left: -75%; }
+  100% { left: 145%; }
+}
+
+/* POČÍTADLO KOLIKRÁT ODZNAK MÁŠ (např. ×5) */
+.badge-count-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  z-index: 2;
+}
+
+.tier-bronze .badge-count-pill { border-color: #f59e0b; color: #fcd34d; }
+.tier-silver .badge-count-pill { border-color: #e2e8f0; color: #f8fafc; }
+.tier-gold .badge-count-pill   { border-color: #facc15; color: #fef08a; box-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+
+.badge-icon { font-size: 1.7rem; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+.badge-body { min-width: 0; padding-right: 22px; }
+.badge-name { font-size: 0.84rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.badge-desc { font-size: 0.73rem; color: var(--muted); line-height: 1.35; }
+.badge-tier-tag { margin-top: 5px; font-size: 0.68rem; font-weight: 800; color: #fde047; }

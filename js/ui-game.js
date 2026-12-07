@@ -126,24 +126,39 @@ function isMathRiddle(riddle) {
   return /\d/.test(ans) || /(kolik|cislo|cislice|lich|sud|procent|rychlost|rovnice|matemat|soucet|nasob)/i.test(txt);
 }
 
-function evaluateAndUnlockBadges(riddle, attempts) {
-  const todayStr = formatCzechDate(todayDateKey);
-  const unlock = (key) => {
-    if (!state.badges[key]) state.badges[key] = todayStr;
-  };
+// ZÍSKÁVÁNÍ A PŘIČÍTÁNÍ VÍCEÚROVŇOVÝCH ODZNÁČKŮ
+function incrementBadge(key) {
+  const cur = state.badges[key];
+  let count = 0;
+  if (typeof cur === 'number') count = cur;
+  else if (cur && typeof cur === 'object') count = Number(cur.count || 1);
+  else if (typeof cur === 'string' && cur.length > 0) count = 1;
 
-  if (state.bestStreak >= 7) unlock('streak_7');
-  if (state.bestStreak >= 365) unlock('streak_365');
-  if (attempts === 1) unlock('first_try');
+  state.badges[key] = {
+    count: count + 1,
+    lastDate: formatCzechDate(todayDateKey)
+  };
+}
+
+function evaluateAndUnlockBadges(riddle, attempts) {
+  if (state.streak > 0 && state.streak % 7 === 0) incrementBadge('streak_7');
+  if (state.streak > 0 && state.streak % 365 === 0) incrementBadge('streak_365');
+
+  if (attempts === 1) {
+    incrementBadge('first_try');
+  } else if (attempts >= 2 && attempts <= 5) {
+    incrementBadge('sharp_shooter');
+  }
 
   if (state.solvedCount >= 5 && (state.totalWinGuesses / state.solvedCount) < 2.0) {
-    unlock('speedster');
+    const cur = state.badges['speedster'];
+    if (!cur) incrementBadge('speedster');
   }
 
   const diff = Number(riddle.difficulty || 5);
   if (diff >= 9) {
-    if (isMathRiddle(riddle)) unlock('hard_math');
-    else unlock('hard_riddle');
+    if (isMathRiddle(riddle)) incrementBadge('hard_math');
+    else incrementBadge('hard_riddle');
   }
 }
 
@@ -170,6 +185,7 @@ function renderGuessHistory() {
     const row = document.createElement('div');
     row.className = `history-item ${isLatest ? 'latest-guess' : ''}`;
     row.innerHTML = `
+      <div class="history-bar-bg ${item.status}" style="width: ${item.percent}%;"></div>
       <div class="history-left">
         <span class="history-attempt-badge">#${item.attemptNum}</span>
         <span class="history-text">${escapeHtml(item.text)}</span>

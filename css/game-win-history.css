@@ -1,4 +1,4 @@
-/* VÝHERNÍ PANEL, SEŘAZENÁ HISTORIE TIPŮ A ODPOČET */
+/* VÝHERNÍ PANEL, SEŘAZENÁ HISTORIE TIPŮ SE STUPNICÍ A PROCENTY + ODPOČET */
 .win-summary-box {
   margin-top: 20px;
   background: linear-gradient(155deg, rgba(6, 78, 59, 0.32), rgba(15, 23, 42, 0.92));
@@ -33,36 +33,100 @@
 .history-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
 .history-header-row { margin-bottom: 10px; }
 .history-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); font-weight: 700; }
-.history-list { display: flex; flex-direction: column; gap: 7px; }
+.history-list { display: flex; flex-direction: column; gap: 8px; }
 
+/* ŘÁDEK TIPU SE STUPNICÍ A PROCENTY UVNITŘ */
 .history-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 9px 13px;
-  font-size: 0.9rem;
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 0.92rem;
   gap: 10px;
 }
 
-.history-item.latest-guess { border-color: rgba(56, 189, 248, 0.45); }
-.history-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.history-attempt-badge { font-size: 0.72rem; font-weight: 700; color: var(--muted); background: rgba(148, 163, 184, 0.1); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
-.history-text { color: var(--text); font-weight: 600; word-break: break-word; }
-.history-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.history-pct { font-size: 0.84rem; font-weight: 800; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.history-item.latest-guess {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.14);
+}
 
-.history-tag { font-size: 1rem; padding: 2px 8px; border-radius: 8px; }
-.history-tag.ice       { background: rgba(23, 37, 84, 0.65); }
-.history-tag.snowflake { background: rgba(30, 64, 175, 0.42); }
-.history-tag.water     { background: rgba(2, 132, 199, 0.28); }
-.history-tag.sunlet    { background: rgba(234, 179, 8, 0.22); }
-.history-tag.sun       { background: rgba(245, 158, 11, 0.26); }
-.history-tag.fire      { background: rgba(249, 115, 22, 0.28); }
-.history-tag.volcano   { background: rgba(220, 38, 38, 0.32); }
-.history-tag.win       { background: rgba(16, 185, 129, 0.22); }
+/* BAREVNÁ STUPNICE BLÍZKOSTI NA POZADÍ ŘÁDKU */
+.history-bar-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 12px 0 0 12px;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: width 0.4s ease;
+}
+
+.history-bar-bg.ice       { background: linear-gradient(90deg, #1e3a8a, #3b82f6); }
+.history-bar-bg.snowflake { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+.history-bar-bg.water     { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.history-bar-bg.sunlet    { background: linear-gradient(90deg, #ca8a04, #facc15); }
+.history-bar-bg.sun       { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.history-bar-bg.fire      { background: linear-gradient(90deg, #ea580c, #fb923c); }
+.history-bar-bg.volcano   { background: linear-gradient(90deg, #dc2626, #f87171); }
+.history-bar-bg.win       { background: linear-gradient(90deg, #059669, #34d399); opacity: 0.3; }
+
+.history-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.history-attempt-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.history-text {
+  color: var(--text);
+  font-weight: 700;
+  word-break: break-word;
+}
+
+/* PILULKA S PROCENTY A EMOJI V STUPNICI */
+.history-right {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(8, 12, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.history-pct {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-tag {
+  font-size: 0.95rem;
+  line-height: 1;
+}
 
 .countdown { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; font-size: 0.92rem; color: var(--muted); }
 .countdown strong { color: var(--accent-soft); font-variant-numeric: tabular-nums; }

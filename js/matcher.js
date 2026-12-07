@@ -46,39 +46,34 @@ function evaluateGuess(rawInput, riddle) {
 
   for (const ans of answers) {
     if (guess === ans) return { status: 'win', percent: 100 };
-    if (ans.length >= 5 && levenshtein(guess, ans) <= 1) return { status: 'win', percent: 100 };
+    if (ans.length >= 6 && levenshtein(guess, ans) <= 1) return { status: 'win', percent: 100 };
   }
 
   let bestPercent = 0;
 
+  // 1. PŘÍMÝ KOŘEN NEBO JINÝ PÁD ODPOVĚDI (např. mapka, mapy, mapě -> 93–96 %)
   for (const ans of answers) {
-    if (ans.length >= 4) {
-      const dist = levenshtein(guess, ans);
-      if (dist === 2) bestPercent = Math.max(bestPercent, 95);
-      else if (dist === 3 && ans.length >= 6) bestPercent = Math.max(bestPercent, 88);
-
-      if (guess.length >= 4 && (ans.includes(guess) || guess.includes(ans))) {
-        bestPercent = Math.max(bestPercent, 93);
-      }
-      if (guess.length >= 4 && ans.slice(0, 4) === guess.slice(0, 4)) {
-        bestPercent = Math.max(bestPercent, 74);
-      }
-      if (guess.length >= 3 && ans.slice(0, 3) === guess.slice(0, 3)) {
-        bestPercent = Math.max(bestPercent, 58);
-      }
+    if (ans.length >= 4 && guess.length >= 4 && (ans.includes(guess) || guess.includes(ans))) {
+      bestPercent = Math.max(bestPercent, 94);
+    }
+    if (ans.length >= 6 && levenshtein(guess, ans) === 2) {
+      bestPercent = Math.max(bestPercent, 92);
+    }
+    if (ans.length >= 5 && guess.length >= 5 && ans.slice(0, 4) === guess.slice(0, 4)) {
+      bestPercent = Math.max(bestPercent, 84);
     }
   }
 
+  // 2. SHODA S NÁPOVĚDNÝMI SLOVY (closeHints -> 81–89 %)
   for (const hint of hints) {
     if (guess === hint) bestPercent = Math.max(bestPercent, 89);
-    else if (hint.length >= 4 && levenshtein(guess, hint) <= 1) bestPercent = Math.max(bestPercent, 85);
+    else if (hint.length >= 5 && levenshtein(guess, hint) <= 1) bestPercent = Math.max(bestPercent, 85);
     else if (hint.length >= 4 && guess.length >= 4 && (hint.includes(guess) || guess.includes(hint))) {
-      bestPercent = Math.max(bestPercent, 81);
-    } else if (hint.length >= 3 && guess.length >= 3 && hint.slice(0, 3) === guess.slice(0, 3)) {
-      bestPercent = Math.max(bestPercent, 56);
+      bestPercent = Math.max(bestPercent, 82);
     }
   }
 
+  // 3. VÝZNAMOVÁ BLÍZKOST PODLE ČESKÝCH OKRUHŮ (např. rohlík <-> chléb, glóbus <-> mapa -> 68–84 %)
   const clusterScore = getSemanticClusterScore(guess, allTargets);
   if (clusterScore > 0) {
     const ref = answers[0] || '';
@@ -87,6 +82,7 @@ function evaluateGuess(rawInput, riddle) {
     bestPercent = Math.max(bestPercent, clusterScore + fineAdjust);
   }
 
+  // 4. OSTATNÍ SLOVA BEZ VÝZNAMOVÉ SHODY (čísla nebo nízké procento 3–34 %)
   if (bestPercent === 0) {
     const isGuessNum = /^\d+$/.test(guess);
     const isAnsNum = answers.some(a => /^\d+$/.test(a));
@@ -97,7 +93,7 @@ function evaluateGuess(rawInput, riddle) {
       const ratio = aNum > 0 ? Math.min(gNum, aNum) / Math.max(gNum, aNum) : 0;
       bestPercent = Math.round(50 + ratio * 38);
     } else if (guess.length <= 2 || guess.length > 22) {
-      bestPercent = Math.min(12, guess.length * 4);
+      bestPercent = Math.min(11, guess.length * 4);
     } else {
       const ref = answers[0] || 'slovo';
       const setA = new Set(guess.replace(/\s/g, '').split(''));
@@ -105,8 +101,8 @@ function evaluateGuess(rawInput, riddle) {
       let shared = 0;
       setA.forEach(ch => { if (setB.has(ch)) shared++; });
       const overlapRatio = shared / Math.max(setA.size, setB.size, 1);
-      const lenPenalty = Math.min(15, Math.abs(guess.length - ref.length) * 3);
-      bestPercent = Math.max(4, Math.min(44, Math.round(12 + overlapRatio * 34 - lenPenalty)));
+      const lenPenalty = Math.min(14, Math.abs(guess.length - ref.length) * 3);
+      bestPercent = Math.max(3, Math.min(34, Math.round(8 + overlapRatio * 24 - lenPenalty)));
     }
   }
 
