@@ -112,6 +112,12 @@ function generateProgressiveHint(riddle, stepIndex) {
 }
 
 function renderRiddleHints() {
+  if (state.todayDate !== todayDateKey) {
+    state.todayDate = todayDateKey;
+    state.todayHintsList = [];
+    state.todayHints = 0;
+  }
+
   const hints = Array.isArray(state.todayHintsList) ? state.todayHintsList : [];
   state.todayHints = hints.length;
 
@@ -227,7 +233,6 @@ function buildRowParticlesHtml(status) {
         <span class="r-spark"></span>
         <span class="r-spark"></span>
         <span class="r-spark"></span>
-        <span class="r-spark"></span>
       </div>`;
   }
   return '';
@@ -308,6 +313,7 @@ function isMathRiddle(riddle) {
 }
 
 function incrementBadge(key) {
+  if (!state.badges || typeof state.badges !== 'object') state.badges = {};
   const cur = state.badges[key];
   let count = 0;
   if (typeof cur === 'number') count = cur;
@@ -321,24 +327,54 @@ function incrementBadge(key) {
 }
 
 function evaluateAndUnlockBadges(riddle, attempts) {
-  if (state.streak > 0 && state.streak % 7 === 0) incrementBadge('streak_7');
-  if (state.streak > 0 && state.streak % 365 === 0) incrementBadge('streak_365');
+  if (!state.badges || typeof state.badges !== 'object') state.badges = {};
+  const hintsUsed = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
 
-  if (attempts === 1 && (state.todayHints || 0) === 0) {
+  if (state.streak >= 7 && !state.badges['streak_7']) {
+    incrementBadge('streak_7');
+  } else if (state.streak > 0 && state.streak % 7 === 0) {
+    incrementBadge('streak_7');
+  }
+
+  if (state.streak > 0 && state.streak % 365 === 0) {
+    incrementBadge('streak_365');
+  }
+
+  if (attempts === 1 && hintsUsed === 0) {
     incrementBadge('first_try');
   } else if (attempts >= 2 && attempts <= 5) {
     incrementBadge('sharp_shooter');
   }
 
   if (state.solvedCount >= 5 && (state.totalWinGuesses / state.solvedCount) < 2.0) {
-    const cur = state.badges['speedster'];
-    if (!cur) incrementBadge('speedster');
+    if (!state.badges['speedster']) incrementBadge('speedster');
   }
 
   const diff = Number(riddle.difficulty || 5);
   if (diff >= 9) {
     if (isMathRiddle(riddle)) incrementBadge('hard_math');
     else incrementBadge('hard_riddle');
+  }
+}
+
+// KONTROLA ZPĚTNĚ PŘI NAČTENÍ (pokud dnešní výhra na 1. pokus nedostala odznak kvůli včerejším nápovědám)
+function verifyRetroactiveTodayBadges() {
+  if (!state.todaySolved) return;
+  if (!state.badges || typeof state.badges !== 'object') state.badges = {};
+  const hintsUsed = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
+
+  let changed = false;
+  if (state.todayAttempts === 1 && hintsUsed === 0 && !state.badges['first_try']) {
+    incrementBadge('first_try');
+    changed = true;
+  }
+  if (state.streak >= 7 && !state.badges['streak_7']) {
+    incrementBadge('streak_7');
+    changed = true;
+  }
+  if (changed) {
+    saveState();
+    syncPlayerToLive();
   }
 }
 
@@ -450,6 +486,7 @@ function lockGame() {
   gameEls.feedbackBox.style.display = 'none';
   gameEls.winSummaryBox.style.display = 'block';
   updateWinSummaryStats();
+  verifyRetroactiveTodayBadges();
 
   gameEls.countdownBox.style.display = 'block';
   updateCountdown();
@@ -491,10 +528,12 @@ async function submitAnswer() {
   });
 
   if (result === 'win') {
-    state.streak += 1;
-    state.solvedCount += 1;
-    state.totalWinGuesses += state.todayAttempts;
-    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    if (state.lastSolvedDate !== todayDateKey) {
+      state.streak = (state.streak || 0) + 1;
+      state.solvedCount = (state.solvedCount || 0) + 1;
+      state.totalWinGuesses = (state.totalWinGuesses || 0) + state.todayAttempts;
+    }
+    if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
     state.lastSolvedDate = todayDateKey;
     state.todaySolved = true;
     state.todaySolvedAt = Date.now();

@@ -23,6 +23,8 @@ async function registerNewPlayer(nick, password) {
   state.solvedDates = [];
   state.favoriteRiddles = {};
   state.badges = {};
+  state.lastSolvedDate = null;
+  state.todayDate = todayDateKey;
   state.todaySolved = false;
   state.todayAttempts = 0;
   state.todayHints = 0;
@@ -62,12 +64,13 @@ async function loginExistingPlayer(nick, password) {
   state.favoriteRiddles = (existing.favoriteRiddles && typeof existing.favoriteRiddles === 'object') ? existing.favoriteRiddles : {};
   state.badges = (existing.badges && typeof existing.badges === 'object') ? existing.badges : {};
   state.lastSolvedDate = existing.lastSolvedDate || null;
+  state.todayDate = todayDateKey;
 
   if (existing.todayDate === todayDateKey) {
     state.todaySolved = Boolean(existing.todaySolved);
     state.todayAttempts = existing.todayAttempts || 0;
-    state.todayHints = existing.todayHints || 0;
     state.todayHintsList = Array.isArray(existing.todayHintsList) ? existing.todayHintsList : [];
+    state.todayHints = state.todayHintsList.length;
     state.todayGuesses = Array.isArray(existing.todayGuesses) ? existing.todayGuesses : [];
     state.todaySolvedAt = existing.todaySolvedAt || null;
   } else {
@@ -93,6 +96,31 @@ async function resetPlayerPasswordByAdmin(playerId, newTempPassword) {
   });
 }
 
+async function updatePlayerStreakByAdmin(playerId, newStreak) {
+  const safeStreak = Math.max(0, Math.round(Number(newStreak) || 0));
+  const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+
+  const res = await fetch(`${cleanUrl}/players/${encodeURIComponent(playerId)}.json`);
+  const existing = (await res.json()) || {};
+  const newBest = Math.max(Number(existing.bestStreak || 0), safeStreak);
+
+  await fetch(`${cleanUrl}/players/${encodeURIComponent(playerId)}.json`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      streak: safeStreak,
+      bestStreak: newBest,
+      adminStreakUpdatedAt: Date.now()
+    })
+  });
+
+  if (playerId === state.playerId) {
+    state.streak = safeStreak;
+    state.bestStreak = newBest;
+    saveState();
+  }
+}
+
 async function deletePlayerByAdmin(playerId) {
   const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
   await fetch(`${cleanUrl}/players/${encodeURIComponent(playerId)}.json`, {
@@ -102,6 +130,24 @@ async function deletePlayerByAdmin(playerId) {
 
 async function syncPlayerToLive() {
   if (!state.registered || !FIREBASE_DB_URL || !state.playerId) return;
+
+  // Pokud admin změnil hráči šňůru v databázi, převezmeme ji před odesláním
+  try {
+    const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+    const checkRes = await fetch(`${cleanUrl}/players/${encodeURIComponent(state.playerId)}.json`);
+    const remote = await checkRes.json();
+    if (remote && typeof remote.streak === 'number') {
+      if ((remote.adminStreakUpdatedAt || 0) > (state.lastLocalSyncAt || 0)) {
+        state.streak = remote.streak;
+        state.bestStreak = Math.max(state.bestStreak || 0, remote.bestStreak || remote.streak);
+      }
+    }
+  } catch { /* ignorovat výpadek při čtení */ }
+
+  state.todayDate = todayDateKey;
+  state.todayHints = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
+  state.lastLocalSyncAt = Date.now();
+  saveState();
 
   const payload = {
     name: state.nickname,
@@ -114,11 +160,11 @@ async function syncPlayerToLive() {
     favoriteRiddles: state.favoriteRiddles,
     badges: state.badges,
     lastSolvedDate: state.lastSolvedDate,
-    todayDate: state.todayDate,
+    todayDate: todayDateKey,
     todaySolved: state.todaySolved,
     todayAttempts: state.todayAttempts,
-    todayHints: Number(state.todayHints || 0),
-    todayHintsList: Array.isArray(state.todayHintsList) ? state.todayHintsList : [],
+    todayHints: state.todayHints,
+    todayHintsList: state.todayHintsList,
     todayGuesses: state.todayGuesses,
     todaySolvedAt: state.todaySolvedAt || 0,
     updatedAt: Date.now()
@@ -144,6 +190,15 @@ async function loadPlayersFromDB() {
     const res = await fetch(`${cleanUrl}/players.json`);
     const data = await res.json();
     if (!data) return [];
+
+    const meRemote = data[state.playerId];
+    if (meRemote && typeof meRemote.streak === 'number') {
+      if (meRemote.streak !== state.streak && (meRemote.adminStreakUpdatedAt || 0) > 0) {
+        state.streak = meRemote.streak;
+        state.bestStreak = Math.max(state.bestStreak || 0, meRemote.bestStreak || meRemote.streak);
+        saveState();
+      }
+    }
 
     return Object.entries(data)
       .filter(([, info]) => info && info.name)

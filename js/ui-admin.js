@@ -1,223 +1,196 @@
+let isAdminUnlocked = sessionStorage.getItem('pismeno_admin_unlocked') === '1';
+
 const adminEls = {
-  headerSubtitle: document.getElementById('headerSubtitle'),
-  maintenanceView: document.getElementById('maintenanceView'),
-  bottomNav: document.getElementById('bottomNav'),
-  adminNavBtn: document.getElementById('adminNavBtn'),
   adminTriggerBtn: document.getElementById('adminTriggerBtn'),
+  adminNavBtn: document.getElementById('adminNavBtn'),
   adminLoginModal: document.getElementById('adminLoginModal'),
   closeAdminLoginBtn: document.getElementById('closeAdminLoginBtn'),
   adminPassInput: document.getElementById('adminPassInput'),
   adminLoginBtn: document.getElementById('adminLoginBtn'),
   adminLoginErr: document.getElementById('adminLoginErr'),
+  adminLogoutBtn: document.getElementById('adminLogoutBtn'),
   adminTotalPlayers: document.getElementById('adminTotalPlayers'),
   adminTodayActive: document.getElementById('adminTodayActive'),
   adminTodaySolved: document.getElementById('adminTodaySolved'),
   adminSuccessRate: document.getElementById('adminSuccessRate'),
   adminGlobalAvg: document.getElementById('adminGlobalAvg'),
   adminTopStreak: document.getElementById('adminTopStreak'),
-  adminPlayerList: document.getElementById('adminPlayerList'),
   adminMaintToggle: document.getElementById('adminMaintToggle'),
   adminBannerInput: document.getElementById('adminBannerInput'),
   adminSaveBtn: document.getElementById('adminSaveBtn'),
   adminSaveOk: document.getElementById('adminSaveOk'),
-  adminLogoutBtn: document.getElementById('adminLogoutBtn')
+  adminPlayerList: document.getElementById('adminPlayerList')
 };
 
-function formatLastSeen(ts) {
-  if (!ts) return 'neznámo';
-  const d = new Date(ts);
-  return d.toLocaleString('cs-CZ', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
 function updateAdminTabVisibility() {
-  if (isAdminUnlocked) {
-    adminEls.adminNavBtn.style.display = 'flex';
-    adminEls.bottomNav.classList.add('has-admin');
-    adminEls.adminMaintToggle.checked = Boolean(systemConfig.maintenance);
-    adminEls.adminBannerInput.value = systemConfig.bannerText || '';
-    renderAdminStats();
-  } else {
-    adminEls.adminNavBtn.style.display = 'none';
-    adminEls.bottomNav.classList.remove('has-admin');
-    const adminTab = document.getElementById('tab-admin');
-    if (adminTab.classList.contains('active')) {
-      adminTab.classList.remove('active');
-      document.getElementById('tab-game').classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('.nav-btn[data-tab="tab-game"]').classList.add('active');
-    }
-  }
-}
-
-function applySystemConfig(cfg) {
-  systemConfig = cfg;
-
-  const customText = (cfg.bannerText || '').trim();
-  if (customText) {
-    adminEls.headerSubtitle.textContent = customText;
-    adminEls.headerSubtitle.classList.add('custom-notice');
-  } else {
-    adminEls.headerSubtitle.textContent = DEFAULT_SUBTITLE;
-    adminEls.headerSubtitle.classList.remove('custom-notice');
-  }
-
-  if (cfg.maintenance && !isAdminUnlocked) {
-    adminEls.maintenanceView.style.display = 'block';
-    adminEls.bottomNav.style.display = 'none';
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  } else {
-    adminEls.maintenanceView.style.display = 'none';
-    adminEls.bottomNav.style.display = 'grid';
-    const anyActive = document.querySelector('.tab-panel.active');
-    if (!anyActive) {
-      const activeNav = document.querySelector('.nav-btn.active');
-      const targetTab = activeNav ? activeNav.dataset.tab : 'tab-game';
-      document.getElementById(targetTab).classList.add('active');
-    }
-  }
+  adminEls.adminNavBtn.style.display = isAdminUnlocked ? 'flex' : 'none';
+  adminEls.adminTriggerBtn.classList.toggle('unlocked', isAdminUnlocked);
 }
 
 function renderAdminStats() {
-  const todayPlayed = allPlayersCache.filter(p => p.todayDate === todayDateKey && ((p.todayAttempts || 0) > 0 || p.todaySolved));
-  const todaySolvers = allPlayersCache.filter(p => p.todayDate === todayDateKey && p.todaySolved);
+  const total = allPlayersCache.length;
+  const activeToday = allPlayersCache.filter(p => p.todayDate === todayDateKey && (p.todayAttempts > 0 || p.todaySolved));
+  const solvedToday = activeToday.filter(p => p.todaySolved);
 
-  const successRate = todayPlayed.length > 0
-    ? `${Math.round((todaySolvers.length / todayPlayed.length) * 100)} %`
-    : '0 %';
+  const successRate = activeToday.length > 0
+    ? Math.round((solvedToday.length / activeToday.length) * 100)
+    : 0;
 
-  const todayAvg = todaySolvers.length > 0
-    ? (todaySolvers.reduce((acc, p) => acc + (p.todayAttempts || 0), 0) / todaySolvers.length).toFixed(1).replace('.', ',')
+  const avgToday = solvedToday.length > 0
+    ? (solvedToday.reduce((sum, p) => sum + (p.todayAttempts || 0), 0) / solvedToday.length).toFixed(1).replace('.', ',')
     : '—';
 
-  const topStreak = allPlayersCache.reduce((max, p) => Math.max(max, p.bestStreak || 0), 0);
+  const topStreak = allPlayersCache.reduce((max, p) => Math.max(max, p.bestStreak || p.streak || 0), 0);
 
-  adminEls.adminTotalPlayers.textContent = allPlayersCache.length;
-  adminEls.adminTodayActive.textContent = todayPlayed.length;
-  adminEls.adminTodaySolved.textContent = todaySolvers.length;
-  adminEls.adminSuccessRate.textContent = successRate;
-  adminEls.adminGlobalAvg.textContent = todayAvg;
+  adminEls.adminTotalPlayers.textContent = total;
+  adminEls.adminTodayActive.textContent = activeToday.length;
+  adminEls.adminTodaySolved.textContent = solvedToday.length;
+  adminEls.adminSuccessRate.textContent = `${successRate} %`;
+  adminEls.adminGlobalAvg.textContent = avgToday;
   adminEls.adminTopStreak.textContent = topStreak;
 
   adminEls.adminPlayerList.innerHTML = '';
-  const sorted = [...allPlayersCache].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const sortedByRecent = [...allPlayersCache].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
-  if (sorted.length === 0) {
-    adminEls.adminPlayerList.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Zatím se nikdo nezaregistroval.</div>';
-    return;
-  }
+  sortedByRecent.forEach(p => {
+    const isPlayingToday = p.todayDate === todayDateKey && ((p.todayAttempts || 0) > 0 || p.todaySolved);
+    const todayStatus = isPlayingToday
+      ? (p.todaySolved ? `Dnes: ${p.todayAttempts} tipů ✓` : `Dnes: ${p.todayAttempts} tipů`)
+      : 'Dnes nehrál';
 
-  sorted.forEach(p => {
-    const solvedToday = p.todayDate === todayDateKey && p.todaySolved;
-    const avg = (p.solvedCount > 0 && p.totalWinGuesses > 0)
+    const avgStr = p.solvedCount > 0 && p.totalWinGuesses > 0
       ? (p.totalWinGuesses / p.solvedCount).toFixed(1).replace('.', ',')
       : '—';
-    const badgesCount = p.badges ? Object.keys(p.badges).length : 0;
+
+    const badgeCount = (p.badges && typeof p.badges === 'object') ? Object.keys(p.badges).length : 0;
+
+    const lastTime = p.updatedAt
+      ? new Date(p.updatedAt).toLocaleString('cs-CZ', { timeZone: 'Europe/Prague', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      : '—';
 
     const row = document.createElement('div');
-    row.className = 'admin-player-item';
+    row.className = 'admin-player-card';
     row.innerHTML = `
-      <div class="ap-top">
-        <span class="ap-name">${escapeHtml(p.name || 'Hráč')}</span>
-        <span class="ap-status ${solvedToday ? 'done' : 'idle'}">
-          ${solvedToday ? `Dnes: ${p.todayAttempts} tipů ✓` : (p.todayDate === todayDateKey && p.todayAttempts > 0 ? `Dnes: ${p.todayAttempts} tipů` : 'Dnes nehrál')}
-        </span>
+      <div class="admin-player-top">
+        <strong class="admin-player-name">${escapeHtml(p.name)}</strong>
+        <span class="admin-today-badge ${p.todaySolved && isPlayingToday ? 'solved' : ''}">${todayStatus}</span>
       </div>
-      <div class="ap-meta">
-        Šňůra: ${p.streak || 0} (max ${p.bestStreak || 0}) · Vyřešeno: ${p.solvedCount || 0}× · Průměr: ${avg} · Odznaky: ${badgesCount} · Aktivita: ${formatLastSeen(p.updatedAt)}
+      <div class="admin-player-meta">
+        <span>🔥 Šňůra: <strong>${p.streak || 0}</strong> (max ${p.bestStreak || 0})</span>
+        <span>•</span>
+        <span>Vyřešeno: ${p.solvedCount || 0}×</span>
+        <span>•</span>
+        <span>Průměr: ${avgStr}</span>
+        <span>•</span>
+        <span>Odznaky: ${badgeCount}</span>
+        <span>•</span>
+        <span>Aktivita: ${lastTime}</span>
       </div>
-      <div class="ap-actions-row">
-        <button type="button" class="btn-reset-pw">Resetovat heslo</button>
-        <button type="button" class="btn-delete-player">Odstranit hráče</button>
+      <div class="admin-player-actions">
+        <button type="button" class="btn-admin-action streak" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}" data-streak="${p.streak || 0}">🔥 Upravit šňůru</button>
+        <button type="button" class="btn-admin-action reset" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}">🔑 Reset hesla</button>
+        <button type="button" class="btn-admin-action del" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}">🗑️ Odstranit</button>
       </div>
     `;
-
-    row.querySelector('.btn-reset-pw').addEventListener('click', async () => {
-      const newPw = window.prompt(`Zadej nové dočasné heslo pro hráče ${p.name}:`, '1234');
-      if (!newPw || newPw.trim().length < 4) return;
-      await resetPlayerPasswordByAdmin(p.id, newPw.trim());
-      window.alert(`Heslo pro ${p.name} bylo změněno na: ${newPw.trim()}`);
-    });
-
-    // ODSTRANĚNÍ HRÁČE S HESLEM 1212
-    row.querySelector('.btn-delete-player').addEventListener('click', async () => {
-      const confirmCode = window.prompt(`Pro trvalé odstranění hráče "${p.name}" zadej bezpečnostní heslo:`);
-      if (confirmCode === null) return;
-      if (confirmCode.trim() !== '1212') {
-        window.alert('Nesprávné heslo pro odstranění hráče.');
-        return;
-      }
-      await deletePlayerByAdmin(p.id);
-      if (p.id === state.playerId) {
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
-        return;
-      }
-      await refreshAllPlayers();
-    });
-
     adminEls.adminPlayerList.appendChild(row);
   });
-}
 
-function openAdminTrigger() {
-  if (isAdminUnlocked) {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    adminEls.adminNavBtn.classList.add('active');
-    document.getElementById('tab-admin').classList.add('active');
-    renderAdminStats();
-  } else {
-    adminEls.adminLoginErr.style.display = 'none';
-    adminEls.adminPassInput.value = '';
-    adminEls.adminLoginModal.style.display = 'flex';
-  }
-}
+  adminEls.adminPlayerList.querySelectorAll('.btn-admin-action.streak').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const name = btn.dataset.name;
+      const currentStreak = btn.dataset.streak || '0';
+      const val = prompt(`Nastav počet dnů vítězné šňůry pro hráče „${name}“:`, currentStreak);
+      if (val === null) return;
+      const num = parseInt(val.trim(), 10);
+      if (isNaN(num) || num < 0) {
+        alert('Zadej prosím celé nezáporné číslo (např. 5).');
+        return;
+      }
+      await updatePlayerStreakByAdmin(id, num);
+      await refreshAllPlayers();
+      alert(`Šňůra hráče „${name}“ byla nastavena na ${num} dnů ✓`);
+    });
+  });
 
-function tryAdminLogin() {
-  if (adminEls.adminPassInput.value === ADMIN_PASSWORD) {
-    isAdminUnlocked = true;
-    sessionStorage.setItem('pismeno_admin', '1');
-    adminEls.adminLoginModal.style.display = 'none';
-    updateAdminTabVisibility();
-    applySystemConfig(systemConfig);
-    openAdminTrigger();
-  } else {
-    adminEls.adminLoginErr.style.display = 'block';
-  }
+  adminEls.adminPlayerList.querySelectorAll('.btn-admin-action.reset').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const name = btn.dataset.name;
+      const newPass = prompt(`Zadej nové dočasné heslo pro hráče „${name}“ (min. 4 znaky):`, '1234');
+      if (!newPass || newPass.trim().length < 4) return;
+      await resetPlayerPasswordByAdmin(id, newPass.trim());
+      alert(`Heslo pro hráče „${name}“ bylo změněno na: ${newPass.trim()}`);
+    });
+  });
+
+  adminEls.adminPlayerList.querySelectorAll('.btn-admin-action.del').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const name = btn.dataset.name;
+      if (!confirm(`Opravdu chceš trvale odstranit hráče „${name}“ ze hry a žebříčku?`)) return;
+      await deletePlayerByAdmin(id);
+      await refreshAllPlayers();
+    });
+  });
 }
 
 function initAdminEvents() {
-  adminEls.adminTriggerBtn.addEventListener('click', openAdminTrigger);
-  adminEls.closeAdminLoginBtn.addEventListener('click', () => { adminEls.adminLoginModal.style.display = 'none'; });
-  adminEls.adminLoginModal.addEventListener('click', (e) => {
-    if (e.target === adminEls.adminLoginModal) adminEls.adminLoginModal.style.display = 'none';
+  adminEls.adminTriggerBtn.addEventListener('click', () => {
+    if (isAdminUnlocked) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      adminEls.adminNavBtn.classList.add('active');
+      document.getElementById('tab-admin').classList.add('active');
+      refreshAllPlayers();
+      return;
+    }
+    adminEls.adminLoginModal.style.display = 'flex';
+    adminEls.adminPassInput.value = '';
+    adminEls.adminLoginErr.style.display = 'none';
+    adminEls.adminPassInput.focus();
   });
+
+  adminEls.closeAdminLoginBtn.addEventListener('click', () => {
+    adminEls.adminLoginModal.style.display = 'none';
+  });
+
+  function tryAdminLogin() {
+    if (adminEls.adminPassInput.value === ADMIN_PASSWORD) {
+      isAdminUnlocked = true;
+      sessionStorage.setItem('pismeno_admin_unlocked', '1');
+      adminEls.adminLoginModal.style.display = 'none';
+      updateAdminTabVisibility();
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      adminEls.adminNavBtn.classList.add('active');
+      document.getElementById('tab-admin').classList.add('active');
+      refreshAllPlayers();
+    } else {
+      adminEls.adminLoginErr.style.display = 'block';
+    }
+  }
 
   adminEls.adminLoginBtn.addEventListener('click', tryAdminLogin);
   adminEls.adminPassInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') tryAdminLogin();
   });
 
-  adminEls.adminSaveBtn.addEventListener('click', async () => {
-    const newCfg = {
-      maintenance: adminEls.adminMaintToggle.checked,
-      bannerText: adminEls.adminBannerInput.value.trim()
-    };
-    await saveSystemConfig(newCfg);
-    applySystemConfig(newCfg);
-    adminEls.adminSaveOk.style.display = 'block';
-    setTimeout(() => { adminEls.adminSaveOk.style.display = 'none'; }, 2500);
-  });
-
   adminEls.adminLogoutBtn.addEventListener('click', () => {
     isAdminUnlocked = false;
-    sessionStorage.removeItem('pismeno_admin');
+    sessionStorage.removeItem('pismeno_admin_unlocked');
     updateAdminTabVisibility();
-    applySystemConfig(systemConfig);
+    document.querySelector('.nav-btn[data-tab="tab-game"]').click();
+  });
+
+  adminEls.adminSaveBtn.addEventListener('click', async () => {
+    adminEls.adminSaveBtn.disabled = true;
+    const ok = await saveSystemConfig(adminEls.adminMaintToggle.checked, adminEls.adminBannerInput.value);
+    adminEls.adminSaveBtn.disabled = false;
+    if (ok) {
+      adminEls.adminSaveOk.style.display = 'block';
+      setTimeout(() => { adminEls.adminSaveOk.style.display = 'none'; }, 3000);
+    }
   });
 }

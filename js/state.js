@@ -1,25 +1,24 @@
-let currentDailyRiddle = null;
-let allPlayersCache = [];
-let systemConfig = { maintenance: false, bannerText: '' };
-let isAdminUnlocked = sessionStorage.getItem('pismeno_admin') === '1';
+function getPragueDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(d);
 
-function nickToPlayerId(nick) {
-  const clean = nick.trim().toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]/g, '_');
-  return 'nick_' + clean;
+  const y = parts.find(p => p.type === 'year').value;
+  const m = parts.find(p => p.type === 'month').value;
+  const day = parts.find(p => p.type === 'day').value;
+  return `${y}-${m}-${day}`;
 }
 
-async function hashPassword(password) {
-  const msgUint8 = new TextEncoder().encode('pismeno_salt_' + String(password));
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
+const todayDateKey = getPragueDateKey(0);
+const yesterdayDateKey = getPragueDateKey(-1);
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-  playerId: '',
+const defaultState = {
+  playerId: null,
   nickname: '',
   passwordHash: '',
   registered: false,
@@ -34,46 +33,54 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   todayDate: todayDateKey,
   todaySolved: false,
   todayAttempts: 0,
+  todayHints: 0,
+  todayHintsList: [],
   todayGuesses: [],
-  todaySolvedAt: null,
-  usedComments: [],
-  lastSpecialAttempt: 0,
-  lastSpecialTone: ''
+  todaySolvedAt: null
 };
 
-if (!Array.isArray(state.todayGuesses)) state.todayGuesses = [];
-if (!Array.isArray(state.solvedDates)) state.solvedDates = [];
-if (!Array.isArray(state.usedComments)) state.usedComments = [];
-if (!state.badges || typeof state.badges !== 'object') state.badges = {};
-if (!state.favoriteRiddles || typeof state.favoriteRiddles !== 'object') state.favoriteRiddles = {};
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...defaultState };
+    const parsed = JSON.parse(raw);
 
-if (state.todayDate !== todayDateKey) {
-  const yDate = new Date(Date.now() - 86400000);
-  const yParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Prague',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(yDate);
-  const yKey = `${yParts.find(p => p.type === 'year').value}-${yParts.find(p => p.type === 'month').value}-${yParts.find(p => p.type === 'day').value}`;
+    // KONTROLA PŘERUŠENÍ ŠŇŮRY (jen pokud nehrál ani dnes ani včera)
+    if (
+      parsed.lastSolvedDate &&
+      parsed.lastSolvedDate !== todayDateKey &&
+      parsed.lastSolvedDate !== yesterdayDateKey
+    ) {
+      parsed.streak = 0;
+    }
 
-  if (state.lastSolvedDate !== yKey) state.streak = 0;
-  state.todayDate = todayDateKey;
-  state.todaySolved = false;
-  state.todayAttempts = 0;
-  state.todayGuesses = [];
-  state.todaySolvedAt = null;
-  state.usedComments = [];
-  state.lastSpecialAttempt = 0;
-  state.lastSpecialTone = '';
+    // NOVÝ DEN -> VŽDY VYMAZAT VČEREJŠÍ TIPY I VČEREJŠÍ NÁPOVĚDY!
+    if (parsed.todayDate !== todayDateKey) {
+      parsed.todayDate = todayDateKey;
+      parsed.todaySolved = false;
+      parsed.todayAttempts = 0;
+      parsed.todayHints = 0;
+      parsed.todayHintsList = [];
+      parsed.todayGuesses = [];
+      parsed.todaySolvedAt = null;
+    }
+
+    if (!Array.isArray(parsed.solvedDates)) parsed.solvedDates = [];
+    if (!parsed.favoriteRiddles || typeof parsed.favoriteRiddles !== 'object') parsed.favoriteRiddles = {};
+    if (!parsed.badges || typeof parsed.badges !== 'object') parsed.badges = {};
+    if (!Array.isArray(parsed.todayHintsList)) parsed.todayHintsList = [];
+    parsed.todayHints = parsed.todayHintsList.length;
+
+    return { ...defaultState, ...parsed };
+  } catch {
+    return { ...defaultState };
+  }
 }
+
+let state = loadState();
 
 function saveState() {
+  state.todayDate = todayDateKey;
+  state.todayHints = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function getFallbackUniqueRiddle() {
-  const numericDate = Number(todayDateKey.replace(/-/g, '')) || 1;
-  const index = numericDate % RIDDLES.length;
-  return RIDDLES[index];
 }

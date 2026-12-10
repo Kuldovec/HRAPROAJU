@@ -1,48 +1,62 @@
-let currentArchiveSort = 'date';
+let currentArchiveSort = 'date'; // 'date' | 'stars'
 
 const profileEls = {
   profileNickDisplay: document.getElementById('profileNickDisplay'),
-  statStreak: document.getElementById('statStreak'),
+  statSolved: document.getElementById('statSolved'),
   statTodayAttempts: document.getElementById('statTodayAttempts'),
   statAvgGuesses: document.getElementById('statAvgGuesses'),
-  statSolved: document.getElementById('statSolved'),
+  statStreak: document.getElementById('statStreak'),
   badgesGrid: document.getElementById('badgesGrid'),
   riddleArchiveList: document.getElementById('riddleArchiveList'),
-  shareGameUrl: document.getElementById('shareGameUrl'),
   copyShareUrlBtn: document.getElementById('copyShareUrlBtn')
 };
 
 const BADGE_DEFINITIONS = [
-  { key: 'streak_365', icon: '👑', name: 'Král roku', desc: '365 vyřešených dnů za sebou bez zaváhání' },
-  { key: 'hard_riddle', icon: '🧠', name: 'Velmistr logiky', desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)' },
-  { key: 'hard_math', icon: '📐', name: 'Matematický génius', desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)' },
-  { key: 'first_try', icon: '🎯', name: 'První trefa', desc: 'Uhádnutí dnešní výzvy hned na 1. pokus' },
-  { key: 'streak_7', icon: '🔥', name: 'Nezlomný týden', desc: '7 vyřešených dnů v řadě bez přerušení' },
-  { key: 'speedster', icon: '⚡', name: 'Bleskový postřeh', desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)' }
+  { key: 'streak_365',   icon: '👑', name: 'Král roku',         desc: '365 vyřešených dnů za sebou bez zaváhání' },
+  { key: 'hard_riddle',  icon: '🧠', name: 'Velmistr logiky',   desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)' },
+  { key: 'hard_math',    icon: '📐', name: 'Matematický génius',desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)' },
+  { key: 'first_try',    icon: '🎯', name: 'První trefa',       desc: 'Uhádnutí dnešní výzvy hned na 1. pokus' },
+  { key: 'streak_7',     icon: '🔥', name: 'Nezlomný týden',    desc: '7 vyřešených dnů v řadě bez přerušení' },
+  { key: 'speedster',    icon: '⚡', name: 'Bleskový postřeh',  desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)' }
 ];
-
-function formatCzechDate(dateKey) {
-  const [y, m, d] = String(dateKey).split('-');
-  if (!y || !m || !d) return dateKey;
-  return `${Number(d)}. ${Number(m)}. ${y}`;
-}
 
 function renderBadges() {
   if (!profileEls.badgesGrid) return;
   profileEls.badgesGrid.innerHTML = '';
 
-  BADGE_DEFINITIONS.forEach(b => {
-    const unlockedDate = state.badges[b.key];
-    const isUnlocked = Boolean(unlockedDate);
+  const userBadges = (state.badges && typeof state.badges === 'object') ? state.badges : {};
 
+  BADGE_DEFINITIONS.forEach(def => {
+    const raw = userBadges[def.key];
+    let count = 0;
+    let lastDate = '';
+
+    if (typeof raw === 'number') {
+      count = raw;
+    } else if (raw && typeof raw === 'object') {
+      count = Number(raw.count || 1);
+      lastDate = raw.lastDate || '';
+    } else if (typeof raw === 'string' && raw.length > 0) {
+      count = 1;
+      lastDate = raw;
+    }
+
+    const isUnlocked = count > 0;
     const card = document.createElement('div');
     card.className = `badge-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+
+    const countPill = count > 1 ? `<span class="badge-count-pill">${count}×</span>` : '';
+    const dateLine = isUnlocked
+      ? `<span class="badge-date">${lastDate ? `Získáno: ${escapeHtml(lastDate)}` : 'Získáno ✓'}</span>`
+      : '';
+
     card.innerHTML = `
-      <div class="badge-icon">${b.icon}</div>
-      <div class="badge-body">
-        <div class="badge-name">${b.name}</div>
-        <div class="badge-desc">${b.desc}</div>
-        ${isUnlocked ? `<div class="badge-date">Získáno: ${escapeHtml(unlockedDate)}</div>` : ''}
+      ${countPill}
+      <div class="badge-icon">${def.icon}</div>
+      <div class="badge-info">
+        <div class="badge-name">${def.name}</div>
+        <div class="badge-desc">${def.desc}</div>
+        ${dateLine}
       </div>
     `;
     profileEls.badgesGrid.appendChild(card);
@@ -50,105 +64,183 @@ function renderBadges() {
 }
 
 function renderProfile() {
-  if (state.registered) {
-    profileEls.profileNickDisplay.textContent = state.nickname;
+  if (profileEls.profileNickDisplay) {
+    profileEls.profileNickDisplay.textContent = state.nickname || 'Hráč';
   }
+  if (profileEls.statSolved) profileEls.statSolved.textContent = state.solvedCount;
+  if (profileEls.statTodayAttempts) profileEls.statTodayAttempts.textContent = state.todayAttempts;
+  if (profileEls.statStreak) profileEls.statStreak.textContent = state.streak;
 
-  profileEls.statStreak.textContent = state.streak;
-  profileEls.statTodayAttempts.textContent = state.todayAttempts;
-  profileEls.statSolved.textContent = state.solvedCount;
-  profileEls.statAvgGuesses.textContent = (state.solvedCount > 0 && state.totalWinGuesses > 0)
-    ? (state.totalWinGuesses / state.solvedCount).toFixed(1).replace('.', ',')
-    : '—';
+  if (profileEls.statAvgGuesses) {
+    if (state.solvedCount > 0 && state.totalWinGuesses > 0) {
+      const avg = (state.totalWinGuesses / state.solvedCount).toFixed(1).replace('.', ',');
+      profileEls.statAvgGuesses.textContent = avg;
+    } else {
+      profileEls.statAvgGuesses.textContent = '—';
+    }
+  }
 
   renderBadges();
 }
 
+function getAllPastDateKeys(remoteKeys) {
+  const set = new Set();
+
+  // Přidáme všechna data z Firebase databáze až po dnešek
+  remoteKeys.forEach(k => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
+  });
+
+  // Přidáme všechna data, která hráč kdy vyřešil
+  (state.solvedDates || []).forEach(k => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
+  });
+
+  // Pokud je v databázi méně než 30 dnů, doplníme i předchozí dny ze záložního seznamu hádanek
+  if (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES)) {
+    for (let offset = 0; offset < Math.min(30, FALLBACK_RIDDLES.length); offset++) {
+      const dk = getPragueDateKey(-offset);
+      if (dk <= todayDateKey) set.add(dk);
+    }
+  }
+
+  return Array.from(set);
+}
+
 async function renderRiddleArchive() {
-  const archive = await loadRiddleArchive();
+  if (!profileEls.riddleArchiveList) return;
+
+  let remoteRiddles = {};
+  if (FIREBASE_DB_URL) {
+    try {
+      const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
+      const res = await fetch(`${cleanUrl}/daily_riddles.json`);
+      const data = await res.json();
+      if (data && typeof data === 'object') remoteRiddles = data;
+    } catch (err) {
+      console.warn('Chyba načítání archivu hádanek:', err);
+    }
+  }
+
+  const solvedSet = new Set(Array.isArray(state.solvedDates) ? state.solvedDates : []);
+  if (state.todaySolved) solvedSet.add(todayDateKey);
+
+  const allDates = getAllPastDateKeys(Object.keys(remoteRiddles));
+  const items = [];
+
+  allDates.forEach(dateKey => {
+    let r = remoteRiddles[dateKey];
+    if (!r && typeof getFallbackRiddleForDate === 'function') {
+      r = getFallbackRiddleForDate(dateKey);
+    }
+    if (!r || !r.text) return;
+
+    const isSolved = solvedSet.has(dateKey);
+    // Dnešní hádanku ukážeme až po vyřešení, všechny starší dny ukážeme vždy
+    if (dateKey === todayDateKey && !isSolved) return;
+
+    const mainAnswer = Array.isArray(r.answers) && r.answers.length > 0 ? r.answers[0] : '—';
+    const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dateKey] : 0;
+    const stars = rawRating === true ? 10 : Math.min(10, Math.max(0, Number(rawRating) || 0));
+
+    items.push({
+      dateKey,
+      text: r.text,
+      answer: mainAnswer,
+      explanation: r.explanation || '',
+      difficulty: r.difficulty || 5,
+      isSolved,
+      stars
+    });
+  });
+
   profileEls.riddleArchiveList.innerHTML = '';
 
-  if (archive.length === 0) {
-    profileEls.riddleArchiveList.innerHTML = '<div class="empty-lb">Zatím zde nejsou žádné uložené hádanky.</div>';
+  if (items.length === 0) {
+    profileEls.riddleArchiveList.innerHTML = '<div class="empty-lb">Zatím tu nejsou žádné minulé hádanky.</div>';
     return;
   }
 
-  const sortedArchive = [...archive].sort((a, b) => {
-    if (currentArchiveSort === 'stars') {
-      const starsA = Number(state.favoriteRiddles[a.dateKey] || 0);
-      const starsB = Number(state.favoriteRiddles[b.dateKey] || 0);
-      if (starsB !== starsA) return starsB - starsA;
-    }
-    return b.dateKey.localeCompare(a.dateKey);
-  });
+  if (currentArchiveSort === 'stars') {
+    items.sort((a, b) => b.stars - a.stars || b.dateKey.localeCompare(a.dateKey));
+  } else {
+    items.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  }
 
-  sortedArchive.forEach(item => {
-    const isToday = item.dateKey === todayDateKey;
-    const isSolved = state.solvedDates.includes(item.dateKey) || (isToday && state.todaySolved);
-    const mainAns = Array.isArray(item.answers) && item.answers.length > 0 ? item.answers[0] : '—';
-    const currentStars = Number(state.favoriteRiddles[item.dateKey] || 0);
-
+  items.forEach(item => {
     const card = document.createElement('div');
-    card.className = `archive-item ${currentStars > 0 ? 'is-starred' : ''}`;
+    card.className = 'archive-card';
 
     let starsHtml = '';
-    for (let s = 1; s <= 3; s++) {
-      starsHtml += `<button type="button" class="star-btn ${s <= currentStars ? 'active' : ''}" data-star="${s}" title="${s} ${s === 1 ? 'hvězdička' : 'hvězdičky'}">⭐</button>`;
+    for (let s = 1; s <= 10; s++) {
+      const filled = s <= item.stars ? 'filled' : '';
+      starsHtml += `<button type="button" class="star-rate-btn ${filled}" data-date="${item.dateKey}" data-star="${s}" title="Hodnotit ${s} z 10 hvězdiček">★</button>`;
     }
 
-    let answerBlockHtml = '';
-    if (isSolved) {
-      answerBlockHtml = `<div class="archive-answer solved">✓ Správná odpověď: ${escapeHtml(mainAns)}</div>`;
-    } else if (isToday) {
-      answerBlockHtml = `<div class="archive-answer unsolved">🔒 Dnešní hádanka zatím čeká na rozluštění</div>`;
-    } else {
-      answerBlockHtml = `<div class="archive-answer faded-missed">Správná odpověď: ${escapeHtml(mainAns)} (neuhádnuto)</div>`;
-    }
+    const statusBadge = item.isSolved
+      ? `<span class="arch-status-pill solved">✓ Vyřešeno</span>`
+      : `<span class="arch-status-pill missed">Nevyřešeno</span>`;
 
     card.innerHTML = `
-      <div class="archive-head">
-        <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)}</span>
-        <div class="star-rating-group" aria-label="Oblíbenost hádanky">${starsHtml}</div>
+      <div class="archive-card-top">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)}</span>
+          ${statusBadge}
+        </div>
+        <div class="star-rating-row ten-stars" aria-label="Hodnocení hádanky 1 až 10 hvězdiček">
+          ${starsHtml}
+        </div>
       </div>
       <div class="archive-question">${escapeHtml(item.text)}</div>
-      ${answerBlockHtml}
+      <div class="archive-answer-pill">
+        <span>Správná odpověď:</span> <strong>${escapeHtml(item.answer)}</strong>
+      </div>
     `;
-
-    card.querySelectorAll('.star-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const clickedStar = Number(btn.dataset.star);
-        const nextRating = (state.favoriteRiddles[item.dateKey] === clickedStar) ? 0 : clickedStar;
-        if (nextRating === 0) delete state.favoriteRiddles[item.dateKey];
-        else state.favoriteRiddles[item.dateKey] = nextRating;
-        saveState();
-        renderRiddleArchive();
-        await syncPlayerToLive();
-      });
-    });
-
     profileEls.riddleArchiveList.appendChild(card);
+  });
+
+  profileEls.riddleArchiveList.querySelectorAll('.star-rate-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const dk = btn.dataset.date;
+      const clickedStar = Number(btn.dataset.star);
+      const currentVal = Number(state.favoriteRiddles[dk] || 0);
+
+      if (currentVal === clickedStar) {
+        delete state.favoriteRiddles[dk];
+      } else {
+        state.favoriteRiddles[dk] = clickedStar;
+      }
+
+      saveState();
+      await renderRiddleArchive();
+      await syncPlayerToLive();
+    });
   });
 }
 
 function initProfileEvents() {
   document.querySelectorAll('.archive-sort-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       document.querySelectorAll('.archive-sort-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentArchiveSort = btn.dataset.sort;
-      renderRiddleArchive();
+      await renderRiddleArchive();
     });
   });
 
   if (profileEls.copyShareUrlBtn) {
     profileEls.copyShareUrlBtn.addEventListener('click', async () => {
-      const urlText = profileEls.shareGameUrl.textContent.trim();
+      const urlText = 'https://pismeno.vercel.app';
       try {
         await navigator.clipboard.writeText(urlText);
         profileEls.copyShareUrlBtn.textContent = 'Zkopírováno ✓';
-        setTimeout(() => { profileEls.copyShareUrlBtn.textContent = 'Kopírovat'; }, 2000);
-      } catch (err) {
-        window.prompt('Zkopíruj odkaz na hru:', urlText);
+        profileEls.copyShareUrlBtn.classList.add('copied');
+        setTimeout(() => {
+          profileEls.copyShareUrlBtn.textContent = 'Kopírovat';
+          profileEls.copyShareUrlBtn.classList.remove('copied');
+        }, 2200);
+      } catch {
+        alert('Odkaz ke sdílení: ' + urlText);
       }
     });
   }
