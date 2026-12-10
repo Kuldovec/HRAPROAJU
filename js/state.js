@@ -17,6 +17,26 @@ function getPragueDateKey(offsetDays = 0) {
 const todayDateKey = getPragueDateKey(0);
 const yesterdayDateKey = getPragueDateKey(-1);
 
+let allPlayersCache = [];
+let currentDailyRiddle = null;
+let systemConfig = { maintenance: false, bannerText: '' };
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatCzechDate(dateKey) {
+  if (!dateKey || typeof dateKey !== 'string') return '';
+  const parts = dateKey.split('-');
+  if (parts.length !== 3) return dateKey;
+  return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
+}
+
 const defaultState = {
   playerId: null,
   nickname: '',
@@ -45,7 +65,6 @@ function loadState() {
     if (!raw) return { ...defaultState };
     const parsed = JSON.parse(raw);
 
-    // KONTROLA PŘERUŠENÍ ŠŇŮRY (jen pokud nehrál ani dnes ani včera)
     if (
       parsed.lastSolvedDate &&
       parsed.lastSolvedDate !== todayDateKey &&
@@ -54,7 +73,6 @@ function loadState() {
       parsed.streak = 0;
     }
 
-    // NOVÝ DEN -> VŽDY VYMAZAT VČEREJŠÍ TIPY I VČEREJŠÍ NÁPOVĚDY!
     if (parsed.todayDate !== todayDateKey) {
       parsed.todayDate = todayDateKey;
       parsed.todaySolved = false;
