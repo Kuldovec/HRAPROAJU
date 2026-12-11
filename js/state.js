@@ -1,40 +1,42 @@
-function getPragueDateKey(offsetDays = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Prague',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(d);
+if (typeof getPragueDateKey !== 'function') {
+  window.getPragueDateKey = function (offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Prague',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(d);
 
-  const y = parts.find(p => p.type === 'year').value;
-  const m = parts.find(p => p.type === 'month').value;
-  const day = parts.find(p => p.type === 'day').value;
-  return `${y}-${m}-${day}`;
+    const y = parts.find(p => p.type === 'year').value;
+    const m = parts.find(p => p.type === 'month').value;
+    const day = parts.find(p => p.type === 'day').value;
+    return `${y}-${m}-${day}`;
+  };
 }
 
-const todayDateKey = getPragueDateKey(0);
-const yesterdayDateKey = getPragueDateKey(-1);
+var todayDateKey = typeof todayDateKey !== 'undefined' ? todayDateKey : getPragueDateKey(0);
+var yesterdayDateKey = typeof yesterdayDateKey !== 'undefined' ? yesterdayDateKey : getPragueDateKey(-1);
 
-let allPlayersCache = [];
-let currentDailyRiddle = null;
-let systemConfig = { maintenance: false, bannerText: '' };
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+if (typeof escapeHtml !== 'function') {
+  window.escapeHtml = function (str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
 }
 
-function formatCzechDate(dateKey) {
-  if (!dateKey || typeof dateKey !== 'string') return '';
-  const parts = dateKey.split('-');
-  if (parts.length !== 3) return dateKey;
-  return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
+if (typeof formatCzechDate !== 'function') {
+  window.formatCzechDate = function (dateKey) {
+    if (!dateKey || typeof dateKey !== 'string') return '';
+    const parts = dateKey.split('-');
+    if (parts.length !== 3) return dateKey;
+    return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
+  };
 }
 
 const defaultState = {
@@ -95,7 +97,7 @@ function loadState() {
   }
 }
 
-let state = loadState();
+var state = loadState();
 
 function saveState() {
   state.todayDate = todayDateKey;

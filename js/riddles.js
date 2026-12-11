@@ -119,4 +119,4 @@ const RIDDLES = [
     closeHints: ['noe', 'archa', 'dve', 'dva', 'par'],
     explanation: 'Žádné – archu stavěl Noe, nikoli Mojžíš.'
   }
-];v
+];
