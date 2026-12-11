@@ -1,4 +1,4 @@
-let currentLbMode = 'guesses'; // 'guesses' | 'streak' | 'stories'
+let currentLbMode = 'guesses'; // 'guesses' | 'streak'
 
 const lbEls = {
   leaderboardList: document.getElementById('leaderboardList'),
@@ -6,18 +6,14 @@ const lbEls = {
 };
 
 function renderLeaderboard() {
-  lbEls.totalPlayersCount.textContent = `Registrovaní hráči: ${allPlayersCache.length}`;
+  if (!lbEls.leaderboardList) return;
+
+  if (lbEls.totalPlayersCount) {
+    lbEls.totalPlayersCount.textContent = `Registrovaní hráči: ${allPlayersCache.length}`;
+  }
 
   let sorted = [];
-  if (currentLbMode === 'stories') {
-    sorted = allPlayersCache
-      .filter(p => p.todayStoryDate === todayDateKey && p.todayStorySolved && p.todayStoryQuestions > 0)
-      .sort((a, b) =>
-        (a.todayStoryHints || 0) - (b.todayStoryHints || 0) ||
-        a.todayStoryQuestions - b.todayStoryQuestions ||
-        (a.todayStorySolvedAt || 0) - (b.todayStorySolvedAt || 0)
-      );
-  } else if (currentLbMode === 'guesses') {
+  if (currentLbMode === 'guesses') {
     const solvedPlayers = allPlayersCache
       .filter(p => p.todayDate === todayDateKey && p.todaySolved && p.todayAttempts > 0)
       .sort((a, b) =>
@@ -47,9 +43,9 @@ function renderLeaderboard() {
   lbEls.leaderboardList.innerHTML = '';
 
   if (sorted.length === 0) {
-    let emptyText = 'Dnes ještě nikdo nezačal hádat. Buď první!';
-    if (currentLbMode === 'stories') emptyText = 'Dnešní Černou historku ještě nikdo nerozlouskl. Budeš první detektiv?';
-    if (currentLbMode === 'streak') emptyText = 'Zatím nikdo nedrží aktivní vítěznou šňůru.';
+    const emptyText = currentLbMode === 'streak'
+      ? 'Zatím nikdo nedrží aktivní vítěznou šňůru.'
+      : 'Dnes ještě nikdo nezačal hádat. Buď první!';
     lbEls.leaderboardList.innerHTML = `<div class="empty-lb">${emptyText}</div>`;
     return;
   }
@@ -61,17 +57,7 @@ function renderLeaderboard() {
     let topClass = '';
     let scoreHtml = '';
 
-    if (currentLbMode === 'stories') {
-      solvedRankCounter++;
-      rankBadge = solvedRankCounter === 1 ? '🥇' : (solvedRankCounter === 2 ? '🥈' : (solvedRankCounter === 3 ? '🥉' : `${solvedRankCounter}.`));
-      if (solvedRankCounter <= 3) topClass = `top-${solvedRankCounter}`;
-
-      const h = p.todayStoryHints || 0;
-      const q = p.todayStoryQuestions || 0;
-      const hLbl = h === 1 ? 'nápověda' : (h >= 2 && h <= 4 ? 'nápovědy' : 'nápověd');
-      const qLbl = q === 1 ? 'otázka' : (q >= 2 && q <= 4 ? 'otázky' : 'otázek');
-      scoreHtml = `<strong>${h} ${hLbl}</strong><small>${q} ${qLbl}</small>`;
-    } else if (currentLbMode === 'guesses') {
+    if (currentLbMode === 'guesses') {
       const hintsUsed = p.todayHints || 0;
       const attempts = p.todayAttempts || 0;
       const tipLbl = attempts === 1 ? 'tip' : (attempts >= 2 && attempts <= 4 ? 'tipy' : 'tipů');
@@ -99,13 +85,13 @@ function renderLeaderboard() {
     const row = document.createElement('div');
     row.className = `lb-row ${topClass} ${p.isMe ? 'me' : ''}`;
     if (!p.todaySolved && currentLbMode === 'guesses') {
-      row.style.opacity = '0.78';
+      row.style.opacity = '0.82';
       row.style.borderStyle = 'dashed';
     }
     row.innerHTML = `
       <div class="lb-rank">${rankBadge}</div>
-      <div class="lb-name">${escapeHtml(p.name)}</div>
-      <div class="lb-score">${scoreHtml}</div>
+      <div class="lb-name" style="flex:1 1 auto; text-align:left;">${escapeHtml(p.name)}</div>
+      <div class="lb-score" style="text-align:right; flex-shrink:0;">${scoreHtml}</div>
     `;
     lbEls.leaderboardList.appendChild(row);
   });
@@ -113,10 +99,14 @@ function renderLeaderboard() {
 
 function initLeaderboardEvents() {
   document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+    if (btn.dataset.mode === 'stories') {
+      btn.style.display = 'none';
+      return;
+    }
     btn.addEventListener('click', () => {
       document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      currentLbMode = btn.dataset.mode;
+      currentLbMode = btn.dataset.mode === 'streak' ? 'streak' : 'guesses';
       renderLeaderboard();
     });
   });
