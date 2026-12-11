@@ -40,10 +40,28 @@ function startLogoPiAnimation() {
   }, 60000);
 }
 
+function hideDarkStoriesControls() {
+  document.querySelectorAll('.mode-switch-btn, .mode-switcher, .mode-switcher-wrap, #blackStoryView, #darkStoriesPanel').forEach(el => {
+    el.style.display = 'none';
+  });
+
+  document.querySelectorAll('button, a, .mode-btn, .lb-tab').forEach(el => {
+    const txt = (el.textContent || '').trim();
+    if (/čern[eé]\s*historky/i.test(txt)) {
+      const parentSwitcher = el.closest('.mode-switcher, .mode-switcher-wrap');
+      if (parentSwitcher && parentSwitcher.children.length <= 2) {
+        parentSwitcher.style.display = 'none';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+  });
+}
+
 function switchAppMode(mode) {
-  activeAppMode = mode;
+  activeAppMode = 'riddles';
   document.querySelectorAll('.mode-switch-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.appMode === mode);
+    b.classList.toggle('active', b.dataset.appMode === 'riddles');
   });
 
   const subtitleEl = document.getElementById('headerSubtitle');
@@ -51,25 +69,18 @@ function switchAppMode(mode) {
   const storyView = document.getElementById('blackStoryView');
   const navFirstText = document.getElementById('navFirstTabText');
 
-  if (mode === 'stories') {
-    document.body.classList.add('dark-stories-mode');
-    if (subtitleEl) subtitleEl.textContent = 'Temné detektivní záhady · Již brzy';
-    if (gameView) gameView.style.display = 'none';
-    if (storyView) storyView.style.display = 'block';
-    if (navFirstText) navFirstText.textContent = 'Případ';
-  } else {
-    document.body.classList.remove('dark-stories-mode');
-    if (subtitleEl) subtitleEl.textContent = systemConfig.bannerText || 'Hádanky a matematické chytáky';
-    if (gameView) gameView.style.display = 'block';
-    if (storyView) storyView.style.display = 'none';
-    if (navFirstText) navFirstText.textContent = 'Hádanka';
-  }
+  document.body.classList.remove('dark-stories-mode');
+  if (subtitleEl) subtitleEl.textContent = systemConfig.bannerText || 'Hádanky a matematické chytáky';
+  if (gameView) gameView.style.display = 'block';
+  if (storyView) storyView.style.display = 'none';
+  if (navFirstText) navFirstText.textContent = 'Hádanka';
+  hideDarkStoriesControls();
 }
 
 function initNavigationEvents() {
   document.querySelectorAll('.mode-switch-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      switchAppMode(btn.dataset.appMode);
+      switchAppMode('riddles');
     });
   });
 
@@ -101,6 +112,7 @@ async function bootstrapApp() {
   initAdminEvents();
   initNavigationEvents();
   startLogoPiAnimation();
+  hideDarkStoriesControls();
 
   checkWelcomeAuth();
   updateAdminTabVisibility();
@@ -109,6 +121,11 @@ async function bootstrapApp() {
   applySystemConfig(cfg);
 
   const riddle = await loadTodayRiddle();
+  currentDailyRiddle = riddle;
+  if (typeof syncHintsWithCurrentRiddle === 'function') {
+    syncHintsWithCurrentRiddle();
+  }
+
   renderDifficulty(riddle.difficulty);
   gameEls.riddleText.textContent = riddle.text;
   renderGuessHistory();
@@ -125,11 +142,13 @@ async function bootstrapApp() {
   await syncPlayerToLive();
   await refreshAllPlayers();
   await renderRiddleArchive();
+  hideDarkStoriesControls();
 
   setInterval(async () => {
     await refreshAllPlayers();
     const latestCfg = await loadSystemConfig();
     applySystemConfig(latestCfg);
+    hideDarkStoriesControls();
   }, 10000);
 }
 
