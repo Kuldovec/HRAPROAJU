@@ -67,9 +67,9 @@ function renderProfile() {
   if (profileEls.profileNickDisplay) {
     profileEls.profileNickDisplay.textContent = state.nickname || 'Hráč';
   }
-  if (profileEls.statSolved) profileEls.statSolved.textContent = state.solvedCount;
-  if (profileEls.statTodayAttempts) profileEls.statTodayAttempts.textContent = state.todayAttempts;
-  if (profileEls.statStreak) profileEls.statStreak.textContent = state.streak;
+  if (profileEls.statSolved) profileEls.statSolved.textContent = state.solvedCount || 0;
+  if (profileEls.statTodayAttempts) profileEls.statTodayAttempts.textContent = state.todayAttempts || 0;
+  if (profileEls.statStreak) profileEls.statStreak.textContent = state.streak || 0;
 
   if (profileEls.statAvgGuesses) {
     if (state.solvedCount > 0 && state.totalWinGuesses > 0) {
@@ -83,25 +83,30 @@ function renderProfile() {
   renderBadges();
 }
 
-function getAllPastDateKeys(remoteKeys) {
+function getAllHistoricalDateKeys(remoteKeys) {
   const set = new Set();
 
-  // Přidáme všechna data z Firebase databáze až po dnešek
+  // 1. Všechna data uložená ve Firebase až po dnešek
   remoteKeys.forEach(k => {
     if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
   });
 
-  // Přidáme všechna data, která hráč kdy vyřešil
+  // 2. Všechna data, která hráč kdy vyřešil nebo ohodnotil
   (state.solvedDates || []).forEach(k => {
     if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
   });
+  Object.keys(state.favoriteRiddles || {}).forEach(k => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
+  });
 
-  // Pokud je v databázi méně než 30 dnů, doplníme i předchozí dny ze záložního seznamu hádanek
-  if (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES)) {
-    for (let offset = 0; offset < Math.min(30, FALLBACK_RIDDLES.length); offset++) {
-      const dk = getPragueDateKey(-offset);
-      if (dk <= todayDateKey) set.add(dk);
-    }
+  // 3. Doplníme minimálně posledních 30 dnů ze záložního seznamu hádanek, aby historie nebyla prázdná
+  const totalBackDays = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES))
+    ? Math.max(30, FALLBACK_RIDDLES.length)
+    : 30;
+
+  for (let offset = 0; offset < totalBackDays; offset++) {
+    const dk = getPragueDateKey(-offset);
+    if (dk <= todayDateKey) set.add(dk);
   }
 
   return Array.from(set);
@@ -111,7 +116,7 @@ async function renderRiddleArchive() {
   if (!profileEls.riddleArchiveList) return;
 
   let remoteRiddles = {};
-  if (FIREBASE_DB_URL) {
+  if (typeof FIREBASE_DB_URL !== 'undefined' && FIREBASE_DB_URL) {
     try {
       const cleanUrl = FIREBASE_DB_URL.replace(/\/$/, '');
       const res = await fetch(`${cleanUrl}/daily_riddles.json`);
@@ -125,10 +130,11 @@ async function renderRiddleArchive() {
   const solvedSet = new Set(Array.isArray(state.solvedDates) ? state.solvedDates : []);
   if (state.todaySolved) solvedSet.add(todayDateKey);
 
-  const allDates = getAllPastDateKeys(Object.keys(remoteRiddles));
+  const allDates = getAllHistoricalDateKeys(Object.keys(remoteRiddles));
   const items = [];
+  const seenTexts = new Set();
 
-  allDates.forEach(dateKey => {
+  allDates.sort((a, b) => b.localeCompare(a)).forEach(dateKey => {
     let r = remoteRiddles[dateKey];
     if (!r && typeof getFallbackRiddleForDate === 'function') {
       r = getFallbackRiddleForDate(dateKey);
@@ -136,8 +142,13 @@ async function renderRiddleArchive() {
     if (!r || !r.text) return;
 
     const isSolved = solvedSet.has(dateKey);
-    // Dnešní hádanku ukážeme až po vyřešení, všechny starší dny ukážeme vždy
+    // Dnešní hádanku ukážeme ve vzpomínkách až po jejím vyřešení, všechny starší dny ukážeme vždy
     if (dateKey === todayDateKey && !isSolved) return;
+
+    // Pokud by záložní generátor vrátil duplicitní text pro dny bez databáze, přeskočíme duplicitu
+    const normQuestion = r.text.trim().toLowerCase();
+    if (!remoteRiddles[dateKey] && seenTexts.has(normQuestion)) return;
+    seenTexts.add(normQuestion);
 
     const mainAnswer = Array.isArray(r.answers) && r.answers.length > 0 ? r.answers[0] : '—';
     const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dateKey] : 0;
@@ -148,7 +159,6 @@ async function renderRiddleArchive() {
       text: r.text,
       answer: mainAnswer,
       explanation: r.explanation || '',
-      difficulty: r.difficulty || 5,
       isSolved,
       stars
     });
@@ -179,22 +189,28 @@ async function renderRiddleArchive() {
 
     const statusBadge = item.isSolved
       ? `<span class="arch-status-pill solved">✓ Vyřešeno</span>`
-      : `<span class="arch-status-pill missed">Nevyřešeno</span>`;
+      : `<span class="arch-status-pill missed">Minulá výzva</span>`;
+
+    const ratingLabel = item.stars > 0 ? `<span class="star-score-tag">${item.stars}/10</span>` : '';
 
     card.innerHTML = `
       <div class="archive-card-top">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="archive-badges-left">
           <span class="archive-date-badge">📅 ${formatCzechDate(item.dateKey)}</span>
           ${statusBadge}
         </div>
-        <div class="star-rating-row ten-stars" aria-label="Hodnocení hádanky 1 až 10 hvězdiček">
-          ${starsHtml}
+        <div class="star-rating-wrap">
+          <div class="star-rating-row ten-stars" aria-label="Hodnocení hádanky 1 až 10 hvězdiček">
+            ${starsHtml}
+          </div>
+          ${ratingLabel}
         </div>
       </div>
       <div class="archive-question">${escapeHtml(item.text)}</div>
       <div class="archive-answer-pill">
         <span>Správná odpověď:</span> <strong>${escapeHtml(item.answer)}</strong>
       </div>
+      ${item.explanation ? `<div class="archive-exp-text">${escapeHtml(item.explanation)}</div>` : ''}
     `;
     profileEls.riddleArchiveList.appendChild(card);
   });
@@ -218,6 +234,27 @@ async function renderRiddleArchive() {
   });
 }
 
+function logoutCurrentPlayer() {
+  if (!confirm('Opravdu se chceš odhlásit ze svého účtu?')) return;
+
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch { /* ignorovat */ }
+
+  state = {
+    ...defaultState,
+    todayDate: todayDateKey
+  };
+  saveState();
+
+  // Zobrazíme přihlašovací okno nebo obnovíme aplikaci
+  const welcomeModal = document.getElementById('welcomeModal');
+  if (welcomeModal) {
+    welcomeModal.style.display = 'flex';
+  }
+  window.location.reload();
+}
+
 function initProfileEvents() {
   document.querySelectorAll('.archive-sort-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -227,6 +264,20 @@ function initProfileEvents() {
       await renderRiddleArchive();
     });
   });
+
+  // Oprava tlačítka „Odhlásit se z účtu“ (najde ho podle ID i podle textu)
+  const logoutBtn = document.getElementById('logoutPlayerBtn')
+    || document.getElementById('logoutBtn')
+    || Array.from(document.querySelectorAll('#tab-profile button, .btn-logout')).find(
+      b => /odhl[aá]sit/i.test(b.textContent || '')
+    );
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      logoutCurrentPlayer();
+    });
+  }
 
   if (profileEls.copyShareUrlBtn) {
     profileEls.copyShareUrlBtn.addEventListener('click', async () => {

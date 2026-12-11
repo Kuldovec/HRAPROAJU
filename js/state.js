@@ -1,32 +1,44 @@
-if (typeof nickToPlayerId !== 'function') {
-  window.nickToPlayerId = function (nick) {
-    const clean = String(nick || '')
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9_-]+/g, '_')
-      .replace(/^_+|_+$/g, '');
-    return 'nick_' + clean;
+function nickToPlayerId(nick) {
+  const clean = String(nick || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '_');
+  return 'nick_' + clean;
+}
+
+async function hashPassword(password) {
+  const msgUint8 = new TextEncoder().encode('pismeno_salt_' + String(password));
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+if (typeof getPragueDateKey !== 'function') {
+  window.getPragueDateKey = function (offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Prague',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(d);
+
+    const y = parts.find(p => p.type === 'year').value;
+    const m = parts.find(p => p.type === 'month').value;
+    const day = parts.find(p => p.type === 'day').value;
+    return `${y}-${m}-${day}`;
   };
 }
 
-if (typeof hashPassword !== 'function') {
-  window.hashPassword = async function (password) {
-    const str = String(password || '');
-    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-      const data = new TextEncoder().encode(str);
-      const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuf))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-    }
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return 'fnv_' + (h >>> 0).toString(16);
+if (typeof formatCzechDate !== 'function') {
+  window.formatCzechDate = function (dateKey) {
+    if (!dateKey || typeof dateKey !== 'string') return '';
+    const parts = dateKey.split('-');
+    if (parts.length !== 3) return dateKey;
+    return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
   };
 }
 
@@ -65,7 +77,7 @@ if (typeof getFallbackUniqueRiddle !== 'function') {
 }
 
 const defaultState = {
-  playerId: null,
+  playerId: '',
   nickname: '',
   passwordHash: '',
   registered: false,
@@ -83,7 +95,10 @@ const defaultState = {
   todayHints: 0,
   todayHintsList: [],
   todayGuesses: [],
-  todaySolvedAt: null
+  todaySolvedAt: null,
+  usedComments: [],
+  lastSpecialAttempt: 0,
+  lastSpecialTone: ''
 };
 
 function loadState() {
@@ -92,10 +107,11 @@ function loadState() {
     if (!raw) return { ...defaultState };
     const parsed = JSON.parse(raw);
 
+    const yestKey = getPragueDateKey(-1);
     if (
       parsed.lastSolvedDate &&
       parsed.lastSolvedDate !== todayDateKey &&
-      parsed.lastSolvedDate !== yesterdayDateKey
+      parsed.lastSolvedDate !== yestKey
     ) {
       parsed.streak = 0;
     }
@@ -111,6 +127,8 @@ function loadState() {
     }
 
     if (!Array.isArray(parsed.solvedDates)) parsed.solvedDates = [];
+    if (!Array.isArray(parsed.todayGuesses)) parsed.todayGuesses = [];
+    if (!Array.isArray(parsed.usedComments)) parsed.usedComments = [];
     if (!parsed.favoriteRiddles || typeof parsed.favoriteRiddles !== 'object') parsed.favoriteRiddles = {};
     if (!parsed.badges || typeof parsed.badges !== 'object') parsed.badges = {};
     if (!Array.isArray(parsed.todayHintsList)) parsed.todayHintsList = [];

@@ -44,14 +44,14 @@
 .archive-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .archive-card {
-  background: rgba(6, 10, 18, 0.86);
+  background: rgba(6, 10, 18, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 15px;
-  padding: 13px 14px;
+  border-radius: 16px;
+  padding: 14px 15px;
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -62,6 +62,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.archive-badges-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
@@ -95,11 +102,17 @@
 }
 
 /* HODNOCENÍ 1–10 HVĚZDIČEK */
+.star-rating-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .star-rating-row,
 .star-rating-row.ten-stars {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   flex-wrap: nowrap;
 }
 
@@ -108,15 +121,15 @@
   background: transparent;
   border: none;
   color: #334155;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   line-height: 1;
-  padding: 2px 2px;
+  padding: 2px 1.5px;
   cursor: pointer;
   transition: transform 0.12s ease, color 0.15s ease;
 }
 
 .star-rate-btn:hover {
-  transform: scale(1.2);
+  transform: scale(1.22);
   color: #fde047;
 }
 
@@ -125,11 +138,21 @@
   text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
 }
 
+.star-score-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
 .archive-question {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
-  line-height: 1.5;
-  color: #f1f5f9;
+  line-height: 1.52;
+  color: #f8fafc;
 }
 
 .archive-answer-pill {
@@ -137,13 +160,20 @@
   border: 1px solid rgba(52, 211, 153, 0.3);
   border-radius: 10px;
   padding: 7px 11px;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   color: #6ee7b7;
 }
 
 .archive-answer-pill strong {
   color: #ffffff;
   font-weight: 800;
+}
+
+.archive-exp-text {
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: #94a3b8;
+  padding-left: 2px;
 }
 
 /* SDÍLENÍ ODKAZU NA HRU */
