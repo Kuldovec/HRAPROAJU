@@ -22,9 +22,35 @@ const adminEls = {
   adminPlayerList: document.getElementById('adminPlayerList')
 };
 
+function applySystemConfig() {
+  const cfg = (typeof systemConfig !== 'undefined' && systemConfig) ? systemConfig : { maintenance: false, bannerText: '' };
+  const isMaint = Boolean(cfg.maintenance);
+  const bannerTxt = (cfg.bannerText || '').trim();
+
+  if (adminEls.adminMaintToggle) adminEls.adminMaintToggle.checked = isMaint;
+  if (adminEls.adminBannerInput) adminEls.adminBannerInput.value = bannerTxt;
+
+  const subEl = document.querySelector('.subtitle, .header-sub, #headerSubtitle');
+  if (subEl) {
+    if (!subEl.dataset.defaultText) subEl.dataset.defaultText = subEl.textContent;
+    subEl.textContent = bannerTxt || subEl.dataset.defaultText;
+  }
+
+  const maintBanner = document.getElementById('maintenanceBanner');
+  if (maintBanner) {
+    maintBanner.style.display = isMaint ? 'block' : 'none';
+  }
+
+  if (isMaint && typeof gameEls !== 'undefined' && gameEls.riddleText) {
+    gameEls.riddleText.textContent = 'Právě probíhá krátká údržba hry. Zkus to prosím za chvilku!';
+    if (gameEls.answerInput) gameEls.answerInput.disabled = true;
+    if (gameEls.submitBtn) gameEls.submitBtn.disabled = true;
+  }
+}
+
 function updateAdminTabVisibility() {
-  adminEls.adminNavBtn.style.display = isAdminUnlocked ? 'flex' : 'none';
-  adminEls.adminTriggerBtn.classList.toggle('unlocked', isAdminUnlocked);
+  if (adminEls.adminNavBtn) adminEls.adminNavBtn.style.display = isAdminUnlocked ? 'flex' : 'none';
+  if (adminEls.adminTriggerBtn) adminEls.adminTriggerBtn.classList.toggle('unlocked', isAdminUnlocked);
 }
 
 function renderAdminStats() {
@@ -42,13 +68,14 @@ function renderAdminStats() {
 
   const topStreak = allPlayersCache.reduce((max, p) => Math.max(max, p.bestStreak || p.streak || 0), 0);
 
-  adminEls.adminTotalPlayers.textContent = total;
-  adminEls.adminTodayActive.textContent = activeToday.length;
-  adminEls.adminTodaySolved.textContent = solvedToday.length;
-  adminEls.adminSuccessRate.textContent = `${successRate} %`;
-  adminEls.adminGlobalAvg.textContent = avgToday;
-  adminEls.adminTopStreak.textContent = topStreak;
+  if (adminEls.adminTotalPlayers) adminEls.adminTotalPlayers.textContent = total;
+  if (adminEls.adminTodayActive) adminEls.adminTodayActive.textContent = activeToday.length;
+  if (adminEls.adminTodaySolved) adminEls.adminTodaySolved.textContent = solvedToday.length;
+  if (adminEls.adminSuccessRate) adminEls.adminSuccessRate.textContent = `${successRate} %`;
+  if (adminEls.adminGlobalAvg) adminEls.adminGlobalAvg.textContent = avgToday;
+  if (adminEls.adminTopStreak) adminEls.adminTopStreak.textContent = topStreak;
 
+  if (!adminEls.adminPlayerList) return;
   adminEls.adminPlayerList.innerHTML = '';
   const sortedByRecent = [...allPlayersCache].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
@@ -136,24 +163,28 @@ function renderAdminStats() {
 }
 
 function initAdminEvents() {
-  adminEls.adminTriggerBtn.addEventListener('click', () => {
-    if (isAdminUnlocked) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      adminEls.adminNavBtn.classList.add('active');
-      document.getElementById('tab-admin').classList.add('active');
-      refreshAllPlayers();
-      return;
-    }
-    adminEls.adminLoginModal.style.display = 'flex';
-    adminEls.adminPassInput.value = '';
-    adminEls.adminLoginErr.style.display = 'none';
-    adminEls.adminPassInput.focus();
-  });
+  if (adminEls.adminTriggerBtn) {
+    adminEls.adminTriggerBtn.addEventListener('click', () => {
+      if (isAdminUnlocked) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        adminEls.adminNavBtn.classList.add('active');
+        document.getElementById('tab-admin').classList.add('active');
+        refreshAllPlayers();
+        return;
+      }
+      adminEls.adminLoginModal.style.display = 'flex';
+      adminEls.adminPassInput.value = '';
+      adminEls.adminLoginErr.style.display = 'none';
+      adminEls.adminPassInput.focus();
+    });
+  }
 
-  adminEls.closeAdminLoginBtn.addEventListener('click', () => {
-    adminEls.adminLoginModal.style.display = 'none';
-  });
+  if (adminEls.closeAdminLoginBtn) {
+    adminEls.closeAdminLoginBtn.addEventListener('click', () => {
+      adminEls.adminLoginModal.style.display = 'none';
+    });
+  }
 
   function tryAdminLogin() {
     if (adminEls.adminPassInput.value === ADMIN_PASSWORD) {
@@ -172,25 +203,31 @@ function initAdminEvents() {
     }
   }
 
-  adminEls.adminLoginBtn.addEventListener('click', tryAdminLogin);
-  adminEls.adminPassInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') tryAdminLogin();
-  });
+  if (adminEls.adminLoginBtn) adminEls.adminLoginBtn.addEventListener('click', tryAdminLogin);
+  if (adminEls.adminPassInput) {
+    adminEls.adminPassInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryAdminLogin();
+    });
+  }
 
-  adminEls.adminLogoutBtn.addEventListener('click', () => {
-    isAdminUnlocked = false;
-    sessionStorage.removeItem('pismeno_admin_unlocked');
-    updateAdminTabVisibility();
-    document.querySelector('.nav-btn[data-tab="tab-game"]').click();
-  });
+  if (adminEls.adminLogoutBtn) {
+    adminEls.adminLogoutBtn.addEventListener('click', () => {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('pismeno_admin_unlocked');
+      updateAdminTabVisibility();
+      document.querySelector('.nav-btn[data-tab="tab-game"]').click();
+    });
+  }
 
-  adminEls.adminSaveBtn.addEventListener('click', async () => {
-    adminEls.adminSaveBtn.disabled = true;
-    const ok = await saveSystemConfig(adminEls.adminMaintToggle.checked, adminEls.adminBannerInput.value);
-    adminEls.adminSaveBtn.disabled = false;
-    if (ok) {
-      adminEls.adminSaveOk.style.display = 'block';
-      setTimeout(() => { adminEls.adminSaveOk.style.display = 'none'; }, 3000);
-    }
-  });
+  if (adminEls.adminSaveBtn) {
+    adminEls.adminSaveBtn.addEventListener('click', async () => {
+      adminEls.adminSaveBtn.disabled = true;
+      const ok = await saveSystemConfig(adminEls.adminMaintToggle.checked, adminEls.adminBannerInput.value);
+      adminEls.adminSaveBtn.disabled = false;
+      if (ok) {
+        adminEls.adminSaveOk.style.display = 'block';
+        setTimeout(() => { adminEls.adminSaveOk.style.display = 'none'; }, 3000);
+      }
+    });
+  }
 }
