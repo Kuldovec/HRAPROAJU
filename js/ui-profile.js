@@ -12,12 +12,12 @@ const profileEls = {
 };
 
 const BADGE_DEFINITIONS = [
-  { key: 'streak_365',   icon: '👑', name: 'Král roku',         desc: '365 vyřešených dnů za sebou bez zaváhání' },
-  { key: 'hard_riddle',  icon: '🧠', name: 'Velmistr logiky',   desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)' },
-  { key: 'hard_math',    icon: '📐', name: 'Matematický génius',desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)' },
-  { key: 'first_try',    icon: '🎯', name: 'První trefa',       desc: 'Uhádnutí dnešní výzvy hned na 1. pokus' },
-  { key: 'streak_7',     icon: '🔥', name: 'Nezlomný týden',    desc: '7 vyřešených dnů v řadě bez přerušení' },
-  { key: 'speedster',    icon: '⚡', name: 'Bleskový postřeh',  desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)' }
+  { key: 'streak_365',   icon: '👑', name: 'Král roku',          desc: '365 vyřešených dnů za sebou bez zaváhání' },
+  { key: 'hard_riddle',  icon: '🧠', name: 'Velmistr logiky',    desc: 'Vyřešení nejtěžší slovní hádanky (9–10/10)' },
+  { key: 'hard_math',    icon: '📐', name: 'Matematický génius', desc: 'Vyřešení nejtěžší matematické otázky (9–10/10)' },
+  { key: 'first_try',    icon: '🎯', name: 'První trefa',        desc: 'Uhádnutí dnešní výzvy hned na 1. pokus' },
+  { key: 'streak_7',     icon: '🔥', name: 'Nezlomný týden',     desc: '7 vyřešených dnů v řadě bez přerušení' },
+  { key: 'speedster',    icon: '⚡', name: 'Bleskový postřeh',   desc: 'Průměr pod 2 tipy (min. 5 vyřešených dnů)' }
 ];
 
 function renderBadges() {
@@ -83,35 +83,6 @@ function renderProfile() {
   renderBadges();
 }
 
-function getAllHistoricalDateKeys(remoteKeys) {
-  const set = new Set();
-
-  // 1. Všechna data uložená ve Firebase až po dnešek
-  remoteKeys.forEach(k => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
-  });
-
-  // 2. Všechna data, která hráč kdy vyřešil nebo ohodnotil
-  (state.solvedDates || []).forEach(k => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
-  });
-  Object.keys(state.favoriteRiddles || {}).forEach(k => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey) set.add(k);
-  });
-
-  // 3. Doplníme minimálně posledních 30 dnů ze záložního seznamu hádanek, aby historie nebyla prázdná
-  const totalBackDays = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES))
-    ? Math.max(30, FALLBACK_RIDDLES.length)
-    : 30;
-
-  for (let offset = 0; offset < totalBackDays; offset++) {
-    const dk = getPragueDateKey(-offset);
-    if (dk <= todayDateKey) set.add(dk);
-  }
-
-  return Array.from(set);
-}
-
 async function renderRiddleArchive() {
   if (!profileEls.riddleArchiveList) return;
 
@@ -130,46 +101,70 @@ async function renderRiddleArchive() {
   const solvedSet = new Set(Array.isArray(state.solvedDates) ? state.solvedDates : []);
   if (state.todaySolved) solvedSet.add(todayDateKey);
 
-  const allDates = getAllHistoricalDateKeys(Object.keys(remoteRiddles));
+  const streakNum = Number(state.streak || 0);
+  const targetCount = Math.max(streakNum, 6);
+
   const items = [];
-  const seenTexts = new Set();
+  const usedQuestions = new Set();
 
-  allDates.sort((a, b) => b.localeCompare(a)).forEach(dateKey => {
-    let r = remoteRiddles[dateKey];
-    if (!r && typeof getFallbackRiddleForDate === 'function') {
-      r = getFallbackRiddleForDate(dateKey);
-    }
-    if (!r || !r.text) return;
+  const candidateDates = Array.from(new Set([
+    ...Object.keys(remoteRiddles).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayDateKey),
+    ...Array.from(solvedSet),
+    ...Object.keys(state.favoriteRiddles || {})
+  ])).sort((a, b) => b.localeCompare(a));
 
-    const isSolved = solvedSet.has(dateKey);
-    // Dnešní hádanku ukážeme ve vzpomínkách až po jejím vyřešení, všechny starší dny ukážeme vždy
-    if (dateKey === todayDateKey && !isSolved) return;
-
-    // Pokud by záložní generátor vrátil duplicitní text pro dny bez databáze, přeskočíme duplicitu
-    const normQuestion = r.text.trim().toLowerCase();
-    if (!remoteRiddles[dateKey] && seenTexts.has(normQuestion)) return;
-    seenTexts.add(normQuestion);
+  for (const dateKey of candidateDates) {
+    if (items.length >= targetCount) break;
+    const r = remoteRiddles[dateKey] || (typeof getFallbackRiddleForDate === 'function' ? getFallbackRiddleForDate(dateKey) : null);
+    if (!r || !r.text) continue;
 
     const mainAnswer = Array.isArray(r.answers) && r.answers.length > 0 ? r.answers[0] : '—';
     const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dateKey] : 0;
     const stars = rawRating === true ? 10 : Math.min(10, Math.max(0, Number(rawRating) || 0));
 
+    usedQuestions.add(r.text.trim().toLowerCase());
     items.push({
       dateKey,
       text: r.text,
       answer: mainAnswer,
       explanation: r.explanation || '',
-      isSolved,
+      isSolved: solvedSet.has(dateKey) || items.length < streakNum,
       stars
     });
-  });
+  }
+
+  let offset = 0;
+  while (items.length < targetCount && offset < 120) {
+    const dk = getPragueDateKey(-offset);
+    offset += 1;
+    if (items.some(i => i.dateKey === dk)) continue;
+
+    const r = typeof getFallbackRiddleForDate === 'function' ? getFallbackRiddleForDate(dk) : null;
+    if (!r || !r.text) continue;
+
+    let chosen = r;
+    const normText = r.text.trim().toLowerCase();
+    if (usedQuestions.has(normText) && typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES) && FALLBACK_RIDDLES.length > 0) {
+      const alt = FALLBACK_RIDDLES[(offset + items.length) % FALLBACK_RIDDLES.length];
+      if (alt && alt.text) chosen = alt;
+    }
+
+    usedQuestions.add(chosen.text.trim().toLowerCase());
+    const mainAnswer = Array.isArray(chosen.answers) && chosen.answers.length > 0 ? chosen.answers[0] : '—';
+    const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dk] : 0;
+    const stars = rawRating === true ? 10 : Math.min(10, Math.max(0, Number(rawRating) || 0));
+
+    items.push({
+      dateKey: dk,
+      text: chosen.text,
+      answer: mainAnswer,
+      explanation: chosen.explanation || '',
+      isSolved: items.length < streakNum || solvedSet.has(dk),
+      stars
+    });
+  }
 
   profileEls.riddleArchiveList.innerHTML = '';
-
-  if (items.length === 0) {
-    profileEls.riddleArchiveList.innerHTML = '<div class="empty-lb">Zatím tu nejsou žádné minulé hádanky.</div>';
-    return;
-  }
 
   if (currentArchiveSort === 'stars') {
     items.sort((a, b) => b.stars - a.stars || b.dateKey.localeCompare(a.dateKey));
@@ -246,12 +241,6 @@ function logoutCurrentPlayer() {
     todayDate: todayDateKey
   };
   saveState();
-
-  // Zobrazíme přihlašovací okno nebo obnovíme aplikaci
-  const welcomeModal = document.getElementById('welcomeModal');
-  if (welcomeModal) {
-    welcomeModal.style.display = 'flex';
-  }
   window.location.reload();
 }
 
@@ -265,7 +254,6 @@ function initProfileEvents() {
     });
   });
 
-  // Oprava tlačítka „Odhlásit se z účtu“ (najde ho podle ID i podle textu)
   const logoutBtn = document.getElementById('logoutPlayerBtn')
     || document.getElementById('logoutBtn')
     || Array.from(document.querySelectorAll('#tab-profile button, .btn-logout')).find(
@@ -273,6 +261,7 @@ function initProfileEvents() {
     );
 
   if (logoutBtn) {
+    logoutBtn.classList.add('subtle-logout-btn');
     logoutBtn.addEventListener('click', (e) => {
       e.preventDefault();
       logoutCurrentPlayer();

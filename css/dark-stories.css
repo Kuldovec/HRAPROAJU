@@ -1,12 +1,55 @@
-/* SKRYTÍ ČERNÝCH HISTOREK Z CELÉ HRY */
+/* SKRYTÍ HORNÍCH TLAČÍTEK ČERNÉ HISTORKY A PÍSMENO */
 .mode-switcher-wrap,
 .mode-switcher,
+.top-mode-bar,
+.game-mode-tabs,
 [data-mode="stories"],
 [data-mode="dark-stories"],
 .lb-tab[data-lb="stories"],
 .lb-tab[data-sort="stories"],
 #modeStoriesBtn,
+#modeRiddleBtn,
 #darkStoriesPanel,
 #storiesPanel {
   display: none !important;
+}
+
+/* SPODNÍ NAVIGACE VŽDY V JEDNÉ LINII NA MOBILU */
+nav.bottom-nav,
+.bottom-nav,
+.nav-bar,
+.tab-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 6px 8px !important;
+  overflow-x: auto !important;
+}
+
+nav.bottom-nav .nav-btn,
+.bottom-nav .nav-btn,
+.nav-bar .nav-btn,
+.tab-bar button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 6px 4px !important;
+  font-size: 0.72rem !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  gap: 3px !important;
+}
+
+nav.bottom-nav .nav-btn svg,
+nav.bottom-nav .nav-btn i,
+.bottom-nav .nav-btn span.nav-icon {
+  width: 16px !important;
+  height: 16px !important;
+  font-size: 0.85rem !important;
+  flex-shrink: 0 !important;
 }

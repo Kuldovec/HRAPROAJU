@@ -76,6 +76,38 @@ if (typeof getFallbackUniqueRiddle !== 'function') {
   };
 }
 
+function getCurrentRiddleKey() {
+  const riddleText = (typeof currentDailyRiddle !== 'undefined' && currentDailyRiddle && currentDailyRiddle.text)
+    ? String(currentDailyRiddle.text).trim()
+    : '';
+  return `${todayDateKey}::${riddleText}`;
+}
+
+function clearActiveHintsUI() {
+  state.todayHints = 0;
+  state.todayHintsList = [];
+  state.hints = [];
+
+  document.querySelectorAll('.hint-item, .hint-card, .hint-box, .hints-list .hint').forEach(el => el.remove());
+
+  const hintCountEl = document.getElementById('hintCount') || document.querySelector('[data-hint-count]');
+  if (hintCountEl) hintCountEl.textContent = '0';
+
+  const hintBtn = document.getElementById('hintBtn') || Array.from(document.querySelectorAll('button')).find(b => /nápověda/i.test(b.textContent || ''));
+  if (hintBtn) {
+    hintBtn.innerHTML = hintBtn.innerHTML.replace(/\(použito:\s*\d+\)/i, '(použito: 0)');
+  }
+}
+
+function syncHintsWithCurrentRiddle() {
+  const key = getCurrentRiddleKey();
+  if (state.hintsRiddleKey && state.hintsRiddleKey !== key) {
+    clearActiveHintsUI();
+  }
+  state.hintsRiddleKey = key;
+  saveState();
+}
+
 const defaultState = {
   playerId: '',
   nickname: '',
@@ -94,6 +126,8 @@ const defaultState = {
   todayAttempts: 0,
   todayHints: 0,
   todayHintsList: [],
+  hints: [],
+  hintsRiddleKey: '',
   todayGuesses: [],
   todaySolvedAt: null,
   usedComments: [],
@@ -122,6 +156,8 @@ function loadState() {
       parsed.todayAttempts = 0;
       parsed.todayHints = 0;
       parsed.todayHintsList = [];
+      parsed.hints = [];
+      parsed.hintsRiddleKey = '';
       parsed.todayGuesses = [];
       parsed.todaySolvedAt = null;
     }
@@ -129,6 +165,7 @@ function loadState() {
     if (!Array.isArray(parsed.solvedDates)) parsed.solvedDates = [];
     if (!Array.isArray(parsed.todayGuesses)) parsed.todayGuesses = [];
     if (!Array.isArray(parsed.usedComments)) parsed.usedComments = [];
+    if (!Array.isArray(parsed.hints)) parsed.hints = [];
     if (!parsed.favoriteRiddles || typeof parsed.favoriteRiddles !== 'object') parsed.favoriteRiddles = {};
     if (!parsed.badges || typeof parsed.badges !== 'object') parsed.badges = {};
     if (!Array.isArray(parsed.todayHintsList)) parsed.todayHintsList = [];
@@ -146,4 +183,10 @@ function saveState() {
   state.todayDate = todayDateKey;
   state.todayHints = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('DOMContentLoaded', () => {
+    syncHintsWithCurrentRiddle();
+  });
 }
