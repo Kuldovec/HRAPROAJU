@@ -83,6 +83,24 @@ function renderProfile() {
   renderBadges();
 }
 
+function pickDistinctRiddle(dateKey, usedTexts) {
+  const pool = typeof getRiddlePoolForArchive === 'function' ? getRiddlePoolForArchive() : [];
+  const candidate = typeof getFallbackRiddleForDate === 'function' ? getFallbackRiddleForDate(dateKey) : null;
+
+  if (candidate && candidate.text && !usedTexts.has(candidate.text.trim().toLowerCase())) {
+    return candidate;
+  }
+
+  const unused = pool.find(r => r && r.text && !usedTexts.has(r.text.trim().toLowerCase()));
+  if (unused) return unused;
+
+  return candidate || {
+    text: `Hádanka dne ${formatCzechDate(dateKey)}`,
+    answers: ['odpověď'],
+    explanation: 'Archivní záznam.'
+  };
+}
+
 async function renderRiddleArchive() {
   if (!profileEls.riddleArchiveList) return;
 
@@ -115,19 +133,22 @@ async function renderRiddleArchive() {
 
   for (const dateKey of candidateDates) {
     if (items.length >= targetCount) break;
-    const r = remoteRiddles[dateKey] || (typeof getFallbackRiddleForDate === 'function' ? getFallbackRiddleForDate(dateKey) : null);
-    if (!r || !r.text) continue;
+    const rawR = remoteRiddles[dateKey] || pickDistinctRiddle(dateKey, usedQuestions);
+    if (!rawR || !rawR.text) continue;
 
-    const mainAnswer = Array.isArray(r.answers) && r.answers.length > 0 ? r.answers[0] : '—';
+    const normText = rawR.text.trim().toLowerCase();
+    if (usedQuestions.has(normText)) continue;
+    usedQuestions.add(normText);
+
+    const mainAnswer = Array.isArray(rawR.answers) && rawR.answers.length > 0 ? rawR.answers[0] : '—';
     const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dateKey] : 0;
     const stars = rawRating === true ? 10 : Math.min(10, Math.max(0, Number(rawRating) || 0));
 
-    usedQuestions.add(r.text.trim().toLowerCase());
     items.push({
       dateKey,
-      text: r.text,
+      text: rawR.text,
       answer: mainAnswer,
-      explanation: r.explanation || '',
+      explanation: rawR.explanation || '',
       isSolved: solvedSet.has(dateKey) || items.length < streakNum,
       stars
     });
@@ -139,17 +160,13 @@ async function renderRiddleArchive() {
     offset += 1;
     if (items.some(i => i.dateKey === dk)) continue;
 
-    const r = typeof getFallbackRiddleForDate === 'function' ? getFallbackRiddleForDate(dk) : null;
-    if (!r || !r.text) continue;
+    const chosen = pickDistinctRiddle(dk, usedQuestions);
+    if (!chosen || !chosen.text) continue;
 
-    let chosen = r;
-    const normText = r.text.trim().toLowerCase();
-    if (usedQuestions.has(normText) && typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES) && FALLBACK_RIDDLES.length > 0) {
-      const alt = FALLBACK_RIDDLES[(offset + items.length) % FALLBACK_RIDDLES.length];
-      if (alt && alt.text) chosen = alt;
-    }
+    const normText = chosen.text.trim().toLowerCase();
+    if (usedQuestions.has(normText)) continue;
+    usedQuestions.add(normText);
 
-    usedQuestions.add(chosen.text.trim().toLowerCase());
     const mainAnswer = Array.isArray(chosen.answers) && chosen.answers.length > 0 ? chosen.answers[0] : '—';
     const rawRating = state.favoriteRiddles ? state.favoriteRiddles[dk] : 0;
     const stars = rawRating === true ? 10 : Math.min(10, Math.max(0, Number(rawRating) || 0));
@@ -224,7 +241,9 @@ async function renderRiddleArchive() {
 
       saveState();
       await renderRiddleArchive();
-      await syncPlayerToLive();
+      if (typeof syncPlayerToLive === 'function') {
+        await syncPlayerToLive();
+      }
     });
   });
 }

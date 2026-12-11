@@ -1,3 +1,7 @@
+let currentDailyRiddle = null;
+let allPlayersCache = [];
+let systemConfig = { maintenance: false, bannerText: '' };
+
 function nickToPlayerId(nick) {
   const clean = String(nick || '')
     .trim()
@@ -15,69 +19,105 @@ async function hashPassword(password) {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-if (typeof getPragueDateKey !== 'function') {
-  window.getPragueDateKey = function (offsetDays = 0) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Prague',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).formatToParts(d);
+function getPragueDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(d);
 
-    const y = parts.find(p => p.type === 'year').value;
-    const m = parts.find(p => p.type === 'month').value;
-    const day = parts.find(p => p.type === 'day').value;
-    return `${y}-${m}-${day}`;
-  };
+  const y = parts.find(p => p.type === 'year').value;
+  const m = parts.find(p => p.type === 'month').value;
+  const day = parts.find(p => p.type === 'day').value;
+  return `${y}-${m}-${day}`;
 }
 
-if (typeof formatCzechDate !== 'function') {
-  window.formatCzechDate = function (dateKey) {
-    if (!dateKey || typeof dateKey !== 'string') return '';
-    const parts = dateKey.split('-');
-    if (parts.length !== 3) return dateKey;
-    return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
-  };
+function formatCzechDate(dateKey) {
+  if (!dateKey || typeof dateKey !== 'string') return '';
+  const parts = dateKey.split('-');
+  if (parts.length !== 3) return dateKey;
+  return `${Number(parts[2])}. ${Number(parts[1])}. ${parts[0]}`;
 }
 
-if (typeof getFallbackRiddleForDate !== 'function') {
-  window.getFallbackRiddleForDate = function (dateKey) {
-    const list = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES)) ? FALLBACK_RIDDLES : [];
-    if (list.length === 0) {
-      return {
-        text: 'Když mě pojmenuješ, okamžitě mě zničíš a přestanu existovat. Co jsem?',
-        answers: ['ticho'],
-        explanation: 'Jakmile vyslovíš slovo „ticho“, porušíš ho.',
-        difficulty: 4
-      };
-    }
-    let hash = 0;
-    const str = String(dateKey || todayDateKey);
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
-      hash |= 0;
-    }
-    const idx = Math.abs(hash) % list.length;
-    return list[idx];
-  };
+const BUILTIN_ARCHIVE_FALLBACKS = [
+  {
+    text: 'Když mě pojmenuješ, okamžitě mě zničíš a přestanu existovat. Co jsem?',
+    answers: ['ticho'],
+    explanation: 'Jakmile vyslovíš slovo „ticho“, porušíš ho.'
+  },
+  {
+    text: 'Čím víc toho bereš, tím víc toho zanecháváš za sebou. Co je to?',
+    answers: ['kroky', 'stopy'],
+    explanation: 'Když jdeš, zanecháváš za sebou kroky nebo stopy.'
+  },
+  {
+    text: 'Mám města, ale žádné domy; mám hory, ale žádné stromy; mám vodu, ale žádné ryby. Co jsem?',
+    answers: ['mapa'],
+    explanation: 'Na mapě jsou zakreslená města, hory i řeky, ale ve skutečnosti tam nejsou.'
+  },
+  {
+    text: 'Co jde pořád nahoru a nikdy nejde dolů?',
+    answers: ['vek', 'věk'],
+    explanation: 'Věk člověka jen roste.'
+  },
+  {
+    text: 'Mám zuby, ale nikdy nejím; mám hlavu, ale nemám mozek. Co jsem?',
+    answers: ['hřeben', 'hreben'],
+    explanation: 'Hřeben má zuby a říká se mu hlava hřebenu.'
+  },
+  {
+    text: 'Když mě postavíš do rohu, dokážu cestovat po celém světě. Co jsem?',
+    answers: ['poštovní známka', 'postovni znamka', 'známka', 'znamka'],
+    explanation: 'Poštovní známka se lepí do rohu obálky a putuje po světě.'
+  },
+  {
+    text: 'Co má krk, ale nemá hlavu?',
+    answers: ['láhev', 'lahev', 'flaška', 'flaska'],
+    explanation: 'Láhev má hrdlo neboli krk, ale nemá hlavu.'
+  },
+  {
+    text: 'Čím více mne sušíš, tím jsem mokřejší. Co jsem?',
+    answers: ['ručník', 'rucnik', 'utěrka', 'uterka'],
+    explanation: 'Ručník saje vodu, když jím něco sušíš.'
+  }
+];
+
+function getRiddlePoolForArchive() {
+  const external = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES))
+    ? FALLBACK_RIDDLES.filter(r => r && r.text)
+    : [];
+  const merged = [...external];
+  BUILTIN_ARCHIVE_FALLBACKS.forEach(item => {
+    const exists = merged.some(m => m.text.trim().toLowerCase() === item.text.trim().toLowerCase());
+    if (!exists) merged.push(item);
+  });
+  return merged;
 }
 
-if (typeof getFallbackUniqueRiddle !== 'function') {
-  window.getFallbackUniqueRiddle = function (usedTextsOrDates, dateKey) {
-    const list = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES)) ? FALLBACK_RIDDLES : [];
-    if (list.length === 0) {
-      return getFallbackRiddleForDate(dateKey || todayDateKey);
-    }
-    const usedSet = new Set(Array.isArray(usedTextsOrDates) ? usedTextsOrDates : []);
-    const unused = list.find(r => r && r.text && !usedSet.has(r.text));
-    return unused || getFallbackRiddleForDate(dateKey || todayDateKey);
-  };
+function getFallbackRiddleForDate(dateKey) {
+  const list = getRiddlePoolForArchive();
+  let hash = 0;
+  const str = String(dateKey || todayDateKey);
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  const idx = Math.abs(hash) % list.length;
+  return list[idx];
+}
+
+function getFallbackUniqueRiddle(usedTextsOrDates, dateKey) {
+  const list = getRiddlePoolForArchive();
+  const usedSet = new Set(Array.isArray(usedTextsOrDates) ? usedTextsOrDates : []);
+  const unused = list.find(r => r && r.text && !usedSet.has(r.text));
+  return unused || getFallbackRiddleForDate(dateKey || todayDateKey);
 }
 
 function getCurrentRiddleKey() {
-  const riddleText = (typeof currentDailyRiddle !== 'undefined' && currentDailyRiddle && currentDailyRiddle.text)
+  const riddleText = (currentDailyRiddle && currentDailyRiddle.text)
     ? String(currentDailyRiddle.text).trim()
     : '';
   return `${todayDateKey}::${riddleText}`;

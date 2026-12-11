@@ -14,7 +14,7 @@
   display: none !important;
 }
 
-/* SPODNÍ NAVIGACE VŽDY V JEDNÉ LINII NA MOBILU */
+/* SPODNÍ NAVIGACE VŽDY V JEDNÉ LINII BEZ PŘETÉKÁNÍ */
 nav.bottom-nav,
 .bottom-nav,
 .nav-bar,
@@ -23,13 +23,15 @@ nav.bottom-nav,
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 4px !important;
-  width: 100% !important;
-  max-width: 100% !important;
+  justify-content: space-around !important;
+  gap: 2px !important;
+  width: calc(100% - 16px) !important;
+  max-width: 520px !important;
+  left: 8px !important;
+  right: 8px !important;
   box-sizing: border-box !important;
-  padding: 6px 8px !important;
-  overflow-x: auto !important;
+  padding: 5px 4px !important;
+  overflow: hidden !important;
 }
 
 nav.bottom-nav .nav-btn,
@@ -38,18 +40,21 @@ nav.bottom-nav .nav-btn,
 .tab-bar button {
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  padding: 6px 4px !important;
-  font-size: 0.72rem !important;
+  max-width: none !important;
+  padding: 5px 2px !important;
+  font-size: 0.68rem !important;
   line-height: 1.15 !important;
   white-space: nowrap !important;
-  gap: 3px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  gap: 2px !important;
 }
 
 nav.bottom-nav .nav-btn svg,
 nav.bottom-nav .nav-btn i,
 .bottom-nav .nav-btn span.nav-icon {
-  width: 16px !important;
-  height: 16px !important;
-  font-size: 0.85rem !important;
+  width: 15px !important;
+  height: 15px !important;
+  font-size: 0.8rem !important;
   flex-shrink: 0 !important;
 }
