@@ -45,9 +45,9 @@ function hideDarkStoriesControls() {
     el.style.display = 'none';
   });
 
-  document.querySelectorAll('button, a, .mode-btn, .lb-tab').forEach(el => {
+  document.querySelectorAll('header h1, header h2, header h3, .app-header h1, .app-header h2, .app-header h3, .brand-subtitle, button, a, .mode-btn, .lb-tab').forEach(el => {
     const txt = (el.textContent || '').trim();
-    if (/čern[eé]\s*historky/i.test(txt)) {
+    if (/^čern[eé]\s*historky(\s*\(brzy\))?$/i.test(txt) || /čern[eé]\s*historky/i.test(txt)) {
       const parentSwitcher = el.closest('.mode-switcher, .mode-switcher-wrap');
       if (parentSwitcher && parentSwitcher.children.length <= 2) {
         parentSwitcher.style.display = 'none';
@@ -96,6 +96,7 @@ function initNavigationEvents() {
         renderRiddleArchive();
       }
       if (btn.dataset.tab === 'tab-admin') refreshAllPlayers();
+      hideDarkStoriesControls();
     });
   });
 }
