@@ -219,10 +219,72 @@ function loadState() {
 
 let state = loadState();
 
+const OFFLINE_PLAYERS_KEY = 'pismeno_offline_players_v1';
+
+function saveOfflinePlayerBackup(playerObj) {
+  if (!playerObj || !playerObj.playerId) return;
+  try {
+    const raw = localStorage.getItem(OFFLINE_PLAYERS_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[playerObj.playerId] = {
+      ...map[playerObj.playerId],
+      ...playerObj,
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(OFFLINE_PLAYERS_KEY, JSON.stringify(map));
+  } catch { /* ignorovat */ }
+}
+
+function getOfflinePlayersBackup() {
+  try {
+    const raw = localStorage.getItem(OFFLINE_PLAYERS_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    return Object.values(map);
+  } catch {
+    return [];
+  }
+}
+
 function saveState() {
   state.todayDate = todayDateKey;
   state.todayHints = Array.isArray(state.todayHintsList) ? state.todayHintsList.length : 0;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  if (state && state.playerId && state.nickname) {
+    saveOfflinePlayerBackup({
+      playerId: state.playerId,
+      nickname: state.nickname,
+      passwordHash: state.passwordHash || '',
+      streak: state.streak || 0,
+      bestStreak: state.bestStreak || 0,
+      solvedCount: state.solvedCount || 0,
+      totalWinGuesses: state.totalWinGuesses || 0,
+      solvedDates: state.solvedDates || [],
+      favoriteRiddles: state.favoriteRiddles || {},
+      badges: state.badges || {},
+      lastSolvedDate: state.lastSolvedDate || null,
+      todaySolved: !!state.todaySolved,
+      todayAttempts: state.todayAttempts || 0,
+      todayGuesses: state.todayGuesses || [],
+      todaySolvedAt: state.todaySolvedAt || null
+    });
+  }
+}
+
+if (typeof loadPlayersFromDB === 'function') {
+  const _origLoadPlayersFromDB = loadPlayersFromDB;
+  loadPlayersFromDB = async function () {
+    try {
+      const remote = await _origLoadPlayersFromDB();
+      if (Array.isArray(remote) && remote.length > 0) {
+        remote.forEach(p => saveOfflinePlayerBackup(p));
+        return remote;
+      }
+      return getOfflinePlayersBackup();
+    } catch {
+      return getOfflinePlayersBackup();
+    }
+  };
 }
 
 if (typeof window !== 'undefined') {
