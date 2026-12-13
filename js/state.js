@@ -44,57 +44,34 @@ function formatCzechDate(dateKey) {
 
 const BUILTIN_ARCHIVE_FALLBACKS = [
   {
-    text: 'Když mě pojmenuješ, okamžitě mě zničíš a přestanu existovat. Co jsem?',
-    answers: ['ticho'],
-    explanation: 'Jakmile vyslovíš slovo „ticho“, porušíš ho.'
-  },
-  {
-    text: 'Čím víc toho bereš, tím víc toho zanecháváš za sebou. Co je to?',
-    answers: ['kroky', 'stopy'],
-    explanation: 'Když jdeš, zanecháváš za sebou kroky nebo stopy.'
-  },
-  {
     text: 'Mám města, ale žádné domy; mám hory, ale žádné stromy; mám vodu, ale žádné ryby. Co jsem?',
     answers: ['mapa'],
     explanation: 'Na mapě jsou zakreslená města, hory i řeky, ale ve skutečnosti tam nejsou.'
   },
   {
-    text: 'Co jde pořád nahoru a nikdy nejde dolů?',
-    answers: ['vek', 'věk'],
-    explanation: 'Věk člověka jen roste.'
-  },
-  {
-    text: 'Mám zuby, ale nikdy nejím; mám hlavu, ale nemám mozek. Co jsem?',
-    answers: ['hřeben', 'hreben'],
-    explanation: 'Hřeben má zuby a říká se mu hlava hřebenu.'
-  },
-  {
-    text: 'Když mě postavíš do rohu, dokážu cestovat po celém světě. Co jsem?',
-    answers: ['poštovní známka', 'postovni znamka', 'známka', 'znamka'],
-    explanation: 'Poštovní známka se lepí do rohu obálky a putuje po světě.'
-  },
-  {
-    text: 'Co má krk, ale nemá hlavu?',
-    answers: ['láhev', 'lahev', 'flaška', 'flaska'],
-    explanation: 'Láhev má hrdlo neboli krk, ale nemá hlavu.'
+    text: 'Když mě pojmenuješ, okamžitě mě zničíš a přestanu existovat. Co jsem?',
+    answers: ['ticho'],
+    explanation: 'Jakmile vyslovíš slovo „ticho“, porušíš ho.'
   },
   {
     text: 'Čím více mne sušíš, tím jsem mokřejší. Co jsem?',
-    answers: ['ručník', 'rucnik', 'utěrka', 'uterka'],
+    answers: ['ručník', 'rucnik'],
     explanation: 'Ručník saje vodu, když jím něco sušíš.'
+  },
+  {
+    text: 'Když otočíš číslo 8 na bok, jaký matematický symbol vznikne?',
+    answers: ['nekonecno', 'nekonečno', 'symbol nekonecna', 'symbol nekonečna'],
+    explanation: 'Ležatá osmička ∞ je známý symbol nekonečna.'
+  },
+  {
+    text: 'Jaké slavné iracionální matematické číslo začíná 3,14159...?',
+    answers: ['pi', 'pí', 'ludolfovo cislo', 'ludolfovo číslo'],
+    explanation: 'Číslo π (pí) vyjadřuje poměr obvodu kruhu k jeho průměru.'
   }
 ];
 
 function getRiddlePoolForArchive() {
-  const external = (typeof FALLBACK_RIDDLES !== 'undefined' && Array.isArray(FALLBACK_RIDDLES))
-    ? FALLBACK_RIDDLES.filter(r => r && r.text)
-    : [];
-  const merged = [...external];
-  BUILTIN_ARCHIVE_FALLBACKS.forEach(item => {
-    const exists = merged.some(m => m.text.trim().toLowerCase() === item.text.trim().toLowerCase());
-    if (!exists) merged.push(item);
-  });
-  return merged;
+  return [...BUILTIN_ARCHIVE_FALLBACKS];
 }
 
 function getFallbackRiddleForDate(dateKey) {

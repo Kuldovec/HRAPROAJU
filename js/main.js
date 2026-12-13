@@ -121,7 +121,10 @@ async function bootstrapApp() {
   const cfg = await loadSystemConfig();
   applySystemConfig(cfg);
 
-  const riddle = await loadTodayRiddle();
+  const rawRiddle = await loadTodayRiddle();
+  const riddle = (rawRiddle && rawRiddle.text && !/502/i.test(rawRiddle.text))
+    ? rawRiddle
+    : getFallbackRiddleForDate(todayDateKey);
   currentDailyRiddle = riddle;
   if (typeof syncHintsWithCurrentRiddle === 'function') {
     syncHintsWithCurrentRiddle();
