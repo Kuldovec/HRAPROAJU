@@ -101,6 +101,28 @@ function initNavigationEvents() {
   });
 }
 
+function pickFreshDailyRiddle(candidate) {
+  const pool = typeof getRiddlePoolForArchive === 'function' ? getRiddlePoolForArchive() : [];
+  const usedTexts = new Set();
+
+  if (Array.isArray(state.solvedDates)) {
+    state.solvedDates.forEach((dk, idx) => {
+      const prev = pool[idx % pool.length];
+      if (prev && prev.text) usedTexts.add(prev.text);
+    });
+  }
+
+  // Vyloučíme mapu a už použité hádanky, pokud je v seznamu nějaká nová
+  const fresh = pool.find(r => r && r.text && !usedTexts.has(r.text) && (!candidate || r.text !== candidate.text));
+  if (fresh) return fresh;
+
+  const anyUnused = pool.find(r => r && r.text && !usedTexts.has(r.text));
+  if (anyUnused) return anyUnused;
+
+  if (candidate && candidate.text) return candidate;
+  return getFallbackRiddleForDate(todayDateKey);
+}
+
 async function bootstrapApp() {
   renderHeaderFullDate();
   gameEls.answerInput.disabled = true;
@@ -122,9 +144,11 @@ async function bootstrapApp() {
   applySystemConfig(cfg);
 
   const rawRiddle = await loadTodayRiddle();
-  const riddle = (rawRiddle && rawRiddle.text && !/502/i.test(rawRiddle.text))
+  const baseRiddle = (rawRiddle && rawRiddle.text && !/502/i.test(rawRiddle.text))
     ? rawRiddle
     : getFallbackRiddleForDate(todayDateKey);
+
+  const riddle = state.todaySolved ? baseRiddle : pickFreshDailyRiddle(baseRiddle);
   currentDailyRiddle = riddle;
   if (typeof syncHintsWithCurrentRiddle === 'function') {
     syncHintsWithCurrentRiddle();
