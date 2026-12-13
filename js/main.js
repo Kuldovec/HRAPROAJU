@@ -101,26 +101,69 @@ function initNavigationEvents() {
   });
 }
 
+function getArchiveRiddleTexts() {
+  const pool = typeof getRiddlePoolForArchive === 'function' ? getRiddlePoolForArchive() : [];
+  if (!pool.length) return [];
+
+  const streakNum = Number((typeof state !== 'undefined' && state.streak) || 0);
+  const targetCount = Math.max(streakNum, pool.length);
+  const texts = [];
+
+  for (let i = 0; i < targetCount; i++) {
+    const r = pool[i % pool.length];
+    if (r && r.text) texts.push(r.text.trim());
+  }
+  return texts;
+}
+
 function pickFreshDailyRiddle(candidate) {
   const pool = typeof getRiddlePoolForArchive === 'function' ? getRiddlePoolForArchive() : [];
-  const usedTexts = new Set();
+  if (!pool.length) return candidate;
 
-  if (Array.isArray(state.solvedDates)) {
-    state.solvedDates.forEach((dk, idx) => {
-      const prev = pool[idx % pool.length];
-      if (prev && prev.text) usedTexts.add(prev.text);
+  const pinnedKey = `pismeno_pinned_riddle_${typeof todayDateKey !== 'undefined' ? todayDateKey : 'today'}`;
+  try {
+    const savedPinnedText = localStorage.getItem(pinnedKey);
+    if (savedPinnedText) {
+      const matched = pool.find(r => r && r.text && r.text.trim() === savedPinnedText.trim());
+      if (matched) return matched;
+    }
+  } catch { /* ignorovat */ }
+
+  const archiveTexts = getArchiveRiddleTexts();
+  const seenSet = new Set(archiveTexts);
+  if (candidate && candidate.text) seenSet.add(candidate.text.trim());
+
+  const currentDomText = (typeof gameEls !== 'undefined' && gameEls.riddleText)
+    ? String(gameEls.riddleText.textContent || '').trim()
+    : '';
+  if (currentDomText) seenSet.add(currentDomText);
+
+  // 1. Hádanka, která vůbec není ve vzpomínkách ani na obrazovce
+  const unseen = pool.find(r => r && r.text && !seenSet.has(r.text.trim()));
+  const chosen = unseen || (() => {
+    // 2. Když jsou všechny ve vzpomínkách, vyber nejméně častou, ale ne aktuální
+    const counts = new Map();
+    pool.forEach(r => {
+      if (r && r.text) counts.set(r.text.trim(), 0);
     });
-  }
+    archiveTexts.forEach(t => {
+      counts.set(t, (counts.get(t) || 0) + 1);
+    });
 
-  // Vyloučíme mapu a už použité hádanky, pokud je v seznamu nějaká nová
-  const fresh = pool.find(r => r && r.text && !usedTexts.has(r.text) && (!candidate || r.text !== candidate.text));
-  if (fresh) return fresh;
+    const candidatesSorted = [...pool]
+      .filter(r => r && r.text && r.text.trim() !== currentDomText)
+      .sort((a, b) => (counts.get(a.text.trim()) || 0) - (counts.get(b.text.trim()) || 0));
 
-  const anyUnused = pool.find(r => r && r.text && !usedTexts.has(r.text));
-  if (anyUnused) return anyUnused;
+    return candidatesSorted[0] || candidate || getFallbackRiddleForDate(todayDateKey);
+  })();
 
-  if (candidate && candidate.text) return candidate;
-  return getFallbackRiddleForDate(todayDateKey);
+  try {
+    if (chosen && chosen.text) {
+      localStorage.setItem(pinnedKey, chosen.text.trim());
+    }
+  } catch { /* ignorovat */ }
+
+  return chosen;
 }
 
 async function bootstrapApp() {
