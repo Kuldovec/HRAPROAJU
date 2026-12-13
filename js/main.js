@@ -120,50 +120,37 @@ function pickFreshDailyRiddle(candidate) {
   const pool = typeof getRiddlePoolForArchive === 'function' ? getRiddlePoolForArchive() : [];
   if (!pool.length) return candidate;
 
-  const pinnedKey = `pismeno_pinned_riddle_${typeof todayDateKey !== 'undefined' ? todayDateKey : 'today'}`;
   try {
-    const savedPinnedText = localStorage.getItem(pinnedKey);
-    if (savedPinnedText) {
-      const matched = pool.find(r => r && r.text && r.text.trim() === savedPinnedText.trim());
-      if (matched) return matched;
-    }
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('pismeno_pinned_riddle_')) localStorage.removeItem(k);
+    });
   } catch { /* ignorovat */ }
-
-  const archiveTexts = getArchiveRiddleTexts();
-  const seenSet = new Set(archiveTexts);
-  if (candidate && candidate.text) seenSet.add(candidate.text.trim());
 
   const currentDomText = (typeof gameEls !== 'undefined' && gameEls.riddleText)
     ? String(gameEls.riddleText.textContent || '').trim()
     : '';
-  if (currentDomText) seenSet.add(currentDomText);
+  const candidateText = (candidate && candidate.text) ? String(candidate.text).trim() : '';
+  const excluded = new Set([
+    currentDomText,
+    candidateText,
+    'Mám města, ale žádné domy; mám hory, ale žádné stromy; mám vodu, ale žádné ryby. Co jsem?',
+    'Když mě pojmenuješ, okamžitě mě zničíš a přestanu existovat. Co jsem?'
+  ].filter(Boolean));
 
-  // 1. Hádanka, která vůbec není ve vzpomínkách ani na obrazovce
-  const unseen = pool.find(r => r && r.text && !seenSet.has(r.text.trim()));
-  const chosen = unseen || (() => {
-    // 2. Když jsou všechny ve vzpomínkách, vyber nejméně častou, ale ne aktuální
-    const counts = new Map();
-    pool.forEach(r => {
-      if (r && r.text) counts.set(r.text.trim(), 0);
-    });
-    archiveTexts.forEach(t => {
-      counts.set(t, (counts.get(t) || 0) + 1);
-    });
+  const archiveTexts = getArchiveRiddleTexts();
+  const seenInArchive = new Set(archiveTexts);
 
-    const candidatesSorted = [...pool]
-      .filter(r => r && r.text && r.text.trim() !== currentDomText)
-      .sort((a, b) => (counts.get(a.text.trim()) || 0) - (counts.get(b.text.trim()) || 0));
+  // 1. První hádanka z poolu, která nebyla ve vzpomínkách a není mezi vyloučenými
+  const brandNew = pool.find(r => r && r.text && !seenInArchive.has(r.text.trim()) && !excluded.has(r.text.trim()));
+  if (brandNew) return brandNew;
 
-    return candidatesSorted[0] || candidate || getFallbackRiddleForDate(todayDateKey);
-  })();
+  // 2. Jinak první hádanka z poolu, která není právě na obrazovce ani mapa/ticho
+  const nextFresh = pool.find(r => r && r.text && !excluded.has(r.text.trim()));
+  if (nextFresh) return nextFresh;
 
-  try {
-    if (chosen && chosen.text) {
-      localStorage.setItem(pinnedKey, chosen.text.trim());
-    }
-  } catch { /* ignorovat */ }
-
-  return chosen;
+  // 3. Poslední záchrana: jakákoli jiná než aktuálně zobrazený text
+  const anyOther = pool.find(r => r && r.text && r.text.trim() !== currentDomText);
+  return anyOther || candidate || getFallbackRiddleForDate(todayDateKey);
 }
 
 async function bootstrapApp() {
